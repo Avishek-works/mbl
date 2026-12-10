@@ -1,6 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import node from '@astrojs/node';
+import vercel from '@astrojs/vercel';
 
 /**
  * PUBLIC_SITE_URL must be set to the production domain before launch.
@@ -13,9 +13,9 @@ export default defineConfig({
   site: SITE_URL,
   // Pages are pre-rendered to static HTML (fast + SEO friendly).
   // API routes (forms, market data) opt out with `export const prerender = false`
-  // and are served by the Node adapter.
+  // and are served as Vercel serverless functions.
   output: 'static',
-  adapter: node({ mode: 'standalone', bodySizeLimit: 64 * 1024 }),
+  adapter: vercel(),
   trailingSlash: 'never',
   build: { format: 'file' },
   compressHTML: true,
