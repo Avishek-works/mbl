@@ -1,0 +1,28 @@
+{
+  "name": "market-breakout-live",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Official website for Market Breakout Live (MBL)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "start": "node ./dist/server/entry.mjs",
+    "og": "node scripts/generate-og.mjs",
+    "qa": "node scripts/qa.mjs"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.2.0",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "astro": "^7.5.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

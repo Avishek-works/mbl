@@ -1,0 +1,22 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# form submissions & runtime data — NEVER commit (contains personal data)
+.data/
+
+# env
+.env
+.env.*
+!.env.example
+
+# QA output
+qa-output/
+
+# logs / OS
+npm-debug.log*
+.DS_Store
+Thumbs.db

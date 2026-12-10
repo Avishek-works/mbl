@@ -1,0 +1,111 @@
+---
+/** SECTIONS 07 + 08 — channels & social, compact contact. */
+import { LINKS, confirmedSocials, mailtoHref, whatsappHref } from '../../config/links';
+import Icon from '../Icon.astro';
+import Form from '../Form.astro';
+import Cta from '../Cta.astro';
+
+const extra = confirmedSocials().filter((s) => s.id !== 'youtube' && s.id !== 'telegram');
+const channels = [
+  { id: 'youtube', name: 'YouTube', desc: 'Live sessions, analysis and replays', action: 'Subscribe', href: LINKS.youtubeSubscribe, track: 'youtube_click', pending: 'YouTube' },
+  { id: 'telegram', name: 'Telegram', desc: 'The free MBL community — updates and discussion', action: 'Join', href: LINKS.telegram, track: 'telegram_join_click', pending: 'The Telegram community link' },
+  { id: 'whatsapp', name: 'WhatsApp', desc: 'Support for partner offers and accounts', action: 'Chat', href: whatsappHref(), track: 'whatsapp_click', pending: 'WhatsApp support' },
+  ...extra.map((s) => ({ id: s.id, name: s.label, desc: 'Follow MBL', action: 'Follow', href: s.href, track: `${s.id}_click`, pending: s.label })),
+];
+const email = mailtoHref('Enquiry from the MBL website');
+---
+
+<section id="contact" class="section connect theme-ink-2" aria-labelledby="channels-title">
+  <div class="container connect__grid">
+    <div class="connect__channels">
+      <p class="eyebrow" data-reveal><span class="num">07</span> Channels</p>
+      <h2 id="channels-title" class="display-m" data-reveal style="--d:80ms">Find us where <em>the conversation is.</em></h2>
+      <ul class="channels" role="list" data-reveal style="--d:160ms">
+        {
+          channels.map((c) => {
+            const attrs = { 'data-track': c.track, 'data-track-location': 'channels' };
+            const inner = (
+              <>
+                <span class="channel__icon"><Icon name={c.id} size={20} /></span>
+                <span class="channel__text">
+                  <span class="channel__name">{c.name}</span>
+                  <span class="channel__desc">{c.desc}</span>
+                </span>
+                <span class="channel__action">
+                  {c.action} <Icon name="arrow-up-right" size={14} />
+                </span>
+              </>
+            );
+            return (
+              <li>
+                {c.href ? (
+                  <a class="channel" href={c.href} target="_blank" rel="noopener noreferrer" {...attrs}>
+                    {inner}
+                  </a>
+                ) : (
+                  <button class="channel is-pending" type="button" data-pending={c.pending} {...attrs}>
+                    {inner}
+                  </button>
+                )}
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+
+    <div class="connect__contact" aria-labelledby="contact-title">
+      <p class="eyebrow" data-reveal><span class="num">08</span> Contact</p>
+      <h2 id="contact-title" class="display-s" data-reveal style="--d:80ms">Talk to the <em>MBL desk.</em></h2>
+      <p class="body" data-reveal style="--d:120ms">
+        Questions about partner offers, account opening or collaborations? Send a note — or reach us on WhatsApp for the
+        fastest reply.
+      </p>
+      <div class="connect__quick" data-reveal style="--d:160ms">
+        <Cta href={whatsappHref()} variant="ghost" size="sm" iconLeft="whatsapp" icon={null} pendingLabel="WhatsApp support" track="whatsapp_click" trackData={{ location: 'contact_section' }}>WhatsApp us</Cta>
+        {email ? <Cta href={email} variant="ghost" size="sm" iconLeft="mail" icon={null}>Email</Cta> : <span class="tbc" title="Placeholder — client to confirm">Support email</span>}
+      </div>
+      <div class="connect__form" data-reveal style="--d:200ms">
+        <Form id="contact" omit={['mobile']} />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .connect__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(3rem, 7vw, 7rem); align-items: start; }
+  .connect__channels, .connect__contact { display: grid; gap: 1.4rem; }
+  .channels { margin-top: 1rem; border-top: 1px solid var(--line-2); }
+  .channel {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1.25rem;
+    width: 100%;
+    padding: 1.4rem 0.25rem;
+    text-align: left;
+    text-decoration: none;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    transition: padding 0.5s var(--ease), background-color 0.4s;
+  }
+  .channel:hover { padding-inline: 1rem; background: rgb(241 240 236 / 0.025); }
+  .channel__icon { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--line-2); border-radius: 50%; color: var(--c-ivory); transition: border-color 0.3s, color 0.3s; }
+  .channel:hover .channel__icon { border-color: var(--c-bronze); color: var(--c-bronze); }
+  .channel__text { display: grid; gap: 0.2rem; }
+  .channel__name { font-family: var(--f-display); font-size: 1.6rem; font-weight: 600; line-height: 1; }
+  .channel__desc { font-size: 0.86rem; color: var(--text-3); }
+  .channel__action { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-2); }
+  .connect__quick { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
+  .connect__form { margin-top: 0.75rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
+  @media (max-width: 960px) {
+    .connect__grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .channel { grid-template-columns: auto 1fr; }
+    .channel__action { display: none; }
+  }
+</style>

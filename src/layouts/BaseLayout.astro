@@ -1,0 +1,127 @@
+---
+import '../styles/global.css';
+import displayFont from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2?url';
+import sansFont from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
+import { SITE } from '../config/site';
+import { absolute, organizationLd, websiteLd } from '../lib/seo';
+import { plain } from '../lib/text';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import WhatsAppFab from '../components/WhatsAppFab.astro';
+import MediaModal from '../components/MediaModal.astro';
+import SuccessModal from '../components/SuccessModal.astro';
+import ConsentBanner from '../components/ConsentBanner.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Full title override (skips " | Market Breakout Live"). */
+  fullTitle?: boolean;
+  ogImage?: string;
+  ogType?: 'website' | 'article' | 'profile';
+  noindex?: boolean;
+  jsonLd?: object[];
+  bodyClass?: string;
+  isHome?: boolean;
+}
+
+const {
+  title,
+  description = SITE.description,
+  fullTitle = false,
+  ogImage = SITE.ogImage,
+  ogType = 'website',
+  noindex = false,
+  jsonLd = [],
+  bodyClass,
+  isHome = false,
+} = Astro.props;
+
+const pageTitle = plain(fullTitle ? title : `${title} | ${SITE.name}`);
+const desc = plain(description);
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
+const canonical = absolute(path, Astro.site);
+const ogUrl = absolute(ogImage, Astro.site);
+const ld = [organizationLd(Astro.site), ...(isHome ? [websiteLd(Astro.site)] : []), ...jsonLd];
+const ga4 = import.meta.env.PUBLIC_GA4_ID as string | undefined;
+---
+
+<!doctype html>
+<html lang={SITE.lang} class:list={[SITE.showDraftMarkers && 'draft']}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <title>{pageTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content={SITE.themeColor} />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap.xml" />
+
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
+
+    <!-- Open Graph / social -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE.name} — ${plain(title)}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={desc} />
+    <meta name="twitter:image" content={ogUrl} />
+
+    {ld.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
+
+    {
+      ga4 && (
+        <>
+          <script is:inline define:vars={{ ga4 }}>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            window.gtag = gtag;
+            var stored = null; try { stored = localStorage.getItem('mbl-consent'); } catch (e) {}
+            gtag('consent', 'default', {
+              analytics_storage: stored === 'granted' ? 'granted' : 'denied',
+              ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'
+            });
+            gtag('js', new Date());
+            gtag('config', ga4, { anonymize_ip: true });
+          </script>
+          <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${ga4}`} />
+        </>
+      )
+    }
+  </head>
+  <body class={bodyClass}>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <slot name="after-footer" />
+    <WhatsAppFab />
+    <MediaModal />
+    <SuccessModal />
+    {ga4 && <ConsentBanner />}
+    <div class="toast-region" role="status" aria-live="polite" data-toasts></div>
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>

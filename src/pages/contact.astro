@@ -1,0 +1,153 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { LINKS, mailtoHref, whatsappHref } from '../config/links';
+import { PARTNERS } from '../config/partners';
+import { breadcrumbLd, faqLd } from '../lib/seo';
+import Form from '../components/Form.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import Cta from '../components/Cta.astro';
+import Icon from '../components/Icon.astro';
+
+const email = mailtoHref('Enquiry from the MBL website');
+const faqs = [
+  { q: 'Is MBL a broker or an exchange?', a: 'No. MBL is a market media and community brand. Accounts are opened and managed directly with each partner platform, which is responsible for its own services and KYC.' },
+  { q: 'Does MBL give investment advice?', a: 'No. MBL content is for education and information only and is not investment advice or a recommendation to buy or sell anything. [[Client to confirm MBL’s regulatory registration status, if any.]]' },
+  { q: 'How do partner benefits work?', a: 'Each partner page explains the steps — usually opening an account, meeting the campaign conditions and claiming. Benefits are subject to verification and the partner’s terms.' },
+  { q: 'Will MBL ever ask for my password or OTP?', a: 'Never. MBL will never ask for passwords, OTPs, PINs, private keys or wallet recovery phrases. If anyone claiming to be MBL asks, do not share them and report it to us.' },
+];
+const ld = [breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact' }], Astro.site), faqLd(faqs.map((f) => ({ q: f.q, a: f.a.replace(/\[\[|\]\]/g, '') })))];
+---
+
+<BaseLayout
+  title="Contact MBL — WhatsApp, email & partner support"
+  description="Contact Market Breakout Live (MBL) for partner offers, account opening help, community access, collaborations and media enquiries. Fastest replies on WhatsApp."
+  ogImage="/og/contact.png"
+  jsonLd={ld}
+>
+  <section class="chero" aria-labelledby="chero-title">
+    <div class="gridlines" aria-hidden="true"></div>
+    <div class="container chero__grid">
+      <div>
+        <p class="eyebrow" data-reveal>Contact</p>
+        <h1 id="chero-title" class="display-xl chero__title" data-reveal style="--d:80ms">Talk to the <em>MBL desk.</em></h1>
+      </div>
+      <p class="lead" data-reveal style="--d:160ms">
+        Questions about partner offers, account opening, collaborations or the community — we’re here. For the fastest
+        response, message us on WhatsApp.
+      </p>
+    </div>
+  </section>
+
+  <section class="section contact-main" aria-label="Contact options and form">
+    <div class="container contact__grid">
+      <div class="contact__side">
+        <ul class="ways" role="list">
+          <li class="way way--primary" data-reveal>
+            <span class="way__icon"><Icon name="whatsapp" size={22} /></span>
+            <div class="way__text">
+              <p class="label">Fastest</p>
+              <h2 class="way__name">WhatsApp</h2>
+              <p>Partner offers, account help and claim status.</p>
+            </div>
+            <Cta href={whatsappHref()} variant="primary" size="sm" icon="arrow-up-right" pendingLabel="WhatsApp support" track="whatsapp_click" trackData={{ location: 'contact_page' }}>Chat now</Cta>
+          </li>
+          <li class="way" data-reveal style="--d:80ms">
+            <span class="way__icon"><Icon name="mail" size={20} /></span>
+            <div class="way__text">
+              <p class="label">Email</p>
+              <h2 class="way__name">{email ? LINKS.email : <span class="tbc" title="Placeholder — client to confirm">support@…</span>}</h2>
+              <p>Collaborations, media and detailed queries.</p>
+            </div>
+            <Cta href={email} variant="ghost" size="sm" icon="arrow-up-right" pendingLabel="The support email address">Write</Cta>
+          </li>
+          <li class="way" data-reveal style="--d:140ms">
+            <span class="way__icon"><Icon name="telegram" size={20} /></span>
+            <div class="way__text">
+              <p class="label">Community</p>
+              <h2 class="way__name">Telegram</h2>
+              <p>Join the free MBL community.</p>
+            </div>
+            <Cta href={LINKS.telegram} variant="ghost" size="sm" icon="arrow-up-right" pendingLabel="The Telegram community link" track="telegram_join_click" trackData={{ location: 'contact_page' }}>Join</Cta>
+          </li>
+          <li class="way" data-reveal style="--d:200ms">
+            <span class="way__icon"><Icon name="youtube" size={20} /></span>
+            <div class="way__text">
+              <p class="label">Live</p>
+              <h2 class="way__name">YouTube</h2>
+              <p>Live sessions and replays.</p>
+            </div>
+            <Cta href={LINKS.youtube} variant="ghost" size="sm" icon="arrow-up-right" track="youtube_click" trackData={{ location: 'contact_page' }}>Watch</Cta>
+          </li>
+        </ul>
+
+        <dl class="hours" data-reveal>
+          <div><dt>Support hours</dt><dd><span class="tbc" title="Placeholder — client to confirm">e.g. Mon–Sat, 9:00–19:00 IST</span></dd></div>
+          <div><dt>Typical reply</dt><dd>Claim requests within 48 hours</dd></div>
+        </dl>
+
+        <div class="partner-help" data-reveal>
+          <p class="label">Partner help</p>
+          <ul role="list">
+            {PARTNERS.map((p) => <li><a href={`/partners/${p.slug}#help`}>{p.name}<Icon name="arrow-right" size={14} /></a></li>)}
+          </ul>
+        </div>
+      </div>
+
+      <div class="contact__form" data-reveal="fade" style="--d:120ms">
+        <div class="contact__form-head">
+          <h2 class="display-s">Send a message</h2>
+          <p class="micro">All fields marked * are required.</p>
+        </div>
+        <Form id="contact" note="We use your details only to reply to this enquiry." />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight theme-ink-2" aria-labelledby="cfaq-title">
+    <div class="container cfaq__grid">
+      <div>
+        <p class="eyebrow">Before you write</p>
+        <h2 id="cfaq-title" class="display-m">Good <em>to know.</em></h2>
+      </div>
+      <FaqAccordion faqs={faqs} name="contact-faq" />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .chero { position: relative; padding-top: calc(var(--header-h) + clamp(3rem, 8vw, 6rem)); padding-bottom: clamp(2.5rem, 5vw, 4rem); border-bottom: 1px solid var(--line); overflow: hidden; }
+  .chero__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 2rem 4rem; align-items: end; }
+  .chero__title { margin-top: 1.5rem; }
+
+  .contact__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
+  .contact__side { display: grid; gap: 2.5rem; }
+  .ways { display: grid; border-top: 1px solid var(--line-2); }
+  .way { display: grid; grid-template-columns: auto 1fr auto; gap: 1.1rem; align-items: center; padding: 1.4rem 0; border-bottom: 1px solid var(--line); }
+  .way__icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line-2); color: var(--c-ivory); }
+  .way--primary .way__icon { background: #1f9e55; border-color: #1f9e55; color: #fff; }
+  .way__text { display: grid; gap: 0.2rem; min-width: 0; }
+  .way__name { font-family: var(--f-display); font-size: 1.55rem; font-weight: 600; line-height: 1.1; overflow-wrap: anywhere; }
+  .way__text p:last-child { font-size: 0.85rem; color: var(--text-3); }
+  .hours { display: grid; border-top: 1px solid var(--line); }
+  .hours div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.85rem 0; border-bottom: 1px solid var(--line); font-size: 0.88rem; }
+  .hours dt { color: var(--text-3); }
+  .hours dd { text-align: right; }
+  .partner-help ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.9rem; }
+  .partner-help a { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 0.95rem; border: 1px solid var(--line); font-size: 0.76rem; font-weight: 700; letter-spacing: 0.12em; text-decoration: none; transition: border-color 0.3s; }
+  .partner-help a:hover { border-color: var(--c-bronze); }
+
+  .contact__form { padding: clamp(1.5rem, 3.5vw, 2.75rem); background: var(--c-ink-2); border: 1px solid var(--line); border-top: 2px solid var(--c-bronze); }
+  .contact__form-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem 1rem; margin-bottom: 1.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
+
+  .cfaq__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 6rem); }
+  .cfaq__grid > div:first-child { display: grid; gap: 1.2rem; align-content: start; }
+
+  @media (max-width: 960px) {
+    .chero__grid, .contact__grid, .cfaq__grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .way { grid-template-columns: auto 1fr; }
+    .way > :global(:last-child) { grid-column: 1 / -1; justify-self: start; }
+    .partner-help ul { grid-template-columns: 1fr; }
+  }
+</style>

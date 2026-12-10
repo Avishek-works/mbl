@@ -1,0 +1,70 @@
+---
+/**
+ * Shared partner page template. Each partner's content, steps, accents,
+ * claim flow and FAQs come from src/config/partners.ts.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PARTNERS, CATEGORIES, type Partner } from '../../config/partners';
+import { breadcrumbLd, faqLd } from '../../lib/seo';
+import { plain } from '../../lib/text';
+import PartnerHero from '../../components/partner/PartnerHero.astro';
+import StepJourney from '../../components/partner/StepJourney.astro';
+import OfferSection from '../../components/partner/OfferSection.astro';
+import Benefits from '../../components/partner/Benefits.astro';
+import ClaimSection from '../../components/partner/ClaimSection.astro';
+import Disclosures from '../../components/partner/Disclosures.astro';
+import MobileCtaBar from '../../components/partner/MobileCtaBar.astro';
+import HelpSection from '../../components/HelpSection.astro';
+
+export function getStaticPaths() {
+  return PARTNERS.map((partner) => ({ params: { slug: partner.slug }, props: { partner } }));
+}
+
+interface Props {
+  partner: Partner;
+}
+const { partner: p } = Astro.props;
+const cat = CATEGORIES[p.category];
+const ld = [
+  breadcrumbLd(
+    [
+      { name: 'Home', path: '/' },
+      { name: cat.name, path: `/#${p.category}` },
+      { name: p.name, path: `/partners/${p.slug}` },
+    ],
+    Astro.site,
+  ),
+  faqLd(p.faqs.map((f) => ({ q: plain(f.q), a: plain(f.a) }))),
+];
+---
+
+<BaseLayout title={p.seo.title} fullTitle description={p.seo.description} ogImage={`/og/${p.slug}.png`} jsonLd={ld} bodyClass={`partner partner--${p.category}`}>
+  <PartnerHero partner={p} />
+  <StepJourney partner={p} />
+  <OfferSection partner={p} />
+  {p.benefits && <Benefits partner={p} />}
+  <ClaimSection partner={p} />
+  <HelpSection
+    heading={p.help.heading}
+    intro={p.help.intro}
+    faqs={p.faqs}
+    partnerName={p.name}
+    partnerSlug={p.slug}
+    ctaLabel={p.slug === 'lemonn' ? 'Chat with MBL support' : 'Chat with us on WhatsApp'}
+  />
+  <Disclosures partner={p} />
+  <MobileCtaBar partner={p} slot="after-footer" />
+</BaseLayout>
+
+<style is:global>
+  .partner--indian-markets {
+    --p-accent: var(--c-red);
+    --p-glow: rgb(200 59 59 / 0.1);
+    --p-ink-accent: var(--c-red);
+  }
+  .partner--gold-crypto {
+    --p-accent: var(--c-bronze);
+    --p-glow: rgb(185 154 107 / 0.14);
+    --p-ink-accent: var(--c-bronze-ink);
+  }
+</style>

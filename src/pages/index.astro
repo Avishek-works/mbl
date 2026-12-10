@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/home/Hero.astro';
+import OffersSection from '../components/home/OffersSection.astro';
+import PartnerCategories from '../components/home/PartnerCategories.astro';
+import OnAir from '../components/home/OnAir.astro';
+import CommunityBanner from '../components/CommunityBanner.astro';
+import JourneyTeaser from '../components/home/JourneyTeaser.astro';
+import LongGame from '../components/home/LongGame.astro';
+import ChannelsContact from '../components/home/ChannelsContact.astro';
+---
+
+<BaseLayout
+  title="Market Breakout Live (MBL) — Live Indian Market Sessions & Trading Community"
+  fullTitle
+  description="Market Breakout Live (MBL) with Ankit Jain and Srujan: live Indian stock market sessions on YouTube, a free Telegram trading community, and exclusive partner benefits across Indian markets, gold and crypto."
+  isHome
+>
+  <Hero />
+  <OffersSection />
+  <PartnerCategories />
+  <OnAir />
+  <CommunityBanner index="04" location="home_community" />
+  <JourneyTeaser />
+  <LongGame />
+  <ChannelsContact />
+</BaseLayout>

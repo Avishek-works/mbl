@@ -1,0 +1,62 @@
+---
+import type { Partner } from '../../config/partners';
+import { rich } from '../../lib/text';
+import Icon from '../Icon.astro';
+
+interface Props {
+  partner: Partner;
+}
+const { partner: p } = Astro.props;
+const b = p.benefits!;
+const icons = ['gift', 'chart', 'key'];
+---
+
+<section id="benefits" class="section section--tight benefits" aria-labelledby="benefits-title">
+  <div class="container">
+    <header class="section-head">
+      <div class="section-head__title">
+        <p class="eyebrow" data-reveal>Your MBL benefits</p>
+        <h2 id="benefits-title" class="display-m" data-reveal style="--d:80ms" set:html={rich(b.heading)} />
+      </div>
+      <p class="section-head__aside body" data-reveal style="--d:140ms">{b.intro}</p>
+    </header>
+    <ul class="benefits__grid" role="list">
+      {
+        b.items.map((item, i) => (
+          <li class="benefit" data-reveal style={`--d:${i * 110}ms`}>
+            <div class="benefit__top">
+              <span class="benefit__icon"><Icon name={icons[i % icons.length]} size={20} /></span>
+              <span class="label">Benefit {String.fromCharCode(65 + i)}</span>
+            </div>
+            <h3 class="benefit__title" set:html={rich(item.title)} />
+            <p class="benefit__body" set:html={rich(item.body)} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .benefits { scroll-margin-top: var(--header-h); }
+  .benefits:global(.is-flash) .benefit { animation: bflash 1.6s var(--ease); }
+  @keyframes bflash { 0%, 40% { border-color: var(--p-accent); } }
+  .benefits__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); }
+  .benefit {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    padding: clamp(1.4rem, 2.5vw, 2rem);
+    background: var(--c-ink-2);
+    border: 1px solid var(--line);
+    transition: border-color 0.4s;
+  }
+  .benefit:hover { border-color: var(--line-2); }
+  .benefit__top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+  .benefit__icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line-2); color: var(--p-accent); }
+  .benefit__title { font-family: var(--f-display); font-weight: 600; font-size: clamp(1.45rem, 1.25rem + 0.6vw, 1.8rem); line-height: 1.1; }
+  .benefit__body { color: var(--text-2); font-size: 0.92rem; line-height: 1.6; }
+  @media (max-width: 900px) {
+    .benefits__grid { grid-template-columns: 1fr; }
+  }
+</style>

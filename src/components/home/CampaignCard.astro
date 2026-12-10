@@ -1,0 +1,103 @@
+---
+import type { Campaign } from '../../data/campaigns';
+import { getPartner } from '../../config/partners';
+import { LINKS } from '../../config/links';
+import { SITE } from '../../config/site';
+import { formatCampaignDate } from '../../lib/campaigns';
+import { rich } from '../../lib/text';
+import PosterArt from '../PosterArt.astro';
+import Cta from '../Cta.astro';
+import Icon from '../Icon.astro';
+
+interface Props {
+  campaign: Campaign;
+  hidden: boolean;
+  index: number;
+}
+const { campaign: c, hidden, index } = Astro.props;
+const partner = c.partner ? getPartner(c.partner) : undefined;
+const tone = partner ? (partner.category === 'gold-crypto' ? 'bronze' : 'red') : 'neutral';
+const start = formatCampaignDate(c.startDate);
+const end = formatCampaignDate(c.endDate);
+const ctaHref = c.cta.href === 'telegram' ? LINKS.telegram : c.cta.href;
+---
+
+<article
+  class="campaign"
+  data-campaign
+  data-slot="live"
+  data-campaign-id={c.id}
+  data-partner={c.partner ?? ''}
+  data-status={c.status}
+  data-start={c.startDate ?? ''}
+  data-end={c.endDate ?? ''}
+  hidden={hidden}
+  aria-labelledby={`campaign-${c.id}`}
+>
+  <div class="campaign__poster">
+    <PosterArt src={c.poster.src} alt={c.poster.alt} title={c.title} partner={partner?.name} tone={tone} seed={index * 5 + 4} />
+  </div>
+  <div class="campaign__body">
+    <div class="campaign__tags">
+      <span class="tag tag--live"><span class="dot dot--pulse" aria-hidden="true"></span>Live now</span>
+      {partner && <span class="tag">{partner.name}</span>}
+      {c.sample && SITE.showDraftMarkers && <span class="tag tag--sample" title="Built from the brief — client to confirm">Sample</span>}
+    </div>
+    <h3 id={`campaign-${c.id}`} class="campaign__title">{c.title}</h3>
+    <p class="campaign__desc">{c.description}</p>
+    <ul class="campaign__elig" role="list" aria-label="Eligibility">
+      {
+        c.eligibility.map((e) => (
+          <li>
+            <Icon name="check" size={14} />
+            <span set:html={rich(e)} />
+          </li>
+        ))
+      }
+    </ul>
+    <p class="campaign__dates">
+      <span class="label">Runs</span>
+      <span>{start ?? 'Now'} — {end ?? 'until further notice'}</span>
+    </p>
+    <div class="campaign__ctas">
+      <Cta href={ctaHref} variant="ivory" size="sm" pendingLabel="This campaign link" track="campaign_cta_click" trackData={{ 'campaign-id': c.id, partner: c.partner ?? '' }}>
+        {c.cta.label}
+      </Cta>
+      {c.termsHref && <a class="link-line campaign__terms" href={c.termsHref}>Terms & eligibility</a>}
+    </div>
+  </div>
+</article>
+
+<style>
+  .campaign {
+    display: grid;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+    background: var(--c-ink-3);
+    border: 1px solid var(--line);
+    transition: border-color 0.4s var(--ease);
+  }
+  .campaign:hover { border-color: var(--line-bronze); }
+  .campaign__poster { position: relative; }
+  .campaign__poster :global(.poster) { height: 100%; aspect-ratio: auto; min-height: 100%; }
+  .campaign__body { display: flex; flex-direction: column; gap: 1rem; padding: clamp(1.4rem, 2.4vw, 2rem); }
+  .campaign__tags { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .campaign__title { font-family: var(--f-display); font-weight: 600; font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); line-height: 1.05; text-wrap: balance; }
+  .campaign__desc { color: var(--text-2); font-size: 0.95rem; line-height: 1.6; }
+  .campaign__elig { display: grid; gap: 0.45rem; padding: 0.9rem 0; border-block: 1px solid var(--line); font-size: 0.86rem; color: var(--text-2); }
+  .campaign__elig li { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; align-items: start; }
+  .campaign__elig :global(svg) { margin-top: 0.28rem; color: var(--c-bronze); }
+  .campaign__dates { display: flex; gap: 0.75rem; align-items: baseline; font-size: 0.86rem; color: var(--text-2); }
+  .campaign__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.4rem; margin-top: auto; padding-top: 0.4rem; }
+  .campaign__terms { font-size: 0.68rem; color: var(--text-2); }
+
+  @media (max-width: 1100px) {
+    :global([data-count='2']) .campaign,
+    :global([data-count='3']) .campaign { grid-template-columns: 1fr; }
+    :global([data-count='2']) .campaign__poster :global(.poster),
+    :global([data-count='3']) .campaign__poster :global(.poster) { aspect-ratio: 16 / 10; height: auto; }
+  }
+  @media (max-width: 640px) {
+    .campaign { grid-template-columns: 1fr; }
+    .campaign__poster :global(.poster) { aspect-ratio: 4 / 4.2; height: auto; }
+  }
+</style>

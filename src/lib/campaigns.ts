@@ -1,0 +1,34 @@
+/**
+ * Pure campaign-status logic. Used at build time AND in the browser
+ * (src/scripts/campaigns.ts) so visibility stays correct without a rebuild.
+ */
+export type CampaignStatus = 'upcoming' | 'live' | 'completed';
+
+export interface StatusInput {
+  status: CampaignStatus;
+  startDate: string | null;
+  endDate: string | null;
+}
+
+export function effectiveStatus(c: StatusInput, now: number = Date.now()): CampaignStatus {
+  if (c.status === 'completed') return 'completed';
+  const start = c.startDate ? Date.parse(c.startDate) : NaN;
+  const end = c.endDate ? Date.parse(c.endDate) : NaN;
+  if (!Number.isNaN(end) && now > end) return 'completed';
+  if (!Number.isNaN(start) && now < start) return 'upcoming';
+  if (Number.isNaN(start) && c.status === 'upcoming') return 'upcoming';
+  return 'live';
+}
+
+const fmt = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+
+export function formatCampaignDate(iso: string | null): string | null {
+  if (!iso) return null;
+  const t = Date.parse(iso);
+  return Number.isNaN(t) ? null : fmt.format(t);
+}

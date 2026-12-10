@@ -1,0 +1,92 @@
+---
+import { whatsappHref } from '../config/links';
+import Icon from './Icon.astro';
+
+const href = whatsappHref();
+---
+
+<div class="wa-fab" data-wa-fab>
+  {
+    href ? (
+      <a
+        class="wa-fab__btn"
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with MBL on WhatsApp (opens in a new tab)"
+        data-track="whatsapp_click"
+        data-track-location="floating_button"
+      >
+        <Icon name="whatsapp" size={26} />
+      </a>
+    ) : (
+      <button
+        class="wa-fab__btn is-pending"
+        type="button"
+        aria-label="Chat with MBL on WhatsApp"
+        data-pending="WhatsApp support"
+        data-track="whatsapp_click"
+        data-track-location="floating_button"
+      >
+        <Icon name="whatsapp" size={26} />
+      </button>
+    )
+  }
+  <span class="wa-fab__tip" aria-hidden="true">Chat with MBL</span>
+</div>
+
+<style>
+  .wa-fab {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: calc(var(--fab-offset, 0px) + max(1rem, env(safe-area-inset-bottom)));
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    flex-direction: row-reverse;
+    gap: 0.7rem;
+    transition: transform 0.45s var(--ease), opacity 0.35s var(--ease), bottom 0.45s var(--ease);
+  }
+  .wa-fab.is-hidden { opacity: 0; transform: translateY(16px); pointer-events: none; }
+  .wa-fab.is-lifted { transform: translateY(-84px); }
+  :global(body:has(.mobile-cta.is-shown)) .wa-fab { --fab-offset: 76px; }
+  @media (max-width: 720px) {
+    .wa-fab.is-lifted { transform: none; }
+  }
+  .wa-fab__btn {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    color: #fff;
+    background: #1f9e55;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.6);
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.35s var(--ease), background-color 0.3s;
+  }
+  .wa-fab__btn:hover { transform: translateY(-2px); background: #1b8a4a; }
+  .wa-fab__tip {
+    padding: 0.5rem 0.8rem;
+    font-size: 0.72rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    color: var(--c-ivory);
+    background: var(--c-ink-3);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(6px);
+    transition: opacity 0.3s, transform 0.35s var(--ease);
+    pointer-events: none;
+  }
+  .wa-fab:hover .wa-fab__tip,
+  .wa-fab:focus-within .wa-fab__tip { opacity: 1; transform: none; }
+  @media (max-width: 720px) {
+    .wa-fab__btn { width: 52px; height: 52px; }
+    .wa-fab__tip { display: none; }
+  }
+</style>

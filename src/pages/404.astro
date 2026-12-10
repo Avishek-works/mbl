@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BreakoutChart from '../components/BreakoutChart.astro';
+import Cta from '../components/Cta.astro';
+---
+
+<BaseLayout title="Page not found" description="This page could not be found." noindex>
+  <section class="nf grain">
+    <div class="nf__chart" aria-hidden="true"><BreakoutChart variant="flat" seed={404} level={0.4} labels={false} /></div>
+    <div class="container nf__inner">
+      <p class="eyebrow">Error 404</p>
+      <h1 class="display-xl">That level <em>didn’t hold.</em></h1>
+      <p class="lead">The page you were looking for has moved or never existed. Let’s get you back to the desk.</p>
+      <div class="nf__ctas">
+        <Cta href="/" variant="ivory">Back to home</Cta>
+        <Cta href="/#partners" variant="ghost" icon="arrow-right">Partner benefits</Cta>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf { position: relative; min-height: 88svh; display: grid; align-items: center; padding-top: var(--header-h); overflow: hidden; }
+  .nf__chart { position: absolute; inset: 45% 0 5% 0; opacity: 0.6; }
+  .nf__inner { position: relative; display: grid; gap: 1.6rem; justify-items: start; padding-block: 4rem; }
+  .nf__ctas { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+</style>

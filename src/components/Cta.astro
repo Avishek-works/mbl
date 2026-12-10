@@ -1,0 +1,91 @@
+---
+/**
+ * The one link/button primitive used for every CTA.
+ * - External links get target=_blank + rel="noopener noreferrer" (+ "sponsored" for partner links).
+ * - A missing href (null) renders a "link pending" control that shows a notice
+ *   instead of navigating — destinations are never invented.
+ * - `track` adds analytics attributes consumed by src/scripts/analytics.ts.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  href: string | null | undefined;
+  variant?: 'primary' | 'ghost' | 'ivory' | 'ink' | 'line';
+  size?: 'sm' | 'md' | 'lg';
+  icon?: string | null;
+  iconLeft?: string | null;
+  external?: boolean;
+  sponsored?: boolean;
+  /** Shown in the "coming soon" notice when href is missing, e.g. "Telegram community link". */
+  pendingLabel?: string;
+  track?: string;
+  trackData?: Record<string, string>;
+  block?: boolean;
+  class?: string;
+  ariaLabel?: string;
+}
+
+const {
+  href,
+  variant = 'primary',
+  size = 'md',
+  icon,
+  iconLeft,
+  external,
+  sponsored,
+  pendingLabel = 'This link',
+  track,
+  trackData = {},
+  block,
+  class: cls,
+  ariaLabel,
+} = Astro.props;
+
+const isExternal = external ?? (typeof href === 'string' && /^(https?:|mailto:|tel:)/.test(href));
+const pending = !href;
+const resolvedIcon = icon === undefined ? (isExternal ? 'arrow-up-right' : 'arrow-right') : icon;
+
+const classes = [
+  variant === 'line' ? 'link-line' : ['btn', `btn--${variant}`, size !== 'md' && `btn--${size}`, block && 'btn--block'],
+  pending && 'is-pending',
+  cls,
+];
+
+const data: Record<string, string> = {};
+if (track) {
+  data['data-track'] = track;
+  for (const [k, v] of Object.entries(trackData)) data[`data-track-${k}`] = v;
+}
+const rel = isExternal && href?.startsWith('http') ? ['noopener', 'noreferrer', sponsored && 'sponsored'].filter(Boolean).join(' ') : undefined;
+---
+
+{
+  pending ? (
+    <button
+      type="button"
+      class:list={classes}
+      data-pending={pendingLabel}
+      title={`${pendingLabel} — coming soon`}
+      aria-label={ariaLabel}
+      {...data}
+    >
+      {iconLeft && <Icon name={iconLeft} />}
+      <span><slot /></span>
+      {resolvedIcon && <Icon name={resolvedIcon} />}
+    </button>
+  ) : (
+    <a
+      href={href}
+      class:list={classes}
+      target={isExternal && href!.startsWith('http') ? '_blank' : undefined}
+      rel={rel}
+      aria-label={ariaLabel}
+      {...data}
+    >
+      {iconLeft && <Icon name={iconLeft} />}
+      <span><slot /></span>
+      {resolvedIcon && <Icon name={resolvedIcon} />}
+      {isExternal && href!.startsWith('http') && <span class="sr-only">(opens in a new tab)</span>}
+    </a>
+  )
+}

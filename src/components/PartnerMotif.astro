@@ -1,0 +1,105 @@
+---
+/**
+ * Abstract, market-inspired background motifs. Decorative only.
+ *   ascent  — stepped levels rising (Indian markets / IND)
+ *   arcs    — concentric arcs (LEMONN)
+ *   facets  — faceted bar geometry + soft glow (ELEFIN, gold)
+ *   fins    — sharp angular wave lines (SHARK EXCHANGE)
+ *   globe   — meridians (Gold & Crypto category)
+ */
+interface Props {
+  kind: 'ascent' | 'arcs' | 'facets' | 'fins' | 'globe';
+  class?: string;
+  color?: string;
+}
+const { kind, class: cls, color = 'currentColor' } = Astro.props;
+
+const W = 600;
+const H = 600;
+
+const ascent = Array.from({ length: 9 }, (_, i) => {
+  const x = 40 + i * 62;
+  const y = 520 - i * 48 - (i % 3 === 1 ? 18 : 0);
+  return { x, y };
+});
+const arcs = Array.from({ length: 11 }, (_, i) => 40 + i * 38);
+const fins = Array.from({ length: 9 }, (_, i) => {
+  const y = 120 + i * 46;
+  const amp = 26 + i * 3;
+  let d = `M0,${y}`;
+  for (let x = 0; x <= W; x += 60) d += ` L${x + 30},${y - amp} L${x + 60},${y}`;
+  return d;
+});
+const globe = Array.from({ length: 7 }, (_, i) => 30 + i * 44);
+---
+
+<svg class:list={['motif', `motif--${kind}`, cls]} viewBox={`0 0 ${W} ${H}`} fill="none" stroke={color} aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">
+  {
+    kind === 'ascent' && (
+      <g stroke-width="1">
+        {Array.from({ length: 12 }, (_, i) => (
+          <line x1="0" x2={W} y1={60 + i * 44} y2={60 + i * 44} stroke-opacity="0.18" stroke-dasharray={i % 4 === 0 ? '0' : '2 6'} />
+        ))}
+        {ascent.map((p, i) => (
+          <rect x={p.x} y={p.y} width="34" height={H - p.y - 40} stroke-opacity={0.25 + i * 0.07} />
+        ))}
+        <polyline points={ascent.map((p) => `${p.x + 17},${p.y}`).join(' ')} stroke-width="1.5" stroke-opacity="0.9" />
+      </g>
+    )
+  }
+  {
+    kind === 'arcs' && (
+      <g stroke-width="1">
+        {arcs.map((r, i) => (
+          <circle cx={W * 0.86} cy={H * 0.14} r={r} stroke-opacity={0.5 - i * 0.035} stroke-dasharray={i % 3 === 2 ? '2 5' : '0'} />
+        ))}
+        <circle cx={W * 0.86} cy={H * 0.14} r="5" fill={color} stroke="none" fill-opacity="0.9" />
+      </g>
+    )
+  }
+  {
+    kind === 'facets' && (
+      <g stroke-width="1">
+        {Array.from({ length: 6 }, (_, i) => {
+          const x = 110 + i * 70;
+          const y = 260 + (i % 2) * 40;
+          return <path d={`M${x},${y} L${x + 70},${y - 36} L${x + 140},${y} L${x + 70},${y + 36} Z`} stroke-opacity={0.22 + i * 0.08} />;
+        })}
+        {Array.from({ length: 6 }, (_, i) => {
+          const x = 145 + i * 70;
+          const y = 360 + (i % 2) * 40;
+          return <path d={`M${x},${y} L${x + 70},${y - 36} L${x + 140},${y} L${x + 70},${y + 36} Z`} stroke-opacity={0.15 + i * 0.05} />;
+        })}
+        <line x1="0" y1="470" x2={W} y2="470" stroke-opacity="0.3" stroke-dasharray="2 6" />
+      </g>
+    )
+  }
+  {
+    kind === 'fins' && (
+      <g stroke-width="1" stroke-linejoin="miter">
+        {fins.map((d, i) => (
+          <path d={d} stroke-opacity={0.12 + i * 0.07} />
+        ))}
+      </g>
+    )
+  }
+  {
+    kind === 'globe' && (
+      <g stroke-width="1">
+        <circle cx={W * 0.7} cy={H * 0.45} r="270" stroke-opacity="0.5" />
+        {globe.map((rx) => (
+          <ellipse cx={W * 0.7} cy={H * 0.45} rx={rx} ry="270" stroke-opacity="0.22" />
+        ))}
+        {Array.from({ length: 7 }, (_, i) => {
+          const y = H * 0.45 - 270 + (i + 1) * (540 / 8);
+          const half = Math.sqrt(Math.max(0, 270 ** 2 - (y - H * 0.45) ** 2));
+          return <line x1={W * 0.7 - half} x2={W * 0.7 + half} y1={y} y2={y} stroke-opacity="0.18" />;
+        })}
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  .motif { width: 100%; height: 100%; display: block; }
+</style>

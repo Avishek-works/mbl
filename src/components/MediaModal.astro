@@ -1,0 +1,61 @@
+---
+import Icon from './Icon.astro';
+---
+
+<dialog class="modal media-modal" data-media-modal aria-label="Media viewer">
+  <div class="media-modal__frame">
+    <button class="icon-btn media-modal__close" type="button" data-modal-close>
+      <Icon name="close" />
+      <span class="sr-only">Close</span>
+    </button>
+    <div class="media-modal__stage" data-media-stage></div>
+    <div class="media-modal__caption">
+      <p class="label" data-media-type></p>
+      <p class="media-modal__title" data-media-title></p>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .media-modal { width: min(94vw, 1100px); }
+  .media-modal__frame {
+    position: relative;
+    background: var(--c-ink-2);
+    border: 1px solid var(--line-2);
+  }
+  .media-modal__close {
+    position: absolute;
+    top: -56px;
+    right: 0;
+    background: var(--c-ink-2);
+  }
+  .media-modal__stage {
+    display: grid;
+    place-items: center;
+    min-height: 240px;
+    max-height: calc(100dvh - 200px);
+    background: #000;
+  }
+  .media-modal__stage :global(iframe),
+  .media-modal__stage :global(video) { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; }
+  .media-modal__stage :global(img) { max-height: calc(100dvh - 200px); width: auto; margin: 0 auto; }
+  .media-modal__stage :global(.media-ph) {
+    display: grid;
+    place-items: center;
+    gap: 1rem;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    padding: 2rem;
+    text-align: center;
+    color: var(--text-2);
+    background:
+      repeating-linear-gradient(135deg, rgb(185 154 107 / 0.05) 0 1px, transparent 1px 14px),
+      var(--c-ink-3);
+  }
+  .media-modal__stage :global(.media-ph p) { max-width: 30em; font-size: 0.95rem; }
+  .media-modal__caption { display: grid; gap: 0.35rem; padding: 1.1rem 1.4rem 1.3rem; border-top: 1px solid var(--line); }
+  .media-modal__title { font-family: var(--f-display); font-size: 1.4rem; line-height: 1.2; }
+  @media (max-width: 640px) {
+    .media-modal__close { top: auto; bottom: calc(100% + 0.75rem); }
+  }
+</style>

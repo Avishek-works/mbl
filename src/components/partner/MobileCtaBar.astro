@@ -1,0 +1,74 @@
+---
+/** Sticky account-opening bar on small screens; appears once the hero CTA scrolls away. */
+import type { Partner } from '../../config/partners';
+import { resolveAction } from './actions';
+import Cta from '../Cta.astro';
+
+interface Props {
+  partner: Partner;
+}
+const { partner: p } = Astro.props;
+const a = resolveAction(p, { kind: 'account', label: p.mobileCta }, 'mobile_bar');
+---
+
+<div class="mobile-cta" data-mobile-cta aria-hidden="true">
+  <div class="mobile-cta__inner">
+    <span class="mobile-cta__name">{p.name}<span>× MBL</span></span>
+    <Cta href={a.href} variant="primary" size="sm" icon="arrow-up-right" sponsored pendingLabel={a.pendingLabel} track={a.track} trackData={a.trackData}>
+      Open account
+    </Cta>
+  </div>
+</div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-mobile-cta]');
+  const hero = document.querySelector('.phero');
+  const stop = document.querySelector('.site-footer, #claim');
+  if (bar && hero && 'IntersectionObserver' in window) {
+    let pastHero = false;
+    let atStop = false;
+    const sync = () => {
+      const show = pastHero && !atStop;
+      bar.classList.toggle('is-shown', show);
+      bar.setAttribute('aria-hidden', String(!show));
+      bar.querySelectorAll('a,button').forEach((el) => ((el as HTMLElement).tabIndex = show ? 0 : -1));
+    };
+    new IntersectionObserver(([e]) => {
+      pastHero = !e.isIntersecting && e.boundingClientRect.top < 0;
+      sync();
+    }).observe(hero);
+    document.querySelectorAll('.site-footer, #claim').forEach((el) =>
+      new IntersectionObserver(([e]) => {
+        atStop = e.isIntersecting;
+        sync();
+      }, { rootMargin: '0px 0px -10% 0px' }).observe(el),
+    );
+    void stop;
+    sync();
+  }
+</script>
+
+<style>
+  .mobile-cta { display: none; }
+  @media (max-width: 720px) {
+    .mobile-cta {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 80;
+      display: block;
+      padding: 0.7rem var(--gutter) calc(0.7rem + env(safe-area-inset-bottom));
+      background: rgb(16 17 18 / 0.94);
+      border-top: 1px solid var(--line-2);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      transform: translateY(110%);
+      transition: transform 0.45s var(--ease);
+    }
+    .mobile-cta:global(.is-shown) { transform: none; }
+    .mobile-cta__inner { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-right: 64px; }
+    .mobile-cta__name { display: grid; font-family: var(--f-display); font-size: 1.15rem; font-weight: 600; line-height: 1; }
+    .mobile-cta__name span { font-family: var(--f-mono); font-size: 0.56rem; letter-spacing: 0.16em; color: var(--text-3); margin-top: 0.3rem; }
+  }
+</style>

@@ -1,0 +1,129 @@
+---
+/** Three-step journey — large numerals, hairline connectors, one clear action per step. */
+import type { Partner } from '../../config/partners';
+import { rich } from '../../lib/text';
+import { resolveAction } from './actions';
+import Cta from '../Cta.astro';
+import Icon from '../Icon.astro';
+
+interface Props {
+  partner: Partner;
+}
+const { partner: p } = Astro.props;
+---
+
+<section id="how-it-works" class="section steps theme-paper" aria-labelledby="steps-title">
+  <div class="container">
+    <header class="section-head">
+      <div class="section-head__title">
+        <p class="eyebrow" data-reveal>How it works · {p.name}</p>
+        <h2 id="steps-title" class="display-l" data-reveal style="--d:80ms" set:html={rich(p.stepsHeading)} />
+      </div>
+    </header>
+
+    <ol class="steps__list" role="list">
+      {
+        p.steps.map((s, i) => {
+          const a = resolveAction(p, s.action, `step_${i + 1}`);
+          return (
+            <li class="step" data-reveal style={`--d:${i * 140}ms`}>
+              <div class="step__rail" aria-hidden="true">
+                <span class="step__num">{String(i + 1).padStart(2, '0')}</span>
+                <span class="step__node" />
+              </div>
+              <div class="step__body">
+                <p class="label step__kicker">Step {String(i + 1).padStart(2, '0')}</p>
+                <h3 class="step__title">{s.title}</h3>
+                <p class="step__text" set:html={rich(s.body)} />
+                {s.note && (
+                  <p class="step__note">
+                    <Icon name="shield" size={14} />
+                    <span set:html={rich(s.note)} />
+                  </p>
+                )}
+                <div class="step__cta">
+                  {a.scrollTo ? (
+                    <a class="btn btn--ghost btn--sm" href={a.href!} data-scroll-to={a.scrollTo}>
+                      <span>{a.label}</span>
+                      <Icon name="arrow-down" />
+                    </a>
+                  ) : (
+                    <Cta
+                      href={a.href}
+                      variant={a.variant}
+                      size="sm"
+                      icon={a.icon}
+                      iconLeft={a.iconLeft}
+                      sponsored={a.sponsored}
+                      pendingLabel={a.pendingLabel}
+                      track={a.track}
+                      trackData={a.trackData}
+                    >
+                      {a.label}
+                    </Cta>
+                  )}
+                </div>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .steps__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .step { display: grid; grid-template-rows: auto 1fr; }
+  .step__rail { position: relative; display: flex; align-items: flex-end; padding-bottom: 1.5rem; }
+  .step__rail::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--line-2);
+  }
+  .step__num {
+    font-family: var(--f-display);
+    font-weight: 500;
+    font-size: clamp(5rem, 3.6rem + 5vw, 9rem);
+    line-height: 0.78;
+    letter-spacing: -0.03em;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--p-ink, #141515);
+    transition: color 0.6s var(--ease);
+  }
+  .step:hover .step__num { color: var(--p-ink, #141515); }
+  .step__node {
+    position: absolute;
+    left: 0;
+    bottom: -5px;
+    z-index: 1;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--c-ivory);
+    border: 1px solid var(--p-ink-accent, var(--c-red));
+  }
+  .step__node::after { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: var(--p-ink-accent, var(--c-red)); }
+  .step__body { display: flex; flex-direction: column; gap: 0.9rem; padding: 2rem clamp(1.25rem, 3vw, 2.75rem) 0 0; }
+  .step__kicker { color: var(--accent); }
+  .step__title { font-family: var(--f-display); font-weight: 600; font-size: clamp(1.75rem, 1.4rem + 1.1vw, 2.4rem); line-height: 1.04; }
+  .step__text { color: var(--text-2); line-height: 1.65; }
+  .step__note { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.8rem; color: var(--text-3); line-height: 1.5; }
+  .step__note :global(svg) { flex: none; margin-top: 0.15rem; color: var(--accent); }
+  .step__cta { margin-top: auto; padding-top: 0.75rem; }
+
+  @media (max-width: 900px) {
+    .steps__list { grid-template-columns: 1fr; gap: 0; }
+    .step { grid-template-columns: auto 1fr; grid-template-rows: none; column-gap: 1.5rem; }
+    .step__rail { flex-direction: column; align-items: center; padding: 0; }
+    .step__rail::after { left: 50%; right: auto; top: 0; bottom: 0; width: 1px; height: auto; }
+    .step:last-child .step__rail::after { bottom: 55%; }
+    .step__num { position: relative; z-index: 1; padding: 0.4rem 0 0.6rem; background: var(--surface); font-size: 3.6rem; }
+    .step__node { display: none; }
+    .step__body { padding: 0.4rem 0 3rem; }
+  }
+</style>

@@ -1,0 +1,68 @@
+---
+/** SECTION 06 — compact "Our Journey" introduction on ivory. */
+import { FOUNDERS } from '../../config/founders';
+import { CHAPTERS } from '../../data/story';
+import { rich } from '../../lib/text';
+import FounderPortrait from '../FounderPortrait.astro';
+import Cta from '../Cta.astro';
+---
+
+<section id="journey" class="section journey theme-paper" aria-labelledby="journey-title">
+  <div class="container journey__grid">
+    <div class="journey__visual" data-reveal="fade">
+      <FounderPortrait founder={FOUNDERS[0]} tone="paper" class="journey__p journey__p--a" />
+      <FounderPortrait founder={FOUNDERS[1]} tone="paper" class="journey__p journey__p--b" />
+    </div>
+
+    <div class="journey__copy">
+      <p class="eyebrow" data-reveal><span class="num">05</span> Our Journey</p>
+      <h2 id="journey-title" class="display-l" data-reveal style="--d:80ms">More than markets.</h2>
+      <p class="journey__sub" data-reveal style="--d:140ms">A journey built around discipline, learning and community.</p>
+      <p class="body" data-reveal style="--d:200ms">
+        Market Breakout Live is led by Ankit Jain and Srujan. Before MBL, the founders built INVESTOGRAPHER. Market
+        Breakout Live is the next chapter — live sessions, open conversations about the markets, and a community that keeps
+        learning together.
+      </p>
+      <ol class="chapters" role="list" data-reveal style="--d:260ms">
+        {
+          CHAPTERS.map((c) => (
+            <li>
+              <span class="chapters__n">{c.numeral}</span>
+              <span class="chapters__name">{c.name}</span>
+              <span class="chapters__line" set:html={rich(c.short)} />
+            </li>
+          ))
+        }
+      </ol>
+      <div data-reveal style="--d:320ms">
+        <Cta href="/our-journey" variant="ink">Explore our journey</Cta>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .journey__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2.5rem, 7vw, 7rem); align-items: center; }
+  .journey__visual { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+  .journey__p--b { margin-top: 4.5rem; }
+  .journey__copy { display: grid; gap: 1.4rem; justify-items: start; }
+  .journey__sub { font-family: var(--f-display); font-style: italic; font-size: clamp(1.4rem, 1.15rem + 1vw, 2rem); line-height: 1.2; color: var(--em); max-width: 22em; }
+  .chapters { display: grid; width: 100%; margin: 0.5rem 0 0.75rem; border-top: 1px solid var(--line-2); }
+  .chapters li {
+    display: grid;
+    grid-template-columns: 3rem minmax(9rem, 13rem) 1fr;
+    gap: 1rem;
+    align-items: baseline;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .chapters__n { font-family: var(--f-display); font-style: italic; font-size: 1.4rem; color: var(--accent); }
+  .chapters__name { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+  .chapters__line { font-size: 0.9rem; color: var(--text-2); }
+  @media (max-width: 900px) {
+    .journey__grid { grid-template-columns: 1fr; }
+    .journey__visual { max-width: 520px; }
+    .chapters li { grid-template-columns: 2.5rem 1fr; }
+    .chapters__line { grid-column: 2; }
+  }
+</style>

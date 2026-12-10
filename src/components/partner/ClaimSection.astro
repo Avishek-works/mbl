@@ -1,0 +1,124 @@
+---
+/** Claim step — a verified form (IND, SHARK EXCHANGE) or a guided Telegram claim (ELEFIN). */
+import type { Partner } from '../../config/partners';
+import { LINKS, whatsappHref } from '../../config/links';
+import { rich } from '../../lib/text';
+import Form from '../Form.astro';
+import Cta from '../Cta.astro';
+import Icon from '../Icon.astro';
+
+interface Props {
+  partner: Partner;
+}
+const { partner: p } = Astro.props;
+const c = p.claim;
+---
+
+{
+  c.kind !== 'none' && (
+    <section id="claim" class="section claim theme-paper" aria-labelledby="claim-title">
+      <div class="container claim__grid">
+        <div class="claim__intro">
+          <p class="eyebrow" data-reveal>Step 03 · Claim</p>
+          <h2 id="claim-title" class="display-m" data-reveal style="--d:80ms" set:html={rich(c.heading)} />
+          <p class="body" data-reveal style="--d:140ms">{c.intro}</p>
+
+          {c.kind === 'form' && (
+            <div class="claim__next" data-reveal style="--d:200ms">
+              <p class="label">What happens next</p>
+              <ol role="list">
+                {c.nextSteps.map((s, i) => (
+                  <li>
+                    <span class="claim__n">{String(i + 1).padStart(2, '0')}</span>
+                    <span>{s}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+
+          <div class="claim__safe" data-reveal style="--d:260ms">
+            <Icon name="shield" size={20} />
+            <p>
+              <strong>Your security matters.</strong> MBL will never ask for your passwords, OTPs, PINs, private keys or wallet
+              recovery phrases. Anyone asking for these is not MBL.
+            </p>
+          </div>
+        </div>
+
+        {c.kind === 'form' ? (
+          <div class="claim__card" data-reveal="fade" style="--d:120ms">
+            <div class="claim__card-head">
+              <span class="label">{p.name} × MBL</span>
+              <span class="label">Secure request</span>
+            </div>
+            <Form id={c.formId} tone="paper" note="Used only to verify your request. Never shared publicly." />
+          </div>
+        ) : (
+          <div class="claim__card claim__card--tg" data-reveal="fade" style="--d:120ms">
+            <div class="claim__card-head">
+              <span class="label">{p.name} × MBL</span>
+              <span class="label">Via Telegram</span>
+            </div>
+            <ol class="tg-steps" role="list">
+              {c.steps.map((s, i) => (
+                <li>
+                  <span class="claim__n">{String(i + 1).padStart(2, '0')}</span>
+                  <span set:html={rich(s)} />
+                </li>
+              ))}
+            </ol>
+            <div class="tg-ctas">
+              <Cta href={LINKS.telegramClaims ?? LINKS.telegram} variant="ink" size="lg" iconLeft="telegram" icon="arrow-up-right" pendingLabel="The Telegram claims link" track="telegram_join_click" trackData={{ location: `claim_${p.slug}`, partner: p.slug }}>
+                Claim via Telegram
+              </Cta>
+              <Cta href={whatsappHref(`Hi MBL team, I need help claiming my ${p.name} benefits.`)} variant="line" iconLeft="whatsapp" icon={null} pendingLabel="WhatsApp support" track="whatsapp_click" trackData={{ location: `claim_${p.slug}` }}>
+                Need help? WhatsApp
+              </Cta>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .claim { scroll-margin-top: var(--header-h); }
+  .claim__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
+  .claim__intro { display: grid; gap: 1.4rem; position: sticky; top: calc(var(--header-h) + 2rem); }
+  .claim__next { display: grid; gap: 0.75rem; }
+  .claim__next ol, .tg-steps { display: grid; border-top: 1px solid var(--line-2); }
+  .claim__next li, .tg-steps li { display: grid; grid-template-columns: 2.5rem 1fr; gap: 0.75rem; padding: 0.95rem 0; border-bottom: 1px solid var(--line); font-size: 0.95rem; color: var(--text-2); line-height: 1.55; }
+  .claim__n { font-family: var(--f-mono); font-size: 0.72rem; color: var(--accent); padding-top: 0.2rem; }
+  .claim__safe {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.85rem;
+    padding: 1.1rem 1.2rem;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--text-2);
+    background: rgb(122 95 56 / 0.07);
+    border-left: 2px solid var(--c-bronze-ink);
+  }
+  .claim__safe :global(svg) { color: var(--c-bronze-ink); margin-top: 0.1rem; }
+  .claim__safe strong { color: var(--text); font-weight: 700; }
+  .claim__card {
+    display: grid;
+    gap: 1.75rem;
+    padding: clamp(1.5rem, 3.5vw, 2.75rem);
+    background: #f8f7f3;
+    border: 1px solid var(--line-2);
+    border-top: 2px solid var(--p-ink-accent, var(--c-red));
+  }
+  .claim__card-head { display: flex; justify-content: space-between; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+  .tg-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+  @media (max-width: 960px) {
+    .claim__grid { grid-template-columns: 1fr; }
+    .claim__intro { position: static; }
+  }
+  @media (max-width: 520px) {
+    .tg-ctas :global(.btn) { width: 100%; }
+  }
+</style>

@@ -1,0 +1,163 @@
+---
+/**
+ * Renders any form from src/lib/forms/definitions.ts.
+ * Behaviour (validation, spam token, submit, success modal) lives in src/scripts/forms.ts.
+ */
+import { FORMS, type FormId } from '../lib/forms/definitions';
+import { rich } from '../lib/text';
+import Icon from './Icon.astro';
+
+interface Props {
+  id: FormId;
+  omit?: string[];
+  note?: string;
+  class?: string;
+  tone?: 'dark' | 'paper';
+}
+const { id, omit = [], note, class: cls, tone = 'dark' } = Astro.props;
+const def = FORMS[id];
+const fields = def.fields.filter((f) => !omit.includes(f.name));
+const uid = (n: string) => `${id}-${n}`;
+const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined;
+---
+
+<form class:list={['form', `form--${tone}`, cls]} data-form={id} novalidate aria-label={id === 'contact' ? 'Contact form' : 'Benefit claim form'}>
+  <div class="form-grid">
+    {
+      fields.map((f) =>
+        f.type === 'checkbox' ? (
+          <div class="field span-full">
+            <label class="check" for={uid(f.name)}>
+              <input
+                type="checkbox"
+                id={uid(f.name)}
+                name={f.name}
+                required={f.required}
+                aria-required={f.required ? 'true' : undefined}
+                aria-describedby={`${uid(f.name)}-err`}
+              />
+              <span set:html={rich(f.label).replace('Privacy Policy', '<a href="/privacy-policy" target="_blank">Privacy Policy</a>')} />
+            </label>
+            <p class="field__error" id={`${uid(f.name)}-err`} data-error-for={f.name} />
+          </div>
+        ) : (
+          <div class:list={['field', f.span === 'full' ? 'span-full' : '']}>
+            <div class="field__top">
+              <label class="field__label" for={uid(f.name)}>
+                {f.label}
+                {f.required ? (
+                  <span class="req" aria-hidden="true">
+                    *
+                  </span>
+                ) : (
+                  <span class="opt">(optional)</span>
+                )}
+              </label>
+            </div>
+            {f.type === 'select' ? (
+              <select class="input" id={uid(f.name)} name={f.name} required={f.required} aria-describedby={`${uid(f.name)}-err`}>
+                <option value="">Choose…</option>
+                {f.options?.map((o) => (
+                  <option value={o.value}>{o.label}</option>
+                ))}
+              </select>
+            ) : f.type === 'textarea' ? (
+              <textarea
+                class="input"
+                id={uid(f.name)}
+                name={f.name}
+                required={f.required}
+                maxlength={f.maxLength}
+                rows="5"
+                aria-describedby={[f.hint && `${uid(f.name)}-hint`, `${uid(f.name)}-err`].filter(Boolean).join(' ')}
+              />
+            ) : (
+              <input
+                class="input"
+                id={uid(f.name)}
+                name={f.name}
+                type={f.type}
+                required={f.required}
+                autocomplete={f.autocomplete ?? 'off'}
+                inputmode={f.inputmode}
+                placeholder={f.placeholder}
+                maxlength={f.maxLength}
+                spellcheck={f.type === 'text' && f.rule === 'name' ? 'false' : undefined}
+                aria-describedby={[f.hint && `${uid(f.name)}-hint`, `${uid(f.name)}-err`].filter(Boolean).join(' ')}
+              />
+            )}
+            {f.copyFrom && (
+              <label class="copy">
+                <input type="checkbox" data-copy-from={f.copyFrom.field} data-copy-target={f.name} />
+                {f.copyFrom.label}
+              </label>
+            )}
+            {f.hint && <p class="field__hint" id={`${uid(f.name)}-hint`} set:html={rich(f.hint)} />}
+            <p class="field__error" id={`${uid(f.name)}-err`} data-error-for={f.name} />
+          </div>
+        ),
+      )
+    }
+  </div>
+
+  <div class="hp-field" aria-hidden="true">
+    <label>Leave this field empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  {
+    turnstileKey && (
+      <>
+        <div class="cf-turnstile" data-sitekey={turnstileKey} data-theme={tone === 'paper' ? 'light' : 'dark'} />
+        <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
+      </>
+    )
+  }
+
+  <p class="form__status" data-form-status role="alert" hidden></p>
+
+  <div class="form__footer">
+    <button type="submit" class:list={['btn', 'btn--lg', tone === 'paper' ? 'btn--ink' : 'btn--primary', 'form__submit']}>
+      <span class="spinner" aria-hidden="true"></span>
+      <span data-label>{def.submitLabel}</span>
+      <Icon name="arrow-right" />
+    </button>
+    {
+      note && (
+        <p class="form__note">
+          <Icon name="shield" size={16} />
+          <span>{note}</span>
+        </p>
+      )
+    }
+  </div>
+</form>
+
+<script>
+  import '../scripts/forms';
+</script>
+
+<style>
+  .form { display: grid; gap: 1.5rem; }
+  .field__top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .copy { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.76rem; color: var(--text-3); cursor: pointer; white-space: nowrap; }
+  .copy input { width: 15px; height: 15px; accent-color: var(--c-bronze); margin: 0; }
+  .field__hint :global(.tbc::before) { font-size: 0.5rem; }
+  .check :global(a) { color: inherit; }
+  .form__status {
+    padding: 0.85rem 1rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    border-left: 2px solid var(--error);
+    background: color-mix(in srgb, var(--error) 9%, transparent);
+    color: var(--text);
+  }
+  .form__footer { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+  .form__submit .spinner { display: none; }
+  .form__submit:global(.is-loading) .spinner { display: block; }
+  .form__submit:global(.is-loading) :global(.i-arrow-right) { display: none; }
+  .form__note { display: inline-flex; align-items: flex-start; gap: 0.5rem; max-width: 30em; font-size: 0.8rem; line-height: 1.5; color: var(--text-3); }
+  .form__note :global(svg) { flex: none; margin-top: 0.1rem; color: var(--accent); }
+  @media (max-width: 620px) {
+    .form__submit { width: 100%; }
+  }
+</style>

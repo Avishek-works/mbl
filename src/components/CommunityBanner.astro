@@ -1,0 +1,79 @@
+---
+/** SECTION 05 — community conversion banner. Lines converge into one rising line: "we move together". */
+import { LINKS } from '../config/links';
+import Cta from './Cta.astro';
+
+interface Props {
+  index?: string;
+  location?: string;
+}
+const { index = '04', location = 'community_banner' } = Astro.props;
+
+const W = 900;
+const H = 600;
+const joinX = W * 0.6;
+const joinY = H * 0.56;
+const starts = [70, 150, 230, 300, 380, 450, 530];
+const lines = starts.map((y, i) => `M0,${y} C${W * 0.22},${y} ${W * 0.36},${joinY + (i - 3) * 6} ${joinX},${joinY}`);
+let x = joinX;
+let y = joinY;
+const tail: string[] = [`${x},${y}`];
+const deltas = [-14, 8, -26, 10, -30, -6, -34, 12, -40, -18, -44];
+deltas.forEach((d, i) => {
+  x += (W - joinX) / deltas.length;
+  y += d;
+  tail.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+});
+---
+
+<section class="section community" aria-labelledby="community-title">
+  <div class="container">
+    <div class="community__card grain" data-reveal>
+      <svg class="community__lines" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMaxYMid slice" aria-hidden="true" data-draw style="--draw-dur:2.8s">
+        {lines.map((d, i) => <path d={d} pathLength="1" style={`--d:${i * 90}ms`} />)}
+        <polyline class="community__tail" points={tail.join(' ')} pathLength="1" style="--d:900ms" />
+        <circle class="community__dot" cx={x} cy={y} r="4" />
+      </svg>
+      <div class="community__inner">
+        <p class="eyebrow"><span class="num">{index}</span> The Community</p>
+        <h2 id="community-title" class="display-l">The market moves. <em>We move together.</em></h2>
+        <p class="lead">Be part of a community built around market discussions, insights, learning and shared experiences.</p>
+        <div class="community__cta">
+          <Cta href={LINKS.telegram} variant="primary" size="lg" iconLeft="telegram" icon="arrow-up-right" pendingLabel="The Telegram community link" track="telegram_join_click" trackData={{ location }}>
+            Join free Telegram community
+          </Cta>
+          <p class="micro">Free to join · Educational discussion, not investment advice</p>
+        </div>
+      </div>
+      <span class="community__frame" aria-hidden="true"></span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .community__card {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(2.5rem, 7vw, 6.5rem) clamp(1.5rem, 6vw, 6rem);
+    background:
+      radial-gradient(70% 90% at 90% 50%, rgb(185 154 107 / 0.1), transparent 70%),
+      linear-gradient(120deg, #191a19 0%, #121313 100%);
+    border: 1px solid var(--line);
+  }
+  .community__frame {
+    position: absolute;
+    inset: 12px;
+    border: 1px solid rgb(185 154 107 / 0.28);
+    pointer-events: none;
+  }
+  .community__lines { position: absolute; top: 0; right: 0; width: 70%; height: 100%; pointer-events: none; }
+  .community__lines path { fill: none; stroke: rgb(241 240 236 / 0.16); stroke-width: 1; }
+  .community__tail { fill: none; stroke: var(--c-bronze); stroke-width: 1.6; stroke-linejoin: round; }
+  .community__dot { fill: var(--c-red); }
+  .community__inner { position: relative; display: grid; gap: 1.5rem; max-width: 640px; }
+  .community__cta { display: grid; gap: 1rem; justify-items: start; margin-top: 0.75rem; }
+  @media (max-width: 760px) {
+    .community__lines { width: 100%; opacity: 0.45; }
+    .community__cta :global(.btn) { width: 100%; white-space: normal; text-align: center; }
+  }
+</style>
