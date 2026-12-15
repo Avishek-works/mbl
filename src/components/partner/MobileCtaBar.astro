@@ -23,12 +23,11 @@ const a = resolveAction(p, { kind: 'account', label: p.mobileCta }, 'mobile_bar'
 <script>
   const bar = document.querySelector<HTMLElement>('[data-mobile-cta]');
   const hero = document.querySelector('.phero');
-  const stop = document.querySelector('.site-footer, #claim');
   if (bar && hero && 'IntersectionObserver' in window) {
     let pastHero = false;
-    let atStop = false;
+    const stopsInView = new Set<Element>();
     const sync = () => {
-      const show = pastHero && !atStop;
+      const show = pastHero && stopsInView.size === 0;
       bar.classList.toggle('is-shown', show);
       bar.setAttribute('aria-hidden', String(!show));
       bar.querySelectorAll('a,button').forEach((el) => ((el as HTMLElement).tabIndex = show ? 0 : -1));
@@ -37,13 +36,12 @@ const a = resolveAction(p, { kind: 'account', label: p.mobileCta }, 'mobile_bar'
       pastHero = !e.isIntersecting && e.boundingClientRect.top < 0;
       sync();
     }).observe(hero);
-    document.querySelectorAll('.site-footer, #claim').forEach((el) =>
-      new IntersectionObserver(([e]) => {
-        atStop = e.isIntersecting;
-        sync();
-      }, { rootMargin: '0px 0px -10% 0px' }).observe(el),
-    );
-    void stop;
+    // Hide over the claim form and footer so the bar never covers form fields.
+    const stopIo = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? stopsInView.add(e.target) : stopsInView.delete(e.target)));
+      sync();
+    });
+    document.querySelectorAll('#claim, #help, .site-footer').forEach((el) => stopIo.observe(el));
     sync();
   }
 </script>

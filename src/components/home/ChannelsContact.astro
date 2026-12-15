@@ -7,9 +7,9 @@ import Cta from '../Cta.astro';
 
 const extra = confirmedSocials().filter((s) => s.id !== 'youtube' && s.id !== 'telegram');
 const channels = [
-  { id: 'youtube', name: 'YouTube', desc: 'Live sessions, analysis and replays', action: 'Subscribe', href: LINKS.youtubeSubscribe, track: 'youtube_click', pending: 'YouTube' },
-  { id: 'telegram', name: 'Telegram', desc: 'The free MBL community — updates and discussion', action: 'Join', href: LINKS.telegram, track: 'telegram_join_click', pending: 'The Telegram community link' },
-  { id: 'whatsapp', name: 'WhatsApp', desc: 'Support for partner offers and accounts', action: 'Chat', href: whatsappHref(), track: 'whatsapp_click', pending: 'WhatsApp support' },
+  { id: 'youtube', name: 'YouTube', desc: 'Live sessions and replays', action: 'Subscribe', href: LINKS.youtubeSubscribe, track: 'youtube_click', pending: 'YouTube' },
+  { id: 'telegram', name: 'Telegram', desc: 'Free community', action: 'Join', href: LINKS.telegram, track: 'telegram_join_click', pending: 'The Telegram community link' },
+  { id: 'whatsapp', name: 'WhatsApp', desc: 'Support & partner queries', action: 'Chat', href: whatsappHref(), track: 'whatsapp_click', pending: 'WhatsApp support' },
   ...extra.map((s) => ({ id: s.id, name: s.label, desc: 'Follow MBL', action: 'Follow', href: s.href, track: `${s.id}_click`, pending: s.label })),
 ];
 const email = mailtoHref('Enquiry from the MBL website');
@@ -18,7 +18,7 @@ const email = mailtoHref('Enquiry from the MBL website');
 <section id="contact" class="section connect theme-ink-2" aria-labelledby="channels-title">
   <div class="container connect__grid">
     <div class="connect__channels">
-      <p class="eyebrow" data-reveal><span class="num">07</span> Channels</p>
+      <p class="eyebrow" data-reveal><span class="num">05</span> Channels</p>
       <h2 id="channels-title" class="display-m" data-reveal style="--d:80ms">Find us where <em>the conversation is.</em></h2>
       <ul class="channels" role="list" data-reveal style="--d:160ms">
         {
@@ -55,11 +55,10 @@ const email = mailtoHref('Enquiry from the MBL website');
     </div>
 
     <div class="connect__contact" aria-labelledby="contact-title">
-      <p class="eyebrow" data-reveal><span class="num">08</span> Contact</p>
+      <p class="eyebrow" data-reveal><span class="num">06</span> Contact</p>
       <h2 id="contact-title" class="display-s" data-reveal style="--d:80ms">Talk to the <em>MBL desk.</em></h2>
       <p class="body" data-reveal style="--d:120ms">
-        Questions about partner offers, account opening or collaborations? Send a note — or reach us on WhatsApp for the
-        fastest reply.
+        Questions about offers or accounts? WhatsApp is fastest.
       </p>
       <div class="connect__quick" data-reveal style="--d:160ms">
         <Cta href={whatsappHref()} variant="ghost" size="sm" iconLeft="whatsapp" icon={null} pendingLabel="WhatsApp support" track="whatsapp_click" trackData={{ location: 'contact_section' }}>WhatsApp us</Cta>

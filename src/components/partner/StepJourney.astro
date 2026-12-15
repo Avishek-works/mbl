@@ -1,5 +1,5 @@
 ---
-/** Three-step journey — large numerals, hairline connectors, one clear action per step. */
+/** Three-step journey — clear numbers, short titles, one line of help, one action per step. */
 import type { Partner } from '../../config/partners';
 import { rich } from '../../lib/text';
 import { resolveAction } from './actions';
@@ -12,13 +12,11 @@ interface Props {
 const { partner: p } = Astro.props;
 ---
 
-<section id="how-it-works" class="section steps theme-paper" aria-labelledby="steps-title">
+<section id="how-it-works" class="section section--tight steps theme-paper" aria-labelledby="steps-title">
   <div class="container">
-    <header class="section-head">
-      <div class="section-head__title">
-        <p class="eyebrow" data-reveal>How it works · {p.name}</p>
-        <h2 id="steps-title" class="display-l" data-reveal style="--d:80ms" set:html={rich(p.stepsHeading)} />
-      </div>
+    <header class="steps__head">
+      <p class="eyebrow" data-reveal>How it works</p>
+      <h2 id="steps-title" class="display-m" data-reveal style="--d:80ms" set:html={rich(p.stepsHeading)} />
     </header>
 
     <ol class="steps__list" role="list">
@@ -26,21 +24,15 @@ const { partner: p } = Astro.props;
         p.steps.map((s, i) => {
           const a = resolveAction(p, s.action, `step_${i + 1}`);
           return (
-            <li class="step" data-reveal style={`--d:${i * 140}ms`}>
-              <div class="step__rail" aria-hidden="true">
-                <span class="step__num">{String(i + 1).padStart(2, '0')}</span>
-                <span class="step__node" />
-              </div>
+            <li class="step" data-reveal style={`--d:${i * 120}ms`}>
+              <span class="step__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
               <div class="step__body">
-                <p class="label step__kicker">Step {String(i + 1).padStart(2, '0')}</p>
-                <h3 class="step__title">{s.title}</h3>
+                <h3 class="step__title">
+                  <span class="sr-only">Step {i + 1}: </span>
+                  {s.title}
+                </h3>
                 <p class="step__text" set:html={rich(s.body)} />
-                {s.note && (
-                  <p class="step__note">
-                    <Icon name="shield" size={14} />
-                    <span set:html={rich(s.note)} />
-                  </p>
-                )}
+                {s.note && <p class="step__note" set:html={rich(s.note)} />}
                 <div class="step__cta">
                   {a.scrollTo ? (
                     <a class="btn btn--ghost btn--sm" href={a.href!} data-scroll-to={a.scrollTo}>
@@ -69,61 +61,47 @@ const { partner: p } = Astro.props;
         })
       }
     </ol>
+
+    <p class="steps__safe" data-reveal>
+      <Icon name="shield" size={16} />
+      MBL never asks for passwords, OTPs, PINs or recovery phrases.
+    </p>
   </div>
 </section>
 
 <style>
-  .steps__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
-  .step { display: grid; grid-template-rows: auto 1fr; }
-  .step__rail { position: relative; display: flex; align-items: flex-end; padding-bottom: 1.5rem; }
-  .step__rail::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 1px;
-    background: var(--line-2);
+  .steps__head { display: grid; gap: 1rem; margin-bottom: clamp(2rem, 4vw, 3rem); }
+  .steps__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); }
+  .step {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 1.25rem;
+    padding: clamp(1.4rem, 2.5vw, 2rem);
+    background: #f8f7f3;
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--p-ink-accent, var(--c-red));
   }
   .step__num {
     font-family: var(--f-display);
     font-weight: 500;
-    font-size: clamp(5rem, 3.6rem + 5vw, 9rem);
-    line-height: 0.78;
-    letter-spacing: -0.03em;
-    color: transparent;
-    -webkit-text-stroke: 1px var(--p-ink, #141515);
-    transition: color 0.6s var(--ease);
+    font-size: clamp(3.4rem, 2.6rem + 2.4vw, 5rem);
+    line-height: 0.8;
+    letter-spacing: -0.02em;
+    color: var(--p-ink-accent, var(--c-red));
   }
-  .step:hover .step__num { color: var(--p-ink, #141515); }
-  .step__node {
-    position: absolute;
-    left: 0;
-    bottom: -5px;
-    z-index: 1;
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    background: var(--c-ivory);
-    border: 1px solid var(--p-ink-accent, var(--c-red));
-  }
-  .step__node::after { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: var(--p-ink-accent, var(--c-red)); }
-  .step__body { display: flex; flex-direction: column; gap: 0.9rem; padding: 2rem clamp(1.25rem, 3vw, 2.75rem) 0 0; }
-  .step__kicker { color: var(--accent); }
-  .step__title { font-family: var(--f-display); font-weight: 600; font-size: clamp(1.75rem, 1.4rem + 1.1vw, 2.4rem); line-height: 1.04; }
-  .step__text { color: var(--text-2); line-height: 1.65; }
-  .step__note { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.8rem; color: var(--text-3); line-height: 1.5; }
-  .step__note :global(svg) { flex: none; margin-top: 0.15rem; color: var(--accent); }
-  .step__cta { margin-top: auto; padding-top: 0.75rem; }
+  .step__body { display: flex; flex-direction: column; gap: 0.6rem; }
+  .step__title { font-family: var(--f-display); font-weight: 600; font-size: clamp(1.55rem, 1.3rem + 0.8vw, 2rem); line-height: 1.08; }
+  .step__text { color: var(--text-2); font-size: 1rem; line-height: 1.55; }
+  .step__note { font-size: 0.86rem; color: var(--text-3); }
+  .step__cta { margin-top: auto; padding-top: 0.9rem; }
+  .steps__safe { display: flex; align-items: center; gap: 0.55rem; margin-top: 1.5rem; font-size: 0.92rem; color: var(--text-2); }
+  .steps__safe :global(svg) { flex: none; color: var(--c-bronze-ink); }
 
   @media (max-width: 900px) {
-    .steps__list { grid-template-columns: 1fr; gap: 0; }
-    .step { grid-template-columns: auto 1fr; grid-template-rows: none; column-gap: 1.5rem; }
-    .step__rail { flex-direction: column; align-items: center; padding: 0; }
-    .step__rail::after { left: 50%; right: auto; top: 0; bottom: 0; width: 1px; height: auto; }
-    .step:last-child .step__rail::after { bottom: 55%; }
-    .step__num { position: relative; z-index: 1; padding: 0.4rem 0 0.6rem; background: var(--surface); font-size: 3.6rem; }
-    .step__node { display: none; }
-    .step__body { padding: 0.4rem 0 3rem; }
+    .steps__list { grid-template-columns: 1fr; gap: 0.75rem; }
+    .step { grid-template-columns: 3rem minmax(0, 1fr); grid-template-rows: none; gap: 0.9rem; padding: 1.25rem 1.1rem; }
+    .step__num { font-size: 2.8rem; }
+    .step__cta { padding-top: 0.5rem; }
+    .step__cta :global(.btn) { width: 100%; white-space: normal; text-align: center; }
   }
 </style>

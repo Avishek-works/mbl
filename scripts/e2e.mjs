@@ -9,6 +9,8 @@ import { existsSync, readFileSync } from 'node:fs';
 const base = (process.argv[2] || 'http://localhost:4321').replace(/\/$/, '');
 const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find((p) => existsSync(p));
 const browser = await chromium.launch({ executablePath: exe });
+const _newPage = browser.newPage.bind(browser);
+browser.newPage = (o = {}) => _newPage({ reducedMotion: 'reduce', ...o });
 const results = [];
 const check = (name, ok, extra = '') => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name} ${extra}`); };
 
@@ -52,6 +54,8 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await f.locator('[name=email]').fill('test@example.com');
   await f.locator('[name=accountId]').fill('UID778899');
   await f.locator('[name=txRef]').fill('abandon ability able about above absent absorb abstract absurd abuse access accident');
+  await f.locator('[name=txRef]').blur();
+  await page.waitForTimeout(300);
   await f.locator('[name=firstTrade]').check();
   await f.locator('[name=consent]').check();
   await f.locator('button[type=submit]').click();

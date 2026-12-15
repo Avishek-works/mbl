@@ -18,6 +18,7 @@ const viewAllLabel = `View all (${items.length})`;
     <div class="highlights__controls">
       <button class="icon-btn" type="button" data-gallery-prev aria-label="Previous highlights"><Icon name="chevron-left" /></button>
       <button class="icon-btn" type="button" data-gallery-next aria-label="Next highlights"><Icon name="chevron-right" /></button>
+      <span class="highlights__swipe" aria-hidden="true">Swipe <Icon name="arrow-right" size={14} /></span>
       {
         extra && (
           <button class="link-line highlights__all" type="button" data-gallery-toggle data-label={viewAllLabel} aria-expanded="false">
@@ -92,6 +93,7 @@ const viewAllLabel = `View all (${items.length})`;
   .highlights__controls { display: flex; align-items: center; gap: 0.6rem; flex: none; }
   .highlights__controls .icon-btn:disabled { opacity: 0.3; cursor: default; }
   .highlights__all { margin-left: 1rem; }
+  .highlights__swipe { display: none; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--text-3); }
 
   .highlights__track {
     --h: clamp(250px, 30vw, 400px);
@@ -183,9 +185,16 @@ const viewAllLabel = `View all (${items.length})`;
 
   @media (max-width: 720px) {
     .highlights__head { flex-direction: column; align-items: flex-start; }
-    .highlights__track { --h: 300px; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
+    .highlights__track { gap: 0.9rem; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+    .highlights__track::-webkit-scrollbar { display: none; }
+    .hl__media { height: auto; width: 80vw; max-width: 360px; }
+    .hl--landscape .hl__media { aspect-ratio: 4 / 3; }
+    .hl__title { font-size: 1.15rem; }
+    .highlights__swipe { display: inline-flex; }
     .highlights__controls .icon-btn { display: none; }
     .highlights__all { margin-left: 0; }
     .highlights:global(.is-grid) .highlights__track { grid-template-columns: 1fr 1fr; gap: 1.25rem 0.8rem; margin-inline: 0; padding-inline: 0; }
+    .highlights:global(.is-grid) .hl__media { width: 100%; max-width: none; }
+    .highlights:global(.is-grid) .highlights__swipe { display: none; }
   }
 </style>

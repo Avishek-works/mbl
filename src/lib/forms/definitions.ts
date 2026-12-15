@@ -36,7 +36,7 @@ export interface FormDef {
 }
 
 const CONSENT_CLAIM = (partner: string) =>
-  `I confirm these details are mine and agree to MBL using them, and sharing them with ${partner}, only to verify and process this request. I have read the Privacy Policy.`;
+  `These details are mine. MBL may share them with ${partner} only to verify this request (Privacy Policy).`;
 
 export const FORMS: Record<FormId, FormDef> = {
   contact: {
@@ -88,13 +88,12 @@ export const FORMS: Record<FormId, FormDef> = {
         span: 'half',
         copyFrom: { field: 'mobile', label: 'Same as above' },
       },
-      { name: 'accountId', label: 'IND client / account ID', type: 'text', rule: 'accountId', maxLength: 40, hint: 'Optional — find it in your IND app profile. [[Client to confirm if required.]]', span: 'full' },
+      { name: 'accountId', label: 'IND client / account ID', type: 'text', rule: 'accountId', maxLength: 40, hint: 'Optional — in your IND app profile. [[Client to confirm if required.]]', span: 'full' },
       { name: 'consent', label: CONSENT_CLAIM('IND'), type: 'checkbox', required: true, span: 'full' },
     ],
     success: {
       title: 'Request received!',
-      message:
-        'Congratulations! Your details have been submitted successfully. Our team will review your request and get back to you within 48 hours.',
+      message: 'Congratulations! Your request has been received. Our team will review it and get back to you within 48 hours.',
     },
   },
 

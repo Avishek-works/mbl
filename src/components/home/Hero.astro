@@ -27,20 +27,14 @@ const [ankit, srujan] = FOUNDERS;
         <span class="hero__line" data-reveal style="--d:200ms"><em>Move together.</em></span>
       </h1>
       <p class="lead hero__lead" data-reveal style="--d:320ms">
-        Live market sessions, clear-eyed analysis and a community that learns through every trading day —
-        hosted by Ankit Jain and Srujan.
+        Live Indian market sessions and a community that learns together — with Ankit Jain and Srujan.
       </p>
       <div class="hero__ctas" data-reveal style="--d:420ms">
         <Cta href={LINKS.youtubeLive} variant="primary" size="lg" iconLeft="youtube" icon="arrow-up-right" track="youtube_click" trackData={{ location: 'hero' }}>
           Watch live
         </Cta>
-        <Cta href="/#partners" variant="ghost" size="lg" icon="arrow-down">Explore partner benefits</Cta>
+        <Cta href="/#partners" variant="line" icon="arrow-down">Explore partner benefits</Cta>
       </div>
-      <ul class="hero__meta" role="list" data-reveal style="--d:520ms">
-        <li><Icon name="youtube" size={15} /> Live on YouTube</li>
-        <li><Icon name="telegram" size={15} /> Free Telegram community</li>
-        <li><Icon name="globe" size={15} /> Indian markets · Gold · Crypto</li>
-      </ul>
     </div>
 
     <div class="hero__founders" data-reveal="fade" style="--d:250ms">
@@ -98,7 +92,8 @@ const [ankit, srujan] = FOUNDERS;
   @media (min-width: 1100px) { .hero__line { white-space: nowrap; } }
   .hero__title em { padding-right: 0.05em; }
   .hero__lead { max-width: 30em; }
-  .hero__ctas { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 0.4rem; }
+  .hero__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; margin-top: 0.4rem; }
+  .hero__ctas :global(.btn) { min-height: 60px; padding-inline: 2.2rem; font-size: 0.82rem; }
   .hero__meta {
     display: flex;
     flex-wrap: wrap;
@@ -143,12 +138,13 @@ const [ankit, srujan] = FOUNDERS;
     .hero { min-height: auto; }
     .hero__inner { grid-template-columns: 1fr; gap: 3rem; padding-bottom: 150px; }
     .hero__founders { max-width: 560px; }
-    .hero__portrait--b { margin-top: 3.5rem; }
+    .hero__portrait--b { margin-top: 2rem; }
+    .hero__founders { gap: 0.75rem; }
     .hero__chart { --band: 150px; bottom: 118px; opacity: 0.7; }
     .hero__index { display: none; }
   }
   @media (max-width: 520px) {
-    .hero__ctas { display: grid; }
+    .hero__ctas { display: grid; justify-items: center; gap: 0.75rem; }
     .hero__ctas :global(.btn) { width: 100%; }
     .hero__meta { gap: 0.5rem 1.1rem; font-size: 0.76rem; }
     .hero__founders :global(.portrait__name) { font-size: 1.1rem; }

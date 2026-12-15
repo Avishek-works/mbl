@@ -48,6 +48,25 @@ const wide = p.offer.poster.ratio === '16/9';
       </dl>
 
       {
+        p.benefits && (
+          <div id="benefits" class="obenefits" data-reveal style="--d:220ms">
+            <p class="obenefits__lbl">Your MBL benefits</p>
+            <ul role="list">
+              {p.benefits.items.map((b) => (
+                <li>
+                  <Icon name="check" size={16} />
+                  <span>
+                    <strong set:html={rich(b.title)} />
+                    <span set:html={rich(b.body)} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+
+      {
         p.conditions && (
           <div id="conditions" class="conditions" data-reveal style="--d:240ms">
             <div class="conditions__head">
@@ -73,7 +92,7 @@ const wide = p.offer.poster.ratio === '16/9';
         <Cta href={terms} variant="line" icon="arrow-up-right" sponsored pendingLabel={`${p.name}’s campaign terms`}>
           Read {p.name}’s terms
         </Cta>
-        <span class="micro">Benefits are subject to verification and partner terms. Not guaranteed.</span>
+        <span class="micro">Benefits depend on verification and partner terms; they are not guaranteed.</span>
       </div>
     </div>
   </div>
@@ -86,7 +105,7 @@ const wide = p.offer.poster.ratio === '16/9';
   .offer__copy { display: grid; gap: 1.4rem; }
   .offer__details { display: grid; margin-top: 0.5rem; border-top: 1px solid var(--line-2); }
   .offer__details div { display: grid; grid-template-columns: minmax(8rem, 11rem) 1fr; gap: 1.25rem; padding: 1.05rem 0; border-bottom: 1px solid var(--line); }
-  .offer__details dd { color: var(--c-ivory); font-size: 0.95rem; line-height: 1.55; }
+  .offer__details dd { color: var(--c-ivory); font-size: 1rem; line-height: 1.55; }
 
   .conditions {
     display: grid;
@@ -102,10 +121,18 @@ const wide = p.offer.poster.ratio === '16/9';
   .conditions__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--line); }
   .conditions__figure { display: grid; justify-items: end; gap: 0.35rem; text-align: right; }
   .conditions__value { font-family: var(--f-display); font-weight: 500; font-size: clamp(2.6rem, 2rem + 2vw, 3.6rem); line-height: 0.85; color: var(--c-bronze); }
-  .conditions__list { display: grid; gap: 0.7rem; font-size: 0.9rem; color: var(--text-2); }
+  .conditions__list { display: grid; gap: 0.7rem; font-size: 0.95rem; color: var(--text-2); }
   .conditions__list li { display: grid; grid-template-columns: auto 1fr; gap: 0.55rem; }
   .conditions__list :global(svg) { margin-top: 0.3rem; color: var(--c-bronze); }
 
+  .obenefits { display: grid; gap: 0.9rem; padding: clamp(1.1rem, 2.2vw, 1.5rem); background: var(--c-ink); border: 1px solid var(--line); scroll-margin-top: calc(var(--header-h) + 1.5rem); }
+  .obenefits:global(.is-flash) { animation: cflash 1.6s var(--ease); }
+  .obenefits__lbl, .conditions h3 { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; font-family: var(--f-sans); }
+  .obenefits ul { display: grid; gap: 0.9rem; }
+  .obenefits li { display: grid; grid-template-columns: auto 1fr; gap: 0.7rem; }
+  .obenefits li :global(svg) { margin-top: 0.25rem; color: var(--p-accent); }
+  .obenefits strong { display: block; font-size: 1rem; color: var(--c-ivory); margin-bottom: 0.15rem; }
+  .obenefits li > span > span { font-size: 0.92rem; color: var(--text-2); line-height: 1.5; }
   .offer__foot { display: grid; gap: 0.6rem; justify-items: start; margin-top: 0.5rem; }
 
   @media (max-width: 960px) {

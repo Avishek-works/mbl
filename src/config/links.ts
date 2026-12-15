@@ -15,6 +15,7 @@ export const LINKS = {
   /** YouTube redirects /live to the channel's current live stream (or the channel when offline). */
   youtubeLive: 'https://www.youtube.com/@MarketBreakoutLive/live',
   youtubeSubscribe: 'https://www.youtube.com/@MarketBreakoutLive?sub_confirmation=1',
+  youtubeVideos: 'https://www.youtube.com/@MarketBreakoutLive/videos',
 
   /** TODO(client): free Telegram community invite link, e.g. https://t.me/<handle>. */
   telegram: null as LinkValue,

@@ -37,12 +37,11 @@ deltas.forEach((d, i) => {
       <div class="community__inner">
         <p class="eyebrow"><span class="num">{index}</span> The Community</p>
         <h2 id="community-title" class="display-l">The market moves. <em>We move together.</em></h2>
-        <p class="lead">Be part of a community built around market discussions, insights, learning and shared experiences.</p>
+        <p class="lead">Market discussions, insights and learning — free, on Telegram.</p>
         <div class="community__cta">
           <Cta href={LINKS.telegram} variant="primary" size="lg" iconLeft="telegram" icon="arrow-up-right" pendingLabel="The Telegram community link" track="telegram_join_click" trackData={{ location }}>
             Join free Telegram community
           </Cta>
-          <p class="micro">Free to join · Educational discussion, not investment advice</p>
         </div>
       </div>
       <span class="community__frame" aria-hidden="true"></span>
@@ -54,7 +53,7 @@ deltas.forEach((d, i) => {
   .community__card {
     position: relative;
     overflow: hidden;
-    padding: clamp(2.5rem, 7vw, 6.5rem) clamp(1.5rem, 6vw, 6rem);
+    padding: clamp(2.5rem, 6vw, 5rem) clamp(1.5rem, 6vw, 6rem);
     background:
       radial-gradient(70% 90% at 90% 50%, rgb(185 154 107 / 0.1), transparent 70%),
       linear-gradient(120deg, #191a19 0%, #121313 100%);

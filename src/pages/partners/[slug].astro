@@ -10,7 +10,6 @@ import { plain } from '../../lib/text';
 import PartnerHero from '../../components/partner/PartnerHero.astro';
 import StepJourney from '../../components/partner/StepJourney.astro';
 import OfferSection from '../../components/partner/OfferSection.astro';
-import Benefits from '../../components/partner/Benefits.astro';
 import ClaimSection from '../../components/partner/ClaimSection.astro';
 import Disclosures from '../../components/partner/Disclosures.astro';
 import MobileCtaBar from '../../components/partner/MobileCtaBar.astro';
@@ -42,7 +41,6 @@ const ld = [
   <PartnerHero partner={p} />
   <StepJourney partner={p} />
   <OfferSection partner={p} />
-  {p.benefits && <Benefits partner={p} />}
   <ClaimSection partner={p} />
   <HelpSection
     heading={p.help.heading}

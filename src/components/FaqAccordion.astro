@@ -13,7 +13,7 @@ const { faqs, name = 'faq' } = Astro.props;
 <div class="faq">
   {
     faqs.map((f, i) => (
-      <details class="faq__item" name={name} open={i === 0}>
+      <details class="faq__item" name={name}>
         <summary class="faq__q">
           <span class="faq__n">{String(i + 1).padStart(2, '0')}</span>
           <span class="faq__text" set:html={rich(f.q)} />
@@ -51,7 +51,7 @@ const { faqs, name = 'faq' } = Astro.props;
   .faq__icon::after { transform: translate(-50%, -50%) rotate(90deg); transition: transform 0.45s var(--ease); }
   .faq__item[open] .faq__icon { transform: rotate(180deg); border-color: var(--accent); }
   .faq__item[open] .faq__icon::after { transform: translate(-50%, -50%) rotate(0deg); }
-  .faq__a { padding: 0 3rem 1.5rem 3.25rem; color: var(--text-2); line-height: 1.7; max-width: 46em; }
+  .faq__a { padding: 0 3rem 1.5rem 3.25rem; color: var(--text-2); font-size: 1rem; line-height: 1.7; max-width: 46em; }
   @media (max-width: 560px) {
     .faq__q { grid-template-columns: 1.9rem 1fr auto; }
     .faq__a { padding: 0 0 1.4rem 2.65rem; }

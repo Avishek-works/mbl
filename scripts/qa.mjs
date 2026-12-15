@@ -33,6 +33,7 @@ const VIEWPORTS = {
   desktop: { width: 1440, height: 900 },
   laptop: { width: 1280, height: 800 },
   tablet: { width: 820, height: 1180 },
+  phone430: { width: 430, height: 932 },
   mobile: { width: 390, height: 844 },
   small: { width: 360, height: 740 },
 };
@@ -138,6 +139,6 @@ for (const r of issues) {
   if (r.h1s !== 1) console.log('  h1 count:', r.h1s);
   if (r.skips) console.log('  heading level skips:', r.skips);
 }
-const small = report.filter((r) => r.smallTargets.length && (r.vp === 'mobile' || r.vp === 'small'));
+const small = report.filter((r) => r.smallTargets.length && (r.vp === 'mobile' || r.vp === 'small' || r.vp === 'phone430'));
 small.slice(0, 4).forEach((r) => console.log(`\n[small targets ${r.vp}] ${r.path}:`, r.smallTargets));
 await writeFile('qa-output/report.json', JSON.stringify(report, null, 2));

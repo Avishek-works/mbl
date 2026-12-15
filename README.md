@@ -1,6 +1,6 @@
 # Market Breakout Live: website (first draft)
 
-This is a working prototype of the MBL website. It has 7 core pages and 3 legal pages.
+This is a working prototype of the MBL website (round 2: usability refinement). It has 7 core pages and 3 legal pages.
 The forms, campaign status, market strip and analytics events all work.
 Every placeholder is visible on screen and listed below.
 
@@ -12,20 +12,21 @@ Every placeholder is visible on screen and listed below.
 npm install
 npm run dev            # http://localhost:4321  (live reload)
 npm run build          # build → dist/
-npm start              # serve the production build (Node ≥ 22.23)
+# Deploys to Vercel (uses @astrojs/vercel). Pages are static; /api/* run as serverless functions.
 ```
 
 | Script | Purpose |
 |---|---|
 | `npm run og` | Regenerate the social sharing images and app icons in `/public` |
-| `node scripts/qa.mjs [url] [--full]` | Screenshots every page at 5 viewport sizes. Reports console errors, horizontal overflow, broken links, heading order and missing alt text |
+| `node scripts/qa.mjs [url] [--full]` | Screenshots every page at 6 viewport sizes (1440, 1280, 820, 430, 390, 360). Reports console errors, horizontal overflow, broken links, heading order and missing alt text |
 | `node scripts/e2e.mjs [url]` | End-to-end tests: form validation, server-confirmed success, storage, double-submit, seed-phrase block, error state, empty offers state, mobile menu, media lightbox |
 
 The QA scripts use the locally installed Chrome or Edge.
 On Git Bash, prefix them with `MSYS_NO_PATHCONV=1`.
 
 **Stack:** Astro 7 builds the pages ahead of time as static HTML, which is fast and good for SEO.
-The Node adapter (`@astrojs/node`) serves 4 small API routes.
+The Vercel adapter (`@astrojs/vercel`) serves 4 small API routes as serverless functions.
+Run QA scripts against `npm run dev` (the Vercel adapter has no `preview` command).
 There is no CMS, no database and no UI framework.
 The only runtime dependencies are Astro and the self-hosted fonts.
 
@@ -71,9 +72,10 @@ To preview the empty state, add `?offers=empty` to the homepage URL.
 
 | Page | URL | Highlights |
 |---|---|---|
-| Home | `/` | Hero with both founders and the breakout motif; Indian market strip; offers and giveaways (live, upcoming, empty state, highlights gallery with lightbox and "View all"); partner category cards and directory; On Air live section and insights; community banner; Our Journey teaser; golf-inspired "Long Game"; channels and contact |
+| Home | `/` | In order: hero + market strip → **Partner Desk** (two category cards with large partner rows) → offers and giveaways (simple cards, empty state, swipeable highlights gallery) → On Air live section (Watch live / Watch latest videos) → community banner → channels and contact. The Long Game and Our Journey teaser were removed in round 2 (recoverable from git history). |
 | Our Journey | `/our-journey` | Editorial hero with the founders photo slot, 3 chapters (Investographer → MBL → community), How it started, Meet Ankit Jain, Meet Srujan, pillars, vision, YouTube and Telegram call to action |
 | Contact | `/contact` | Contact options (WhatsApp, email, Telegram, YouTube), support hours, partner help links, full contact form, compliance FAQ |
+| All partner pages | | Round 2: shorter hero, compact 3-step cards, poster + offer details + benefits + conditions grouped in one section, form-first claim layout on mobile, WhatsApp-led help with collapsed FAQs, full disclosures kept |
 | LEMONN | `/partners/lemonn` | 3 steps: account → offers → VIP club; poster area; help and FAQ |
 | IND | `/partners/ind` | 3 steps: account → benefits → **claim form** (server-validated, success modal) |
 | ELEFIN | `/partners/elefin` | Bronze Gold & Crypto styling; **campaign conditions with the US$50 figure**; benefits; guided **Telegram claim** |
@@ -165,9 +167,9 @@ Partner pages add a sticky "Open account" bar on mobile.
 ---
 
 ## 6. Production backend requirements
-1. **Host** on any Node host (Render, Railway, Fly, a VPS, etc.) with `npm start`.
-   - The pages are static. Only `/api/*` needs Node.
-   - Rate limiting and duplicate protection are kept in memory. If you run more than one server, move them to Redis.
+1. **Host** on Vercel (configured). The pages are static; only `/api/*` runs as functions.
+   - Rate limiting and duplicate protection are kept in memory per function instance. Use Turnstile, and move them to Redis/Upstash for stronger guarantees.
+   - The `file` storage driver does not work on Vercel (read-only filesystem): set `SUBMISSIONS_DRIVER=webhook`.
 2. **Storage:** in production, use `webhook` (to a CRM or a sheet) or replace the store in `src/lib/forms/server.ts` with a database.
    - Personal data must be encrypted at rest.
    - Limit who can access it.

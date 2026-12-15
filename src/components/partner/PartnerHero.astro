@@ -1,7 +1,5 @@
 ---
 import type { Partner } from '../../config/partners';
-import { CATEGORIES } from '../../config/partners';
-import { PARTNER_LINKS } from '../../config/links';
 import { SITE } from '../../config/site';
 import { CAMPAIGNS } from '../../data/campaigns';
 import { effectiveStatus } from '../../lib/campaigns';
@@ -15,10 +13,8 @@ interface Props {
   partner: Partner;
 }
 const { partner: p } = Astro.props;
-const cat = CATEGORIES[p.category];
 const open = resolveAction(p, { kind: 'account', label: p.hero.ctaLabel }, 'hero');
 const live = CAMPAIGNS.some((c) => c.partner === p.slug && c.visible !== false && effectiveStatus(c) === 'live');
-const website = PARTNER_LINKS[p.slug]?.website;
 ---
 
 <section class="phero grain" aria-labelledby="phero-title">
@@ -29,14 +25,7 @@ const website = PARTNER_LINKS[p.slug]?.website;
 
   <div class="container phero__inner">
     <div class="phero__copy">
-      <nav class="crumbs" aria-label="Breadcrumb" data-reveal>
-        <ol role="list">
-          <li><a href="/">Home</a></li>
-          <li><a href={`/#${p.category}`}>{cat.name}</a></li>
-          <li aria-current="page">{p.name}</li>
-        </ol>
-      </nav>
-      <p class="eyebrow" data-reveal style="--d:60ms">{p.hero.eyebrow}</p>
+      <p class="eyebrow" data-reveal>{p.hero.eyebrow}</p>
       <h1 id="phero-title" class="display-l phero__title" data-reveal style="--d:120ms" set:html={rich(p.hero.headline)} />
       <p class="lead" data-reveal style="--d:200ms">{p.hero.sub}</p>
       <div class="phero__ctas" data-reveal style="--d:280ms">
@@ -47,19 +36,16 @@ const website = PARTNER_LINKS[p.slug]?.website;
       </div>
       <p class="phero__disclose" data-reveal style="--d:340ms">
         <Icon name="shield" size={15} />
-        <span>Opens {p.name}’s official page · MBL is an affiliate partner · <a href="#disclosures">Terms &amp; risks</a></span>
+        <span>Opens {p.name}’s official page. MBL is an affiliate partner. <a href="#disclosures">Risks &amp; terms</a></span>
       </p>
     </div>
 
     <aside class="pcard" aria-label={`${p.name} at a glance`} data-reveal="fade" style="--d:200ms">
-      <div class="pcard__top">
-        <span class="pcard__brand">MBL × {p.name}</span>
-        {live ? <span class="tag tag--live"><span class="dot dot--pulse" aria-hidden="true" />Live offer</span> : <span class="tag">Partner</span>}
-      </div>
+      {live && <span class="tag tag--live pcard__live"><span class="dot dot--pulse" aria-hidden="true" />Live offer</span>}
       <p class="pcard__name">{p.name}</p>
       {SITE.showDraftMarkers && <span class="pcard__logo">Partner logo · to be supplied</span>}
       <div class="pcard__list">
-        <p class="label">What’s included</p>
+        <p class="pcard__lbl">What you get</p>
         <ul role="list">
           {
             p.hero.included.map((i) => (
@@ -71,18 +57,6 @@ const website = PARTNER_LINKS[p.slug]?.website;
           }
         </ul>
       </div>
-      <div class="pcard__foot">
-        <span>{cat.name}</span>
-        {
-          website ? (
-            <a href={website} target="_blank" rel="noopener noreferrer sponsored">
-              Official site <Icon name="arrow-up-right" size={13} />
-            </a>
-          ) : (
-            <span>{cat.tag}</span>
-          )
-        }
-      </div>
     </aside>
   </div>
 </section>
@@ -90,8 +64,8 @@ const website = PARTNER_LINKS[p.slug]?.website;
 <style>
   .phero {
     position: relative;
-    padding-top: calc(var(--header-h) + clamp(2.5rem, 6vw, 5rem));
-    padding-bottom: clamp(4rem, 8vw, 7rem);
+    padding-top: calc(var(--header-h) + clamp(2rem, 5vw, 4.5rem));
+    padding-bottom: clamp(3rem, 7vw, 6rem);
     overflow: hidden;
     border-bottom: 1px solid var(--line);
   }
@@ -119,7 +93,7 @@ const website = PARTNER_LINKS[p.slug]?.website;
   .crumbs [aria-current] { color: var(--c-ivory); }
   .phero__title { max-width: 12em; }
   .phero__ctas { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 0.5rem; }
-  .phero__disclose { display: inline-flex; align-items: flex-start; gap: 0.55rem; font-size: 0.8rem; color: var(--text-3); line-height: 1.5; }
+  .phero__disclose { display: inline-flex; align-items: flex-start; gap: 0.55rem; font-size: 0.86rem; color: var(--text-3); line-height: 1.5; }
   .phero__disclose :global(svg) { flex: none; margin-top: 0.1rem; color: var(--p-accent); }
   .phero__disclose a { color: var(--text-2); }
 
@@ -157,7 +131,9 @@ const website = PARTNER_LINKS[p.slug]?.website;
   }
   .pcard__list { display: grid; gap: 0.85rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
   .pcard__list ul { display: grid; gap: 0.7rem; }
-  .pcard__list li { display: grid; grid-template-columns: auto 1fr; gap: 0.7rem; font-size: 0.92rem; color: var(--text-2); }
+  .pcard__list li { display: grid; grid-template-columns: auto 1fr; gap: 0.7rem; font-size: 1rem; color: var(--text-2); }
+  .pcard__lbl { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-2); }
+  .pcard__live { justify-self: start; }
   .pcard__list :global(svg) { margin-top: 0.25rem; color: var(--p-accent); }
   .pcard__foot {
     display: flex;
@@ -174,7 +150,7 @@ const website = PARTNER_LINKS[p.slug]?.website;
 
   @media (max-width: 960px) {
     .phero__inner { grid-template-columns: 1fr; }
-    .phero__motif { inset: 0 -30% 40% 20%; opacity: 0.22; }
+    .phero__motif { inset: 0 0 40% 20%; opacity: 0.22; }
   }
   @media (max-width: 520px) {
     .phero__ctas { display: grid; width: 100%; }

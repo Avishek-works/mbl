@@ -22,12 +22,11 @@ const upcomingCount = withStatus.filter((x) => x.status === 'upcoming').length;
   <div class="container">
     <header class="section-head">
       <div class="section-head__title">
-        <p class="eyebrow" data-reveal><span class="num">01</span> Offers &amp; Giveaways</p>
+        <p class="eyebrow" data-reveal><span class="num">02</span> Offers &amp; Giveaways</p>
         <h2 id="offers-title" class="display-l" data-reveal style="--d:80ms">What’s live <em>right now.</em></h2>
       </div>
       <p class="section-head__aside lead" data-reveal style="--d:160ms">
-        Partner offers and community giveaways, updated as campaigns open and close. Every offer is subject to the
-        partner’s own terms and eligibility.
+        Current partner offers and community giveaways. Full terms are on each partner page.
       </p>
     </header>
 
@@ -39,7 +38,7 @@ const upcomingCount = withStatus.filter((x) => x.status === 'upcoming').length;
             <strong>Live now</strong>
             <span class="offers__count" data-live-count>{liveCount === 1 ? '1 live campaign' : `${liveCount} live campaigns`}</span>
           </span>
-          <span class="offers__note">Status updates automatically · Terms apply</span>
+          <span class="offers__note">Terms apply</span>
         </div>
         <div class="campaign-grid" data-live-grid data-count={Math.min(liveCount, 3)}>
           {candidates.map(({ c, status }, i) => <CampaignCard campaign={c} hidden={status !== 'live'} index={i} />)}

@@ -1,11 +1,10 @@
 ---
-/** Reusable help section for all partner pages: support options, WhatsApp CTA, configurable FAQs. */
+/** Reusable help section for all partner pages: short intro, prominent WhatsApp CTA, compact FAQs. */
 import type { Faq } from '../config/partners';
 import { whatsappHref } from '../config/links';
 import { rich } from '../lib/text';
 import FaqAccordion from './FaqAccordion.astro';
 import Cta from './Cta.astro';
-import Icon from './Icon.astro';
 
 interface Props {
   heading?: string;
@@ -17,68 +16,47 @@ interface Props {
 }
 const {
   heading = 'Need a little *assistance?*',
-  intro = 'Our team can help you with account opening, benefit eligibility and accessing your MBL community.',
+  intro = 'We help with account opening, benefits and community access.',
   faqs,
   partnerName,
   partnerSlug,
   ctaLabel = 'Chat with us on WhatsApp',
 } = Astro.props;
 
-const options = [
-  { icon: 'user', title: 'Account opening', text: 'Help with sign-up and getting verified.' },
-  { icon: 'gift', title: 'Offers & benefits', text: 'Eligibility, claims and status of your request.' },
-  { icon: 'key', title: 'VIP club access', text: 'Getting into the MBL community spaces.' },
-  { icon: 'whatsapp', title: 'WhatsApp support', text: 'Talk to a real person on the MBL team.' },
-];
 const wa = whatsappHref(partnerName ? `Hi MBL team, I need help with ${partnerName}.` : undefined);
 ---
 
-<section id="help" class="section help theme-ink-2" aria-labelledby="help-title">
+<section id="help" class="section section--tight help theme-ink-2" aria-labelledby="help-title">
   <div class="container help__grid">
     <div class="help__intro">
       <p class="eyebrow" data-reveal>Help &amp; support</p>
       <h2 id="help-title" class="display-m" data-reveal style="--d:80ms" set:html={rich(heading)} />
       <p class="body" data-reveal style="--d:140ms">{intro}</p>
-      <ul class="help__options" role="list" data-reveal style="--d:200ms">
-        {
-          options.map((o) => (
-            <li>
-              <span class="help__icon"><Icon name={o.icon} size={18} /></span>
-              <span>
-                <strong>{o.title}</strong>
-                <span>{o.text}</span>
-              </span>
-            </li>
-          ))
-        }
-      </ul>
-      <div data-reveal style="--d:260ms">
+      <div class="help__cta" data-reveal style="--d:200ms">
         <Cta href={wa} variant="primary" size="lg" iconLeft="whatsapp" icon="arrow-up-right" pendingLabel="WhatsApp support" track="whatsapp_click" trackData={{ location: 'help_section', partner: partnerSlug ?? '' }}>
           {ctaLabel}
         </Cta>
+        <p class="micro">Real people from the MBL team.</p>
       </div>
     </div>
     <div class="help__faq" data-reveal style="--d:120ms">
-      <p class="label help__faq-label">Frequently asked</p>
+      <h3 class="help__faq-label">Common questions</h3>
       <FaqAccordion faqs={faqs} name={`faq-${partnerSlug ?? 'general'}`} />
     </div>
   </div>
 </section>
 
 <style>
-  .help__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2.5rem, 7vw, 7rem); align-items: start; }
-  .help__intro { display: grid; gap: 1.4rem; justify-items: start; }
-  .help__options { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; width: 100%; margin: 0.5rem 0; background: var(--line); border: 1px solid var(--line); }
-  .help__options li { display: grid; grid-template-columns: auto 1fr; gap: 0.8rem; padding: 1.1rem; background: var(--c-ink-2); }
-  .help__options strong { display: block; font-size: 0.86rem; font-weight: 700; margin-bottom: 0.2rem; }
-  .help__options li > span:last-child > span { font-size: 0.8rem; color: var(--text-3); line-height: 1.45; }
-  .help__icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-2); color: var(--c-bronze); }
-  .help__faq-label { margin-bottom: 1rem; }
+  .help__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 7vw, 7rem); align-items: start; }
+  .help__intro { display: grid; gap: 1.2rem; justify-items: start; }
+  .help__cta { display: grid; gap: 0.6rem; justify-items: start; margin-top: 0.4rem; }
+  .help__cta :global(.btn) { min-height: 60px; padding-inline: 2rem; }
+  .help__faq-label { margin-bottom: 0.75rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-2); }
   @media (max-width: 960px) {
     .help__grid { grid-template-columns: 1fr; }
   }
   @media (max-width: 520px) {
-    .help__options { grid-template-columns: 1fr; }
-    .help__intro :global(.btn) { width: 100%; white-space: normal; }
+    .help__cta { justify-items: stretch; }
+    .help__cta :global(.btn) { width: 100%; white-space: normal; }
   }
 </style>

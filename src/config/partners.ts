@@ -80,7 +80,6 @@ const OFFER_TERMS =
 const OVERSEAS =
   'Residents of India should make sure any transfer to an overseas platform complies with applicable law, including FEMA and the RBI’s Liberalised Remittance Scheme, and may refer to the RBI’s Alert List of unauthorised forex trading platforms.';
 
-const NEVER_SHARE = 'MBL will never ask for your passwords, OTPs, PINs, private keys or recovery phrases.';
 
 export const PARTNERS: Partner[] = [
   /* ───────────────────────────── LEMONN ───────────────────────────── */
@@ -95,13 +94,13 @@ export const PARTNERS: Partner[] = [
         'Open your LEMONN account through Market Breakout Live, unlock current MBL partner offers and join the MBL VIP Trading Club. Terms apply.',
     },
     directory: {
-      summary: 'Open an account, unlock current MBL offers and join the VIP Trading Club.',
+      summary: 'Partner offers + VIP Trading Club',
       journey: ['Open account', 'Unlock offers', 'VIP club'],
     },
     hero: {
       eyebrow: 'Indian Markets Partner',
       headline: 'Make your next market move *count.*',
-      sub: 'Open your LEMONN account through MBL to access current partner offers and an invitation to the MBL VIP Trading Club.',
+      sub: 'Open your LEMONN account through MBL to unlock partner offers and VIP Trading Club access.',
       ctaLabel: 'Open LEMONN account',
       included: ['Account opening on LEMONN’s official page', 'Current MBL partner offers', 'MBL VIP Trading Club access'],
     },
@@ -109,25 +108,24 @@ export const PARTNERS: Partner[] = [
     steps: [
       {
         title: 'Open your account',
-        body: 'Start on LEMONN’s official account-opening page. Registration and KYC are completed directly with LEMONN.',
-        note: NEVER_SHARE,
+        body: 'Sign up and complete KYC on LEMONN’s official page.',
         action: { kind: 'account', label: 'Open account' },
       },
       {
         title: 'Unlock exclusive offers',
-        body: 'Once your account is active, the current MBL partner offer applies as described in the campaign details below — including eligibility and validity.',
+        body: 'Your MBL partner offer applies once your account is active.',
         action: { kind: 'scroll', label: 'View current offer', target: 'offer' },
       },
       {
         title: 'Join the VIP Trading Club',
-        body: 'Step inside the MBL VIP Trading Club for live discussion, session updates and the community around the desk.',
+        body: 'Get live discussion and session updates with the MBL community.',
         note: '[[Client to confirm VIP club eligibility rules.]]',
         action: { kind: 'link', label: 'Join the VIP club', link: 'vipClub' },
       },
     ],
     offer: {
       heading: 'The current *LEMONN × MBL* campaign',
-      intro: 'Campaign artwork and offer details as supplied by LEMONN and MBL. Read the terms before you sign up.',
+      intro: 'Read the terms before you sign up.',
       poster: { src: null, alt: 'LEMONN × MBL campaign poster', ratio: '4/5' },
       details: [
         { label: 'Offer', value: '[[Offer details — to be confirmed by LEMONN / MBL]]' },
@@ -139,7 +137,7 @@ export const PARTNERS: Partner[] = [
     claim: { kind: 'none' },
     help: {
       heading: 'Need a hand *getting started?*',
-      intro: 'Our team can help with account opening, offer queries and getting you into the VIP Trading Club.',
+      intro: 'We help with account opening, offers and VIP club access.',
     },
     faqs: [
       {
@@ -185,13 +183,13 @@ export const PARTNERS: Partner[] = [
         'Open your IND account through Market Breakout Live, explore the benefits available to the MBL community and submit your details to request them. Terms apply.',
     },
     directory: {
-      summary: 'Open an account, explore your MBL benefits and submit a quick claim form.',
+      summary: 'MBL benefits via quick claim form',
       journey: ['Open account', 'Explore benefits', 'Submit details'],
     },
     hero: {
       eyebrow: 'Indian Markets Partner',
       headline: 'Open. Participate. *Unlock.*',
-      sub: 'Open your IND account, explore the benefits available to the MBL community and submit your details — our team reviews every request personally.',
+      sub: 'Open your IND account, check your MBL benefits and claim them with one short form.',
       ctaLabel: 'Open IND account',
       included: ['Account opening on IND’s official page', 'MBL community benefits', 'Personal review of every request'],
     },
@@ -199,24 +197,23 @@ export const PARTNERS: Partner[] = [
     steps: [
       {
         title: 'Open your account',
-        body: 'Open your account on IND’s official page and complete KYC directly with IND.',
-        note: NEVER_SHARE,
+        body: 'Sign up and complete KYC on IND’s official page.',
         action: { kind: 'account', label: 'Open account' },
       },
       {
         title: 'Explore your MBL benefits',
-        body: 'See what’s available to the MBL community and the conditions that apply before you claim.',
+        body: 'See what the MBL community gets and what applies.',
         action: { kind: 'scroll', label: 'See benefits', target: 'benefits' },
       },
       {
         title: 'Submit your details',
-        body: 'Fill in a short form with your account reference. Our team verifies it and gets back to you within 48 hours.',
+        body: 'Fill in a short form. We reply within 48 hours.',
         action: { kind: 'scroll', label: 'Go to claim form', target: 'claim' },
       },
     ],
     offer: {
       heading: 'The current *IND × MBL* campaign',
-      intro: 'Campaign artwork and details as supplied by IND and MBL.',
+      intro: 'Benefits are issued after your request is verified.',
       poster: { src: null, alt: 'IND × MBL campaign poster', ratio: '16/9' },
       details: [
         { label: 'Offer', value: '[[Offer details — to be confirmed by IND / MBL]]' },
@@ -237,7 +234,7 @@ export const PARTNERS: Partner[] = [
       kind: 'form',
       formId: 'ind-claim',
       heading: 'Claim your *IND benefits.*',
-      intro: 'Share the details we need to match your IND account. It takes under a minute.',
+      intro: 'Takes under a minute. We only need details to match your IND account.',
       nextSteps: [
         'We match your details with IND’s records.',
         'Our team reviews your request within 48 hours.',
@@ -246,7 +243,7 @@ export const PARTNERS: Partner[] = [
     },
     help: {
       heading: 'Need a little *assistance?*',
-      intro: 'Our team can help you with account opening, benefit eligibility and accessing your MBL community.',
+      intro: 'We help with account opening, benefits and community access.',
     },
     faqs: [
       {
@@ -293,13 +290,13 @@ export const PARTNERS: Partner[] = [
         'Open your ELEFIN account through Market Breakout Live, complete the eligible deposit and claim MBL partner benefits via Telegram. Eligibility and risk disclosures apply.',
     },
     directory: {
-      summary: `Open an account, complete the eligible deposit (min. ${ELEFIN_MIN_DEPOSIT}) and claim via Telegram.`,
+      summary: 'Gold & BTC benefits + VIP club',
       journey: ['Open account', 'Eligible deposit', 'Claim on Telegram'],
     },
     hero: {
       eyebrow: 'Gold & Crypto Partner',
       headline: 'Explore a world *beyond the markets.*',
-      sub: 'Access gold and crypto through ELEFIN, an international platform — and claim MBL partner benefits once you meet the campaign conditions.',
+      sub: 'Open an ELEFIN account for gold and crypto, make the eligible deposit and claim your MBL benefits.',
       ctaLabel: 'Open ELEFIN account',
       included: ['Gold-related benefits', 'BTC-related benefits', 'MBL VIP Club access'],
     },
@@ -307,24 +304,23 @@ export const PARTNERS: Partner[] = [
     steps: [
       {
         title: 'Open your account',
-        body: 'Register on ELEFIN’s official page and complete its verification process.',
-        note: NEVER_SHARE,
+        body: 'Register and verify on ELEFIN’s official page.',
         action: { kind: 'account', label: 'Open account' },
       },
       {
         title: 'Complete the eligible deposit',
-        body: `The current campaign requires a minimum deposit of ${ELEFIN_MIN_DEPOSIT}. Depositing alone may not qualify you — please read the full campaign conditions first.`,
+        body: `Deposit at least ${ELEFIN_MIN_DEPOSIT}. Read the conditions first — a deposit alone may not qualify.`,
         action: { kind: 'scroll', label: 'Read the conditions', target: 'conditions' },
       },
       {
         title: 'Claim your MBL benefits',
-        body: 'Message MBL on Telegram with your ELEFIN account details. Once verified, eligible gold, BTC and VIP club benefits are issued under the campaign terms.',
+        body: 'Message MBL on Telegram to claim your gold, BTC and VIP benefits.',
         action: { kind: 'link', label: 'Claim via Telegram', link: 'telegramClaims' },
       },
     ],
     offer: {
       heading: 'The current *ELEFIN × MBL* campaign',
-      intro: 'Campaign artwork as supplied by ELEFIN and MBL. Conditions below take precedence over any summary.',
+      intro: 'The conditions below apply to every claim.',
       poster: { src: null, alt: 'ELEFIN × MBL campaign poster', ratio: '4/5' },
       details: [
         { label: 'Benefits', value: 'Gold-related benefits · BTC-related benefits · MBL VIP Club access [[exact benefit values to be confirmed]]' },
@@ -365,7 +361,7 @@ export const PARTNERS: Partner[] = [
     },
     help: {
       heading: 'Need a little *assistance?*',
-      intro: 'Our team can help you with account opening, benefit eligibility and accessing your MBL community.',
+      intro: 'We help with account opening, benefits and community access.',
     },
     faqs: [
       {
@@ -417,13 +413,13 @@ export const PARTNERS: Partner[] = [
         'Open your SHARK EXCHANGE account through Market Breakout Live, complete your first qualifying trade and claim your MBL benefits with a short form. Risk disclosures apply.',
     },
     directory: {
-      summary: 'Open an account, complete a qualifying first trade and submit a manual claim.',
+      summary: 'First-trade benefits',
       journey: ['Open account', 'First trade', 'Claim benefits'],
     },
     hero: {
       eyebrow: 'Gold & Crypto Partner',
       headline: 'Make your *first move.*',
-      sub: 'Open your SHARK EXCHANGE account, complete your first qualifying trade and claim your MBL benefits through a simple, manual review.',
+      sub: 'Open your SHARK EXCHANGE account, complete your first trade and claim your MBL benefits.',
       ctaLabel: 'Open SHARK EXCHANGE account',
       included: ['Account opening on the official page', 'First-trade MBL benefits', 'Manual review by the MBL team'],
     },
@@ -431,24 +427,23 @@ export const PARTNERS: Partner[] = [
     steps: [
       {
         title: 'Open your account',
-        body: 'Register on SHARK EXCHANGE’s official page and complete its verification.',
-        note: NEVER_SHARE,
+        body: 'Register and verify on the official page.',
         action: { kind: 'account', label: 'Open account' },
       },
       {
         title: 'Complete your first trade',
-        body: 'Benefits are linked to a qualifying first trade, as defined in the campaign terms. [[Minimum trade size and eligible pairs — to be confirmed by the partner.]]',
+        body: 'Make a qualifying first trade. [[Minimum size and eligible pairs TBC.]]',
         action: { kind: 'scroll', label: 'Read the terms', target: 'offer' },
       },
       {
         title: 'Claim your benefits',
-        body: 'Submit the manual claim form with your exchange account ID. Our team reviews it and gets back to you within 48 hours.',
+        body: 'Submit the claim form. We reply within 48 hours.',
         action: { kind: 'scroll', label: 'Go to claim form', target: 'claim' },
       },
     ],
     offer: {
       heading: 'The current *SHARK EXCHANGE × MBL* campaign',
-      intro: 'Campaign artwork and conditions as supplied by SHARK EXCHANGE and MBL.',
+      intro: 'Benefits are issued after your first trade is verified.',
       poster: { src: null, alt: 'SHARK EXCHANGE × MBL campaign poster', ratio: '4/5' },
       details: [
         { label: 'Benefit', value: '[[First-trade benefit — to be confirmed by SHARK EXCHANGE / MBL]]' },
@@ -460,7 +455,7 @@ export const PARTNERS: Partner[] = [
       kind: 'form',
       formId: 'shark-claim',
       heading: 'Claim your *first-trade benefits.*',
-      intro: 'Tell us which account to verify. We only need identifiers — never credentials.',
+      intro: 'We only need your account identifiers — never passwords.',
       nextSteps: [
         'We verify your first trade with SHARK EXCHANGE.',
         'Our team reviews your request within 48 hours.',
@@ -469,7 +464,7 @@ export const PARTNERS: Partner[] = [
     },
     help: {
       heading: 'Need a little *assistance?*',
-      intro: 'Our team can help you with account opening, benefit eligibility and accessing your MBL community.',
+      intro: 'We help with account opening, benefits and community access.',
     },
     faqs: [
       {
