@@ -97,16 +97,13 @@ if (pill) {
 }
 
 /* ── Typing on a small screen: tuck the bottom bar and WhatsApp button away ── */
-const fab = document.querySelector<HTMLElement>('[data-wa-fab]');
 const small = matchMedia('(max-width: 899px)');
 document.addEventListener('focusin', (e) => {
   if (small.matches && (e.target as HTMLElement).matches('input, textarea, select')) {
-    fab?.classList.add('is-hidden');
     document.body.classList.add('is-typing');
   }
 });
 document.addEventListener('focusout', () => {
-  fab?.classList.remove('is-hidden');
   document.body.classList.remove('is-typing');
 });
 

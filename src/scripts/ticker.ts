@@ -7,7 +7,7 @@
  */
 import { MARKET_HOLIDAYS, MARKET_HOURS, MARKET_REFRESH, MARKET_SYMBOLS, STALE_AFTER, type MarketGroup } from '../config/market';
 import { direction, formatPct, formatPrice } from '../lib/market/format';
-import { formatIST, goldOpen, indianSession } from '../lib/market/session';
+import { formatIST, goldOpen, indianSession, nextIndianSession } from '../lib/market/session';
 
 interface Q { id: string; price: number | null; change: number | null; changePct: number | null; asOf: string | null }
 interface G { group: MarketGroup; source: string; kind: 'live' | 'delayed' | 'unavailable'; marketOpen: boolean; stale: boolean }
@@ -30,8 +30,14 @@ const el = (id: string) => root!.querySelector<HTMLElement>(`[data-quote="${id}"
 function noteFor(sym: (typeof MARKET_SYMBOLS)[number], q: Q | undefined): { kind: string; text: string } {
   const now = new Date();
   if (!q || q.price === null) {
-    if (groups.get(sym.group)?.source === 'off') return { kind: 'stale', text: 'Feed not connected' };
-    return { kind: 'stale', text: failures || groups.size ? 'Unavailable' : 'Loading…' };
+    // Plain-language only — never expose provider/connection internals to visitors.
+    if (sym.group === 'india') {
+      const st = indianSession(now, MARKET_HOURS, MARKET_HOLIDAYS).state;
+      if (st !== 'open') return { kind: 'closed', text: 'Market closed' };
+      return { kind: 'stale', text: groups.size || failures ? 'Live data temporarily unavailable' : 'Loading…' };
+    }
+    if (sym.group === 'gold' && !(groups.get('gold')?.marketOpen ?? goldOpen(now))) return { kind: 'closed', text: 'Market closed' };
+    return { kind: 'stale', text: groups.size || failures ? 'Temporarily unavailable' : 'Loading…' };
   }
   const t = q.asOf ? formatIST(q.asOf, now) : null;
   const age = q.asOf ? now.getTime() - new Date(q.asOf).getTime() : Infinity;
@@ -45,12 +51,12 @@ function noteFor(sym: (typeof MARKET_SYMBOLS)[number], q: Q | undefined): { kind
   }
   if (sym.group === 'gold') {
     const open = g?.marketOpen ?? goldOpen(now);
-    if (!open) return { kind: 'closed', text: `Market closed · ${t ?? '—'}` };
+    if (!open) return { kind: 'closed', text: `Market closed · last ${t ?? '—'}` };
     if (offline || g?.stale || age > STALE_AFTER.gold) return { kind: 'stale', text: `Stale · ${t ?? 'time unknown'}` };
     return { kind: 'live', text: t ?? 'Live' };
   }
   const s = indianSession(now, MARKET_HOURS, MARKET_HOLIDAYS);
-  if (s.state === 'closed') return { kind: 'closed', text: `Market closed · ${t ?? '—'}` };
+  if (s.state !== 'open') return { kind: 'closed', text: `${s.state === 'pre-open' ? 'Pre-open' : 'Closed'} · last ${t ?? '—'}` };
   if (offline || g?.stale || age > STALE_AFTER.india) return { kind: 'stale', text: `Stale · ${t ?? 'time unknown'}` };
   return { kind: g?.kind === 'delayed' ? 'delayed' : 'live', text: `${g?.kind === 'delayed' ? 'Delayed' : 'Live'} · ${t ?? '—'}` };
 }
@@ -69,7 +75,17 @@ function paint() {
     node.querySelector('[data-note]')!.textContent = n.text;
   }
   const s = indianSession(new Date(), MARKET_HOURS, MARKET_HOLIDAYS);
-  root.querySelector('[data-market]')!.textContent = `NSE · BSE ${s.label.toUpperCase()} · ${s.detail}`;
+  const next = nextIndianSession(new Date(), MARKET_HOURS, MARKET_HOLIDAYS);
+  const nextTxt = `Next session: ${next.when === 'today' || next.when === 'tomorrow' ? '' : next.when + ', '}${next.time}`;
+  const mk = root.querySelector<HTMLElement>('[data-market]')!;
+  mk.dataset.state = s.state;
+  const weekday = !['Weekend', 'Trading holiday'].includes(s.detail) && next.when !== 'today';
+  mk.textContent =
+    s.state === 'open'
+      ? `NSE · BSE OPEN · Closes ${MARKET_HOURS.regular.end} IST`
+      : s.state === 'pre-open'
+        ? `PRE-OPEN · Market opens ${MARKET_HOURS.regular.start} IST`
+        : `${weekday ? 'MARKET CLOSED FOR TODAY' : 'MARKET CLOSED'} · ${nextTxt}`;
 
   const conn = root.querySelector('[data-conn]')!;
   const at = lastOk ? formatIST(lastOk) : null;

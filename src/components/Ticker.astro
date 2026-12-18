@@ -31,8 +31,8 @@ const { class: cls } = Astro.props;
       }
     </ul>
     <p class="ticker__foot" aria-live="polite">
+      <span class="ticker__market" data-market>&nbsp;</span>
       <span class="ticker__conn"><span class="ticker__dot" aria-hidden="true"></span><span data-conn>Connecting…</span></span>
-      <span class="ticker__market" data-market></span>
     </p>
   </div>
 </div>
@@ -85,6 +85,7 @@ const { class: cls } = Astro.props;
   .tk[data-note-kind='stale'] .tk__note::before { content: '!'; display: inline-grid; place-items: center; width: 12px; height: 12px; margin-right: 0.35rem; font-size: 0.6rem; font-weight: 600; color: var(--c-ink); background: var(--c-ivory); border-radius: 50%; vertical-align: 1px; }
 
   .ticker__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; padding: 0.45rem 0 0.6rem; border-top: 1px solid var(--line); font-size: 0.72rem; color: var(--text-3); }
+  .ticker__market { font-weight: 600; letter-spacing: 0.02em; color: var(--c-ivory); }
   .ticker__conn { display: inline-flex; align-items: center; gap: 0.4rem; }
   .ticker__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c-muted); }
   .ticker[data-state='live'] .ticker__dot { background: var(--c-green); }

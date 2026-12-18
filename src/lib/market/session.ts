@@ -69,3 +69,30 @@ export function goldOpen(now: Date = new Date()): boolean {
   if (d === 0 && h < 22) return false;
   return true;
 }
+
+const wdFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short' });
+
+/**
+ * Next time the Indian equity session opens (accounts for weekends and the holiday list).
+ * `when` is a human label: "today", "tomorrow" or e.g. "Mon, 21 Dec".
+ */
+export function nextIndianSession(
+  now: Date,
+  hours: { regular: { start: string } },
+  holidays: string[],
+): { at: Date; time: string; when: string } {
+  const open = toMinutes(hours.regular.start);
+  const today = istParts(now);
+  for (let i = 0; i < 15; i++) {
+    const day = new Date(now.getTime() + i * 86_400_000);
+    const p = istParts(day);
+    if (p.dow === 0 || p.dow === 6 || holidays.includes(p.ymd)) continue;
+    if (i === 0 && today.minutes >= open) continue; // today's session already started/finished
+    const [y, m, d] = p.ymd.split('-').map(Number);
+    const at = new Date(Date.UTC(y, m - 1, d, 0, open - IST_OFFSET_MIN));
+    const when = i === 0 ? 'today' : i === 1 ? 'tomorrow' : wdFmt.format(at);
+    const h = Math.floor(open / 60), mm = String(open % 60).padStart(2, '0');
+    return { at, time: `${h > 12 ? h - 12 : h}:${mm} ${h >= 12 ? 'PM' : 'AM'} IST`, when };
+  }
+  return { at: now, time: hours.regular.start, when: '' };
+}

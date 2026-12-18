@@ -4,7 +4,7 @@ import { CAMPAIGNS } from '../../data/campaigns';
 import { effectiveStatus } from '../../lib/campaigns';
 import { rich } from '../../lib/text';
 import { resolveAction } from './actions';
-import TrendMotif from '../TrendMotif.astro';
+import MarketBackdrop from '../MarketBackdrop.astro';
 import BrandLogo from '../BrandLogo.astro';
 import Cta from '../Cta.astro';
 import Icon from '../Icon.astro';
@@ -18,7 +18,7 @@ const live = CAMPAIGNS.some((c) => c.partner === p.slug && c.visible !== false &
 ---
 
 <section class="phero" aria-labelledby="phero-title">
-  <div class="phero__trend" aria-hidden="true"><TrendMotif /></div>
+  <MarketBackdrop tone={p.category === 'gold-crypto' ? 'green' : 'red'} />
 
   <div class="container phero__inner">
     <div class="phero__copy">
@@ -68,7 +68,6 @@ const live = CAMPAIGNS.some((c) => c.partner === p.slug && c.visible !== false &
     background: var(--c-ink);
     border-bottom: 1px solid var(--line);
   }
-  .phero__trend { position: absolute; right: 0; bottom: 0; width: min(50%, 560px); height: 75%; color: var(--p-accent); opacity: 0.35; -webkit-mask-image: linear-gradient(to left, #000 25%, transparent); mask-image: linear-gradient(to left, #000 25%, transparent); }
   .phero__inner { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: center; }
   .phero__copy { display: grid; gap: 0.85rem; justify-items: start; }
   .phero__brand { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; }

@@ -21,6 +21,9 @@ export const SITE = {
   year: new Date().getFullYear(),
 };
 
+/** Single source for support hours — used on Contact, Footer and brand FAQs. */
+export const SUPPORT_HOURS = 'Monday – Friday: 9:00 AM – 9:00 PM IST';
+
 export type NavItem = {
   label: string;
   href: string;

@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { LINKS, mailtoHref, whatsappHref } from '../config/links';
-import { PARTNERS } from '../config/partners';
+import { SUPPORT_HOURS } from '../config/site';
 import { breadcrumbLd, faqLd } from '../lib/seo';
 import Form from '../components/Form.astro';
 import FaqAccordion from '../components/FaqAccordion.astro';
@@ -25,7 +25,6 @@ const ld = [breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Contact', path: 
   jsonLd={ld}
 >
   <section class="chero" aria-labelledby="chero-title">
-    <div class="gridlines" aria-hidden="true"></div>
     <div class="container chero__grid">
       <div>
         <p class="eyebrow" data-reveal>Contact</p>
@@ -81,16 +80,9 @@ const ld = [breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Contact', path: 
         </ul>
 
         <dl class="hours" data-reveal>
-          <div><dt>Support hours</dt><dd><span class="tbc" title="Placeholder — client to confirm">e.g. Mon–Sat, 9:00–19:00 IST</span></dd></div>
+          <div><dt>Support hours</dt><dd>{SUPPORT_HOURS}</dd></div>
           <div><dt>Typical reply</dt><dd>Claim requests within 48 hours</dd></div>
         </dl>
-
-        <div class="partner-help" data-reveal>
-          <p class="label">Offer help</p>
-          <ul role="list">
-            {PARTNERS.map((p) => <li><a href={`/partners/${p.slug}#help`}>{p.name}<Icon name="arrow-right" size={14} /></a></li>)}
-          </ul>
-        </div>
       </div>
 
       <div class="contact__form" data-reveal="fade" style="--d:120ms">
@@ -132,9 +124,6 @@ const ld = [breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Contact', path: 
   .hours div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.85rem 0; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
   .hours dt { color: var(--text-3); }
   .hours dd { text-align: right; }
-  .partner-help ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.9rem; }
-  .partner-help a { display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0.8rem 0.95rem; border: 1px solid var(--line); border-radius: 10px; font-size: 0.95rem; font-weight: 600; text-decoration: none; background: var(--c-ink-3); transition: border-color 0.3s; }
-  .partner-help a:hover { border-color: var(--c-muted); }
 
   .contact__form { padding: clamp(1rem, 3vw, 2rem); background: var(--c-ink-3); border: 1px solid var(--line); border-radius: 14px; }
   .contact__form-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem 1rem; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
@@ -148,6 +137,5 @@ const ld = [breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Contact', path: 
   @media (max-width: 520px) {
     .way { grid-template-columns: auto 1fr; }
     .way > :global(:last-child) { grid-column: 1 / -1; justify-self: start; }
-    .partner-help ul { grid-template-columns: 1fr; }
   }
 </style>

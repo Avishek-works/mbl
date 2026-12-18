@@ -1,10 +1,11 @@
 ---
-import { LEGAL_NAV, NAV, SITE } from '../config/site';
+import { LEGAL_NAV, NAV, SITE, SUPPORT_HOURS } from '../config/site';
 import { LINKS, confirmedSocials, mailtoHref, whatsappHref } from '../config/links';
 import { PARTNERS } from '../config/partners';
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import Cta from './Cta.astro';
+import RiskDisclosure from './RiskDisclosure.astro';
 
 const socials = confirmedSocials();
 const email = mailtoHref();
@@ -16,7 +17,7 @@ const wa = whatsappHref();
   <div class="container">
     <div class="footer-top">
       <div class="footer-brand">
-        <a href="/" aria-label="Market Breakout Live — home" class="footer-logo"><Logo size="lg" /></a>
+        <a href="/" aria-label="Market Breakout Live — home" class="footer-logo"><Logo size="md" /></a>
         <p class="footer-tagline">
           Live Indian market sessions, exclusive offers and a free trading community.
         </p>
@@ -27,7 +28,7 @@ const wa = whatsappHref();
       </div>
 
       <nav class="footer-cols" aria-label="Footer">
-        <div class="footer-col">
+        <div class="footer-col footer-col--nav">
           <p class="label">Explore</p>
           <ul role="list">
             {NAV.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
@@ -74,29 +75,10 @@ const wa = whatsappHref();
       </nav>
     </div>
 
-    <div class="footer-disclaimers">
-      <div>
-        <p class="label">Risk disclaimer</p>
-        <p>
-          Investments in the securities market are subject to market risks. Read all the related documents carefully
-          before investing. Trading in derivatives, commodities, gold and leveraged products carries a high risk of loss.
-          Crypto products and NFTs are unregulated and can be highly risky; there may be no regulatory recourse for any
-          loss from such transactions. Past performance is not indicative of future results.
-        </p>
-      </div>
-      <div>
-        <p class="label">Affiliate disclosure</p>
-        <p>
-          MBL content is for education and information only and is not investment advice. MBL has affiliate arrangements with selected
-          platforms and may earn compensation when you open an account or transact through links on this site. Offers
-           are subject to each brand’s terms and are not guaranteed.
-          <a href="/disclosures">Read full disclosures</a>.
-        </p>
-      </div>
-    </div>
+    <div class="footer-disclaimers"><RiskDisclosure /></div>
 
     <div class="footer-base">
-      <p>© {SITE.year} {SITE.name}. All rights reserved.</p>
+      <p>© {SITE.year} {SITE.name}. All rights reserved. Support: {SUPPORT_HOURS}.</p>
       <p class="footer-base__note">Not a broker, exchange or investment adviser. <span class="tbc" title="Placeholder — client to confirm">Confirm regulatory status line</span></p>
     </div>
   </div>
@@ -107,8 +89,8 @@ const wa = whatsappHref();
     position: relative;
     background: var(--c-ink-2);
     border-top: 1px solid var(--line);
-    padding-top: clamp(2rem, 5vw, 3.5rem);
-    padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+    padding-top: clamp(1.5rem, 4vw, 2.75rem);
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
     color: var(--text-2);
   }
   .footer-top {
@@ -141,27 +123,15 @@ const wa = whatsappHref();
   .footer-col a:hover, .footer-pending:hover { color: var(--c-ivory); }
   .footer-col .tbc { font-size: 0.85rem; }
 
-  .footer-disclaimers {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(1.5rem, 4vw, 4rem);
-    padding-block: 1.5rem;
-    border-top: 1px solid var(--line);
-    font-size: 0.875rem;
-    line-height: 1.65;
-    color: var(--text-3);
-  }
-  .footer-disclaimers .label { margin-bottom: 0.6rem; color: var(--text-2); }
-  .footer-disclaimers a { color: var(--text-2); }
-
+  .footer-disclaimers { padding-block: 1.25rem; border-top: 1px solid var(--line); }
   .footer-base {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0.75rem 2rem;
-    padding-top: 1.5rem;
+    gap: 0.5rem 2rem;
+    padding-top: 1.1rem;
     border-top: 1px solid var(--line);
-    font-size: 0.875rem;
+    font-size: 0.75rem;
     color: var(--text-3);
   }
   .footer-base__note { display: inline-flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
@@ -170,7 +140,8 @@ const wa = whatsappHref();
     .footer-top { grid-template-columns: 1fr; }
   }
   @media (max-width: 680px) {
-    .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2.5rem; }
-    .footer-disclaimers { grid-template-columns: 1fr; }
+    .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1rem; }
+    .footer-col--nav, .footer-tagline { display: none; } /* already in the menu */
+    .footer-ctas { margin-top: 0.75rem; }
   }
 </style>

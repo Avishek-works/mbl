@@ -1,0 +1,36 @@
+---
+/** Short risk line always visible; full disclosure expands. Used in the footer on every page. */
+import { AFFILIATE_SHORT, RISK_SECTIONS, RISK_SHORT } from '../config/legal';
+import { rich } from '../lib/text';
+import Icon from './Icon.astro';
+---
+
+<div class="risk">
+  <details class="risk__box">
+    <summary>
+      <span class="risk__line"><strong>Risk disclosure</strong> {RISK_SHORT}</span>
+      <span class="risk__toggle"><span class="sr-only">Show full risk disclosure</span><Icon name="chevron-down" size={18} /></span>
+    </summary>
+    <div class="risk__full">
+      <dl>
+        {RISK_SECTIONS.map((s) => (<div><dt>{s.title}</dt><dd set:html={rich(s.text)} /></div>))}
+      </dl>
+      <p><a href="/disclosures">Read all disclosures</a></p>
+    </div>
+  </details>
+  <p class="risk__aff"><strong>Affiliate disclosure</strong> {AFFILIATE_SHORT} <a href="/disclosures#affiliate">Learn more</a></p>
+</div>
+
+<style>
+  .risk { display: grid; gap: 0.6rem; font-size: 0.8125rem; line-height: 1.55; color: var(--text-3); }
+  .risk strong { color: var(--text-2); font-weight: 600; }
+  .risk a { color: var(--text-2); }
+  .risk__box { background: var(--c-ink-3); border: 1px solid var(--line); border-radius: 10px; }
+  .risk__box summary { display: grid; grid-template-columns: 1fr auto; gap: 0.75rem; align-items: center; padding: 0.7rem 0.9rem; cursor: pointer; list-style: none; min-height: 44px; }
+  .risk__box summary::-webkit-details-marker { display: none; }
+  .risk__toggle :global(svg) { transition: transform 0.25s var(--ease); }
+  .risk__box[open] .risk__toggle :global(svg) { transform: rotate(180deg); }
+  .risk__full { padding: 0 0.9rem 0.9rem; display: grid; gap: 0.7rem; border-top: 1px solid var(--line); padding-top: 0.8rem; }
+  .risk__full dl { display: grid; gap: 0.6rem; }
+  .risk__full dt { font-weight: 600; color: var(--text-2); }
+</style>

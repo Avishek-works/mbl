@@ -51,14 +51,7 @@ const bar = resolveAction(p, { kind: 'account', label: 'Open account' }, 'bottom
   <StepJourney partner={p} />
   <OfferSection partner={p} />
   <ClaimSection partner={p} />
-  <HelpSection
-    heading={p.help.heading}
-    intro={p.help.intro}
-    faqs={p.faqs}
-    partnerName={p.name}
-    partnerSlug={p.slug}
-    ctaLabel={p.slug === 'lemonn' ? 'Chat with MBL support' : 'Chat with us on WhatsApp'}
-  />
+  <HelpSection faqs={p.faqs} partnerSlug={p.slug} />
   <Disclosures partner={p} />
 </BaseLayout>
 

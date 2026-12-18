@@ -132,7 +132,7 @@ const idOf = (item: (typeof NAV)[number]) => item.href.replace('/#', '');
       </ul>
     </nav>
     <div class="drawer__actions">
-      <Cta href={LINKS.youtubeLive} variant="red" iconLeft="youtube" icon={null} block track="youtube_click" trackData={{ location: 'drawer' }}>Watch live on YouTube</Cta>
+      <Cta href={LINKS.youtubeLive} variant="primary" iconLeft="youtube" icon={null} block track="youtube_click" trackData={{ location: 'drawer' }}>Watch live on YouTube</Cta>
       <Cta href={LINKS.telegram} variant="ghost" iconLeft="telegram" icon={null} block pendingLabel="The Telegram community link" track="telegram_join_click" trackData={{ location: 'drawer' }}>Join free Telegram</Cta>
       <Cta href={whatsappHref()} variant="ghost" iconLeft="whatsapp" icon={null} block pendingLabel="WhatsApp support" track="whatsapp_click" trackData={{ location: 'drawer' }}>Chat on WhatsApp</Cta>
     </div>

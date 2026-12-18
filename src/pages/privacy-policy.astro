@@ -1,66 +1,107 @@
 ---
 import LegalLayout from '../layouts/LegalLayout.astro';
+import { SUPPORT_HOURS } from '../config/site';
 ---
 
-<LegalLayout title="Privacy Policy" description="How Market Breakout Live (MBL) collects, uses and protects personal data submitted through this website." updated="[Date of approval]">
+<LegalLayout title="Privacy Policy" description="How Market Breakout Live (MBL) collects, uses, shares and protects personal data submitted through this website." updated="[Date of approval — draft of 18 December 2026, pending legal review]">
+  <p>
+    This policy explains, in plain words, what personal data this website collects, why, who sees it and what choices you
+    have. It describes what the website actually does today.
+  </p>
+
   <h2>1. Who we are</h2>
   <p>
-    This website is operated by Market Breakout Live (“MBL”, “we”, “us”). <span class="tbc" title="Placeholder — client to confirm">Legal entity name, registered address and grievance officer contact</span>.
+    This website is run by Market Breakout Live (“MBL”, “we”, “us”).
+    <span class="tbc">Legal entity name, registered address and grievance officer details to be supplied by MBL</span>.
+    MBL is a media and community brand. It is not a broker, and the brands we link to (LEMONN, IND, ELEFIN, SHARK EXCHANGE)
+    run their own accounts and have their own privacy policies.
   </p>
 
   <h2>2. What we collect</h2>
-  <p>We collect only what you choose to give us, and only what we need:</p>
+  <h3>What you type into our forms</h3>
   <ul>
-    <li><strong>Contact form:</strong> name, email, optional mobile number, topic and message.</li>
-    <li><strong>Benefit claim forms (IND, SHARK EXCHANGE):</strong> name, mobile number(s), email where requested, and platform account identifiers or transaction references you provide.</li>
-    <li><strong>Technical data:</strong> a one-way hashed form of your IP address and your browser type, used to prevent spam and abuse.</li>
-    <li><strong>Analytics (only with your consent):</strong> aggregated usage data via Google Analytics 4, if enabled.</li>
+    <li><strong>Contact form:</strong> name, email, optional mobile number, topic, your message, and your consent.</li>
+    <li><strong>IND benefit form:</strong> full name, mobile number, the mobile number registered with IND, optional IND account ID, and your consent.</li>
+    <li><strong>SHARK EXCHANGE benefit form:</strong> full name, mobile number, email, your SHARK EXCHANGE account ID/UID, optional transaction reference, confirmation of your first trade, and your consent.</li>
   </ul>
   <p>
-    We never ask for — and you should never send us — passwords, OTPs, PINs, private keys, wallet recovery phrases or full
-    card/bank details.
+    We do not ask for, and you should never send us, passwords, OTPs, PINs, private keys, wallet recovery phrases, PAN,
+    Aadhaar or full card or bank details. We do not open accounts: KYC is completed directly on each brand’s own site.
   </p>
+  <h3>What is collected automatically</h3>
+  <ul>
+    <li>When you submit a form: a one-way (hashed) version of your IP address, your browser’s user-agent text and the page you submitted from. We use these to prevent spam and abuse. Your IP address is also used briefly in memory to limit repeated submissions.</li>
+    <li>Normal server and hosting logs (such as IP address, time and requested page) kept by our hosting provider.</li>
+    <li>If analytics is switched on and you accept it: aggregated usage data such as pages viewed and button clicks (for example, “opened an account link”), through Google Analytics 4.</li>
+    <li>Saved in your browser (not sent to us): your cookie choice, and the last market prices shown in the price strip so it never appears blank.</li>
+  </ul>
 
   <h2>3. Why we use it</h2>
   <ul>
-    <li>To reply to your enquiry.</li>
-    <li>To verify and process benefit requests with the relevant platform.</li>
-    <li>To keep the website secure and prevent fraudulent or automated submissions.</li>
-    <li>To understand how the website is used and improve it (analytics, with consent).</li>
+    <li>To reply to your enquiry and manage support requests.</li>
+    <li>To check and process your benefit request with the relevant brand, and to contact you about it.</li>
+    <li>To keep the website secure and stop spam or fraudulent submissions.</li>
+    <li>To understand how the website is used and improve it (analytics, only with your consent).</li>
+    <li>To meet legal obligations and to protect our legal rights, where required.</li>
   </ul>
+  <p>We do not sell your personal data and we do not use it for advertising.</p>
 
-  <h2>4. Sharing</h2>
+  <h2>4. Who we share it with</h2>
+  <ul>
+    <li><strong>The brand concerned.</strong> For benefit requests we share the details needed to verify your eligibility with that brand (IND or SHARK EXCHANGE). The brand then handles that data under its own policy.</li>
+    <li><strong>Service providers working for us:</strong> website hosting (Vercel), form storage and notification tools such as a database, spreadsheet, CRM or email/webhook service <span class="tbc">list the actual providers once chosen</span>, and Cloudflare Turnstile if the anti-bot check is switched on.</li>
+    <li><strong>Analytics:</strong> Google (Google Analytics 4), only if enabled and you consent.</li>
+    <li><strong>Services you open from our pages.</strong> When you load or click YouTube videos, the Telegram or WhatsApp links, or the live price strip, those services see your IP address and device details. The price strip connects your browser to Binance’s public price feed for BTC/ETH. YouTube videos load only after you press play, using YouTube’s privacy-enhanced mode.</li>
+    <li><strong>Authorities,</strong> where the law requires it.</li>
+  </ul>
+  <p>Some of these providers may process data outside India.</p>
+
+  <h2>5. Cookies and similar tools</h2>
+  <ul>
+    <li><strong>Essential:</strong> the site works without cookies. We keep your cookie choice in your browser’s local storage.</li>
+    <li><strong>Analytics:</strong> only if Google Analytics is switched on, and only after you press Accept in the cookie banner. Pressing Decline keeps analytics storage off.</li>
+    <li><strong>Advertising or tracking cookies:</strong> none.</li>
+  </ul>
+  <p>You can change your choice at any time by clearing this site’s data in your browser; the banner will then appear again.</p>
+
+  <h2>6. How long we keep it</h2>
   <p>
-    For benefit claims, we share the minimum details needed with the relevant platform solely to verify
-    eligibility. We do not sell personal data. Service providers that host this website or store submissions act on our
-    instructions. <span class="tbc" title="Placeholder — client to confirm">List processors (hosting, CRM, email)</span>.
+    We keep form submissions only as long as needed to deal with your request, handle any follow-up or dispute, and meet legal
+    requirements, then delete or anonymise them.
+    <span class="tbc">Exact retention periods to be confirmed by MBL</span>.
   </p>
 
-  <h2>5. Retention</h2>
+  <h2>7. How we protect it</h2>
   <p>
-    We keep submissions only as long as needed for the purpose above and any legal obligations, then delete them.
-    <span class="tbc" title="Placeholder — client to confirm">Retention period, e.g. 12 months after campaign end</span>.
+    The website uses encrypted (HTTPS) connections. Forms are protected by anti-spam checks and rate limits, and
+    submissions are stored away from the public part of the website with access limited to people who need it. IP
+    addresses are stored only in hashed form. No online system is completely secure, so we cannot promise absolute
+    security. If you think your data has been misused, tell us straight away.
   </p>
 
-  <h2>6. Your rights</h2>
+  <h2>8. Your rights</h2>
   <p>
-    Under India’s Digital Personal Data Protection Act, 2023 and other applicable laws, you may request access,
-    correction or erasure of your personal data, withdraw consent, and raise a grievance. Contact us using the details on
-    the <a href="/contact">Contact page</a>.
+    You can ask us to show you what personal data we hold about you, correct it, delete it, or stop using it, and you can
+    withdraw your consent at any time. You can also complain to us, and, where the law provides, to the Data Protection Board of India.
+    Withdrawing consent does not affect what we did lawfully before that. To use any right, write to us using the details in
+    section 10; we will verify who you are before acting.
+  </p>
+  <p>
+    India’s Digital Personal Data Protection Act, 2023 and its Rules are being brought into force in stages, so some
+    provisions may not yet be in force on the date of this policy. We aim to handle your data in line with their principles now
+    and with each provision as it takes effect. <span class="tbc">Legal counsel to verify current commencement dates and the final wording of this section</span>.
   </p>
 
-  <h2>7. Cookies & analytics</h2>
+  <h2>9. Children</h2>
+  <p>This website is for adults. We do not knowingly collect data from anyone under 18. If you believe a child has sent us data, contact us and we will delete it.</p>
+
+  <h2>10. Contact and grievances</h2>
   <p>
-    The website works without non-essential cookies. If analytics is enabled, analytics cookies are set only after you
-    accept them in the cookie banner. You can change your choice by clearing your browser’s site data.
+    Use our <a href="/contact">Contact page</a> (support hours: {SUPPORT_HOURS}).
+    <span class="tbc">Grievance officer / Data Protection Officer name, designation and email to be supplied by MBL</span>.
+    We aim to reply to privacy requests within 48 hours of the next working day <span class="tbc">confirm response commitment</span>.
   </p>
 
-  <h2>8. Third-party links</h2>
-  <p>
-    Brand, YouTube, Telegram and WhatsApp links take you to third-party services with their own privacy policies. We
-    are not responsible for their practices.
-  </p>
-
-  <h2>9. Changes</h2>
-  <p>We may update this policy. The “last updated” date above shows the latest version.</p>
+  <h2>11. Changes</h2>
+  <p>We may update this policy from time to time. The date at the top shows the latest version.</p>
 </LegalLayout>

@@ -7,7 +7,7 @@ There is **no demo data** on the site any more. Every tile is either filled from
 | Asset | Source | Real-time? | Status |
 |---|---|---|---|
 | **BTC, ETH** | Binance public market data. REST `data-api.binance.vision` (server) + WebSocket `data-stream.binance.vision` (browser) | Real-time, streams every second | **Connected and verified** (REST + WebSocket returned live ticks). Kraken is the automatic REST fallback. No key. |
-| **GOLD (XAU/USD)** | Twelve Data `quote?symbol=XAU/USD` if `TWELVEDATA_API_KEY` is set, otherwise gold-api.com | Near real-time (market hours Sun 22:00 → Fri 22:00 UTC) | **Written, not verified here** — the build machine's network could not reach gold-api.com, and Twelve Data needs your key (its demo key is rejected, as expected). Add the key and check `/api/market`. gold-api.com gives a price only (no % change). |
+| **GOLD (XAU/USD)** | Twelve Data `quote?symbol=XAU/USD` if `TWELVEDATA_API_KEY` is set, otherwise gold-api.com | Near real-time (market hours Sun 22:00 → Fri 22:00 UTC) | **gold-api.com verified returning a live spot price on 18 Dec 2026** (price only — no % change; its terms for commercial display are unconfirmed). Twelve Data path is written but untested (needs your key); it adds % change. |
 | **NIFTY 50, BANK NIFTY, SENSEX** | Nothing enabled by default (`INDIA_PROVIDER=off`) | — | **Needs a licensed vendor decision.** Shows "Feed not connected". |
 
 ## Indian indices — licensing (the real blocker)
@@ -44,6 +44,9 @@ then set `INDIA_PROVIDER=http`, `MARKET_FEED_URL`, `MARKET_FEED_TOKEN` (server-s
 | `TWELVEDATA_API_KEY` | Gold XAU/USD (free plan available; check display terms for your plan) |
 | `INDIA_PROVIDER` | `off` (default), `http` (licensed proxy) or `yahoo` (interim, unlicensed) |
 | `MARKET_FEED_URL`, `MARKET_FEED_TOKEN` | For `INDIA_PROVIDER=http` |
+
+## Visitor-facing wording (round 5)
+Visitors never see provider or connection errors. Closed Indian market → `MARKET CLOSED FOR TODAY · Next session: <day> 9:15 AM IST` (weekend/holiday aware once `MARKET_HOLIDAYS` is filled); open market with no data → "Live data temporarily unavailable"; gold closed → "Market closed"; stale → "Stale · <time>".
 
 ## Needed from the client
 1. Choose the NSE/BSE data vendor and obtain a licence covering public website display (real-time vs 15-min delayed).

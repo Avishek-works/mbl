@@ -1,13 +1,11 @@
 ---
 /** First screen: one short message and one big button that jumps to the partner selector. */
-import TrendMotif from '../TrendMotif.astro';
+import MarketBackdrop from '../MarketBackdrop.astro';
 import Icon from '../Icon.astro';
 ---
 
 <section class="strip" aria-labelledby="strip-title">
-  <div class="strip__motif" aria-hidden="true">
-    <TrendMotif />
-  </div>
+  <MarketBackdrop />
   <div class="container strip__inner">
     <div class="strip__copy">
       <h1 id="strip-title" class="display-l">Exclusive trading <em>offers</em> for you</h1>
@@ -26,17 +24,6 @@ import Icon from '../Icon.astro';
     overflow: hidden;
     padding: calc(var(--header-h) + clamp(1rem, 2.5vw, 1.75rem)) 0 clamp(1.25rem, 3vw, 2rem);
     background: var(--c-ink);
-  }
-  .strip__motif {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: min(55%, 640px);
-    height: 80%;
-    color: var(--c-green);
-    opacity: 0.4;
-    -webkit-mask-image: linear-gradient(to left, #000 25%, transparent);
-            mask-image: linear-gradient(to left, #000 25%, transparent);
   }
   .strip__inner { position: relative; display: grid; gap: 1.25rem; justify-items: start; }
   .strip__copy { display: grid; gap: 0.6rem; max-width: 30em; }

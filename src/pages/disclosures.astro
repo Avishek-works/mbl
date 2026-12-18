@@ -1,10 +1,12 @@
 ---
 import LegalLayout from '../layouts/LegalLayout.astro';
 import { PARTNERS, CATEGORIES } from '../config/partners';
+import { AFFILIATE_SHORT, RISK_SHORT } from '../config/legal';
 ---
 
 <LegalLayout title="Disclosures" description="Affiliate disclosures, risk disclaimers and important information about Market Breakout Live (MBL)." updated="[Date of approval]">
-  <h2>Affiliate relationships</h2>
+  <h2 id="affiliate">Affiliate relationships</h2>
+  <p>{AFFILIATE_SHORT}</p>
   <p>
     MBL has an affiliate arrangement with the platforms below. When you open an account, deposit or transact through links on this website,
     MBL may receive compensation from the platform. This does not change the price you pay. Our affiliate relationships do
@@ -22,7 +24,8 @@ import { PARTNERS, CATEGORIES } from '../config/partners';
     Content is for education and information only and is not investment advice.
   </p>
 
-  <h2>Market risk</h2>
+  <h2 id="risk">Market risk</h2>
+  <p><strong>{RISK_SHORT}</strong></p>
   <p>
     Investments in the securities market are subject to market risks. Read all the related documents carefully before
     investing. Trading in equity derivatives, commodities, gold and leveraged products carries a high risk of loss and is
@@ -57,7 +60,6 @@ import { PARTNERS, CATEGORIES } from '../config/partners';
 
   <h2>Market data</h2>
   <p>
-    Market figures shown on this website may be delayed, indicative or demonstration values, as labelled. Do not use them
-    for trading decisions.
+    Market prices shown in the strip at the top of the home page come from third-party data providers. They may be delayed, may occasionally be unavailable, and are labelled as live, delayed, closed or stale. They are for general information only — do not use them for trading decisions.
   </p>
 </LegalLayout>

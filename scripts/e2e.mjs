@@ -222,6 +222,47 @@ for (const slug of ['lemonn', 'ind', 'elefin', 'shark-exchange']) {
   await page.close();
 }
 
+// 7. Round 5: bar, CTA colours, ticker wording, disclosures, support hours
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  await page.goto(`${base}/`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(1500);
+  const bar = await page.locator('[data-bottom-cta]').evaluate((e) => { const r = e.getBoundingClientRect(); const b = e.querySelector('a,button'); const s = getComputedStyle(b); return { w: r.width, vw: document.documentElement.clientWidth, h: r.height, bg: getComputedStyle(e).backgroundColor, fg: s.color }; });
+  check('Bar: full width on desktop', Math.abs(bar.w - bar.vw) < 1, JSON.stringify(bar));
+  check('Bar: slim (<=52px)', bar.h <= 52, String(bar.h));
+  check('Bar: muted gold #D6C18A with dark #171717 text', bar.bg === 'rgb(214, 193, 138)' && bar.fg === 'rgb(23, 23, 23)', `${bar.bg} / ${bar.fg}`);
+  const red = await page.locator('.brand-card__btn').first().evaluate((e) => getComputedStyle(e).backgroundColor);
+  check('In-page: homepage brand "Avail offer" buttons are red', red === 'rgb(220, 48, 56)', red);
+  const tg = await page.locator('.community .btn').evaluate((e) => ({ bg: getComputedStyle(e).backgroundColor, t: e.textContent.trim() }));
+  check('Community: red Telegram button with correct label', tg.bg === 'rgb(220, 48, 56)' && /join free telegram community/i.test(tg.t), JSON.stringify(tg));
+  const tgHref = await page.locator('.community .btn').getAttribute('href');
+  check('Community: uses configured Telegram link', /t\.me\/addlist/.test(tgHref ?? ''), tgHref ?? 'null');
+  check('No floating WhatsApp control anywhere', (await page.locator('[data-wa-fab], .wa-fab').count()) === 0);
+  const txt = await page.locator('body').innerText();
+  check('Ticker: no "Feed not connected" / technical wording', !/feed not connected|api|connection error/i.test(await page.locator('[data-ticker]').innerText()));
+  check('Ticker: closed state shows next session (or market is open)', /next session|open|pre-open/i.test(await page.locator('[data-market]').innerText()), await page.locator('[data-market]').innerText());
+  check('No grid background', (await page.locator('.gridlines').count()) === 0);
+  await page.locator('.risk__box summary').click();
+  check('Risk disclosure: expands with full text', (await page.locator('.risk__full').isVisible()) && /Crypto/.test(await page.locator('.risk__full').innerText()));
+  check('Risk disclosure: short line visible by default', /Returns are not guaranteed/.test(txt));
+  await page.goto(`${base}/contact`, { waitUntil: 'networkidle' });
+  check('Contact: Mon–Fri 9 AM–9 PM IST, no "Offer help"', /Monday – Friday: 9:00 AM – 9:00 PM IST/.test(await page.locator('body').innerText()) && !/offer help/i.test(await page.locator('body').innerText()));
+  check('Contact: WhatsApp link kept', (await page.locator('a[href^="https://wa.me/917620843618"]').count()) >= 1);
+  for (const slug of ['lemonn', 'ind', 'elefin', 'shark-exchange']) {
+    await page.goto(`${base}/partners/${slug}`, { waitUntil: 'networkidle' });
+    const t = await page.locator('body').innerText();
+    check(`${slug}: no "Offer help"/"Need a hand" panel, FAQ kept`, !/offer help|need a (little|hand)/i.test(t) && (await page.locator('.faq__item').count()) >= 4);
+    const prim = await page.locator('main .btn--primary, .phero .btn--primary').first().evaluate((e) => getComputedStyle(e).backgroundColor);
+    check(`${slug}: in-page primary CTA red`, prim === 'rgb(220, 48, 56)', prim);
+    check(`${slug}: short risk + affiliate lines visible`, /Returns are not guaranteed/.test(t) && /affiliate links/.test(t));
+    check(`${slug}: no unconfirmed [[ ]] placeholder shown as red TBC badge`, (await page.locator('.tbc').evaluateAll((els) => els.filter((e) => getComputedStyle(e, '::before').content !== 'none' && getComputedStyle(e, '::before').content !== 'normal').length)) === 0);
+  }
+  await page.goto(`${base}/privacy-policy`, { waitUntil: 'networkidle' });
+  const pp = await page.locator('body').innerText();
+  check('Privacy: key sections present', ['What we collect', 'Why we use it', 'Who we share it with', 'Cookies', 'How long we keep it', 'How we protect it', 'Your rights', 'Contact and grievances'].every((h) => pp.includes(h)));
+  await page.close();
+}
+
 await browser.close();
 const failed = results.filter((r) => !r.ok).length;
 console.log(`\n${results.length - failed}/${results.length} passed`);

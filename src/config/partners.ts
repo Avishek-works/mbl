@@ -71,9 +71,9 @@ export interface Partner {
 /** ELEFIN campaign condition — change here and it updates everywhere. */
 export const ELEFIN_MIN_DEPOSIT = 'US$50';
 
-const INDIA_RISK =
+export const INDIA_RISK =
   'Investments in the securities market are subject to market risks. Read all the related documents carefully before investing.';
-const CRYPTO_RISK =
+export const CRYPTO_RISK =
   'Crypto products and NFTs are unregulated and can be highly risky. There may be no regulatory recourse for any loss from such transactions.';
 const NOT_ADVICE =
   'MBL content is for education and information only and is not investment advice or a recommendation to buy or sell any product. [[Client to confirm MBL’s regulatory registration status, if any.]]';

@@ -6,7 +6,6 @@ import { absolute, organizationLd, websiteLd } from '../lib/seo';
 import { plain } from '../lib/text';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import WhatsAppFab from '../components/WhatsAppFab.astro';
 import BottomCta from '../components/BottomCta.astro';
 import MediaModal from '../components/MediaModal.astro';
 import SuccessModal from '../components/SuccessModal.astro';
@@ -118,7 +117,6 @@ const ga4 = import.meta.env.PUBLIC_GA4_ID as string | undefined;
     <Footer />
     <slot name="after-footer" />
     <BottomCta cta={bottomCta} />
-    <WhatsAppFab />
     <MediaModal />
     <SuccessModal />
     {ga4 && <ConsentBanner />}
