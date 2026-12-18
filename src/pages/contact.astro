@@ -10,17 +10,17 @@ import Icon from '../components/Icon.astro';
 
 const email = mailtoHref('Enquiry from the MBL website');
 const faqs = [
-  { q: 'Is MBL a broker or an exchange?', a: 'No. MBL is a market media and community brand. Accounts are opened and managed directly with each partner platform, which is responsible for its own services and KYC.' },
+  { q: 'Is MBL a broker or an exchange?', a: 'No. MBL is a market media and community brand. Accounts are opened and managed directly with each platform, which is responsible for its own services and KYC.' },
   { q: 'Does MBL give investment advice?', a: 'No. MBL content is for education and information only and is not investment advice or a recommendation to buy or sell anything. [[Client to confirm MBL’s regulatory registration status, if any.]]' },
-  { q: 'How do partner benefits work?', a: 'Each partner page explains the steps — usually opening an account, meeting the campaign conditions and claiming. Benefits are subject to verification and the partner’s terms.' },
+  { q: 'How do MBL benefits work?', a: 'Each brand page explains the steps — usually opening an account, meeting the campaign conditions and claiming. Benefits are subject to verification and the platform’s terms.' },
   { q: 'Will MBL ever ask for my password or OTP?', a: 'Never. MBL will never ask for passwords, OTPs, PINs, private keys or wallet recovery phrases. If anyone claiming to be MBL asks, do not share them and report it to us.' },
 ];
 const ld = [breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact' }], Astro.site), faqLd(faqs.map((f) => ({ q: f.q, a: f.a.replace(/\[\[|\]\]/g, '') })))];
 ---
 
 <BaseLayout
-  title="Contact MBL — WhatsApp, email & partner support"
-  description="Contact Market Breakout Live (MBL) for partner offers, account opening help, community access, collaborations and media enquiries. Fastest replies on WhatsApp."
+  title="Contact MBL — WhatsApp, email & offer support"
+  description="Contact Market Breakout Live (MBL) for exclusive offers, account opening help, community access, collaborations and media enquiries. Fastest replies on WhatsApp."
   ogImage="/og/contact.png"
   jsonLd={ld}
 >
@@ -32,7 +32,7 @@ const ld = [breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Contact', path: 
         <h1 id="chero-title" class="display-xl chero__title" data-reveal style="--d:80ms">Talk to the <em>MBL desk.</em></h1>
       </div>
       <p class="lead" data-reveal style="--d:160ms">
-        Questions about partner offers, account opening, collaborations or the community — we’re here. For the fastest
+        Questions about exclusive offers, account opening, collaborations or the community — we’re here. For the fastest
         response, message us on WhatsApp.
       </p>
     </div>
@@ -47,9 +47,9 @@ const ld = [breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Contact', path: 
             <div class="way__text">
               <p class="label">Fastest</p>
               <h2 class="way__name">WhatsApp</h2>
-              <p>Partner offers, account help and claim status.</p>
+              <p>Exclusive offers, account help and claim status.</p>
             </div>
-            <Cta href={whatsappHref()} variant="primary" size="sm" icon="arrow-up-right" pendingLabel="WhatsApp support" track="whatsapp_click" trackData={{ location: 'contact_page' }}>Chat now</Cta>
+            <Cta href={whatsappHref()} variant="green" size="sm" icon="arrow-up-right" pendingLabel="WhatsApp support" track="whatsapp_click" trackData={{ location: 'contact_page' }}>Chat now</Cta>
           </li>
           <li class="way" data-reveal style="--d:80ms">
             <span class="way__icon"><Icon name="mail" size={20} /></span>
@@ -86,7 +86,7 @@ const ld = [breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Contact', path: 
         </dl>
 
         <div class="partner-help" data-reveal>
-          <p class="label">Partner help</p>
+          <p class="label">Offer help</p>
           <ul role="list">
             {PARTNERS.map((p) => <li><a href={`/partners/${p.slug}#help`}>{p.name}<Icon name="arrow-right" size={14} /></a></li>)}
           </ul>
@@ -126,14 +126,14 @@ const ld = [breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Contact', path: 
   .way__icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line-2); color: var(--c-ivory); }
   .way--primary .way__icon { background: #1f9e55; border-color: #1f9e55; color: #fff; }
   .way__text { display: grid; gap: 0.2rem; min-width: 0; }
-  .way__name { font-size: 1.25rem; font-weight: 750; line-height: 1.1; overflow-wrap: anywhere; }
+  .way__name { font-size: 1.25rem; font-weight: 600; line-height: 1.1; overflow-wrap: anywhere; }
   .way__text p:last-child { font-size: 0.95rem; color: var(--text-3); }
   .hours { display: grid; border-top: 1px solid var(--line); }
   .hours div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.85rem 0; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
   .hours dt { color: var(--text-3); }
   .hours dd { text-align: right; }
   .partner-help ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.9rem; }
-  .partner-help a { display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0.8rem 0.95rem; border: 1px solid var(--line); border-radius: 10px; font-size: 0.95rem; font-weight: 700; text-decoration: none; background: var(--c-ink-3); transition: border-color 0.3s; }
+  .partner-help a { display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0.8rem 0.95rem; border: 1px solid var(--line); border-radius: 10px; font-size: 0.95rem; font-weight: 600; text-decoration: none; background: var(--c-ink-3); transition: border-color 0.3s; }
   .partner-help a:hover { border-color: var(--c-muted); }
 
   .contact__form { padding: clamp(1rem, 3vw, 2rem); background: var(--c-ink-3); border: 1px solid var(--line); border-radius: 14px; }

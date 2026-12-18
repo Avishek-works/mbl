@@ -32,7 +32,7 @@ const wa = whatsappHref(partnerName ? `Hi MBL team, I need help with ${partnerNa
       <h2 id="help-title" class="display-m" set:html={rich(heading)} />
       <p class="body">{intro}</p>
       <div class="help__cta">
-        <Cta href={wa} variant="green" size="lg" iconLeft="whatsapp" icon="arrow-up-right" pendingLabel="WhatsApp support" track="whatsapp_click" trackData={{ location: 'help_section', partner: partnerSlug ?? '' }}>
+        <Cta href={wa} variant="green" iconLeft="whatsapp" icon="arrow-up-right" pendingLabel="WhatsApp support" track="whatsapp_click" trackData={{ location: 'help_section', partner: partnerSlug ?? '' }}>
           {ctaLabel}
         </Cta>
         <p class="micro">Real people from the MBL team.</p>
@@ -48,10 +48,9 @@ const wa = whatsappHref(partnerName ? `Hi MBL team, I need help with ${partnerNa
 <style>
   .help { background: var(--c-ink); scroll-margin-top: var(--header-h); }
   .help__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: start; }
-  .help__intro { display: grid; gap: 0.75rem; justify-items: start; padding: 1.25rem; background: var(--c-ink-3); border: 1px solid var(--line); border-top: 3px solid var(--c-green); border-radius: 14px; }
+  .help__intro { display: grid; gap: 0.75rem; justify-items: start; padding: 1.25rem; background: var(--c-ink-3); border: 1px solid var(--line); border-radius: 12px; }
   .help__cta { display: grid; gap: 0.5rem; justify-items: start; margin-top: 0.25rem; width: 100%; }
-  .help__cta :global(.btn) { min-height: 56px; }
-  .help__faq-label { margin-bottom: 0.6rem; font-size: 1.1rem; font-weight: 750; }
+  .help__faq-label { margin-bottom: 0.6rem; font-size: 1rem; font-weight: 500; color: var(--text-2); }
   @media (max-width: 899px) { .help__grid { grid-template-columns: 1fr; } }
   @media (max-width: 520px) {
     .help__cta :global(.btn) { width: 100%; white-space: normal; }

@@ -81,21 +81,20 @@ if (cta.track) {
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
-    min-height: 48px;
-    padding: 0 1.25rem;
-    font-size: 1rem;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    min-height: 46px;
+    padding: 0 1.1rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
     text-decoration: none;
-    color: #fff;
-    background: var(--c-red);
+    color: #1a1608;
+    background: var(--c-gold);
     border: 0;
     border-radius: var(--radius);
     cursor: pointer;
     transition: background-color 0.2s;
   }
-  .bottom-cta__btn:hover { background: var(--c-red-fill-hover); }
+  .bottom-cta__btn:hover { background: var(--c-gold-hover); }
 
   @media (min-width: 900px) {
     .bottom-cta {
@@ -107,6 +106,6 @@ if (cta.track) {
     }
     :global(body.is-typing) .bottom-cta { transform: translate(-50%, 140%); }
     .bottom-cta__inner { padding-right: 0; max-width: none; }
-    .bottom-cta__btn { flex: none; min-height: 52px; padding: 0 1.75rem; border-radius: 999px; font-size: 0.95rem; box-shadow: 0 8px 24px rgb(0 0 0 / 0.5); }
+    .bottom-cta__btn { flex: none; min-height: 48px; padding: 0 1.6rem; border-radius: 999px; font-size: 0.9375rem; box-shadow: 0 8px 24px rgb(0 0 0 / 0.5); }
   }
 </style>

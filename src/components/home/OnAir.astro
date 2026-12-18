@@ -37,7 +37,7 @@ import TrendMotif from '../TrendMotif.astro';
         <h3 class="display-xs" data-video-title>Join the live market sessions</h3>
         <p class="body" data-video-sub>Live Indian market sessions with Ankit Jain and Srujan, for learning — never as tips.</p>
         <div class="onair__ctas">
-          <Cta href={LINKS.youtubeLive} variant="primary" iconLeft="youtube" icon="arrow-up-right" track="youtube_click" trackData={{ location: 'on_air' }}>
+          <Cta href={LINKS.youtubeLive} variant="red" iconLeft="youtube" icon="arrow-up-right" track="youtube_click" trackData={{ location: 'on_air' }}>
             <span data-watch-label>Watch live</span>
           </Cta>
           <Cta href={LINKS.youtubeVideos} variant="ghost" icon="arrow-up-right" track="youtube_click" trackData={{ location: 'on_air_latest' }}>Latest videos</Cta>
@@ -53,7 +53,7 @@ import TrendMotif from '../TrendMotif.astro';
 
 <style>
   .onair__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
-  .onair__state { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.7rem; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text-2); }
+  .onair__state { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.7rem; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text-2); }
   .onair__state[data-kind='live'] { color: #fff; background: var(--c-red); border-color: var(--c-red); }
   .onair__state .dot { background: #fff; }
 
@@ -75,7 +75,7 @@ import TrendMotif from '../TrendMotif.astro';
   }
   .player__card .player__icon { margin-bottom: 0.6rem; }
   .player__trend { position: absolute; inset: auto 0 12% 0; height: 30%; color: var(--c-green); opacity: 0.25; }
-  .player__title { position: relative; font-size: clamp(1.05rem, 0.9rem + 0.8vw, 1.4rem); font-weight: 750; text-align: center; padding-inline: 1rem; }
+  .player__title { position: relative; font-size: clamp(1.05rem, 0.9rem + 0.8vw, 1.4rem); font-weight: 600; text-align: center; padding-inline: 1rem; }
   .player__meta { position: relative; font-size: 0.9rem; color: var(--text-3); }
 
   .onair__copy { display: grid; gap: 0.75rem; justify-items: start; }

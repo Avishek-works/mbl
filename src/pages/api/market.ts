@@ -11,7 +11,7 @@ export const GET: APIRoute = async () => {
   return new Response(JSON.stringify({ ...snapshot, session, servedAt: new Date().toISOString() }), {
     headers: {
       'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'public, max-age=15, stale-while-revalidate=30',
+      'cache-control': 'public, max-age=5, stale-while-revalidate=20',
     },
   });
 };

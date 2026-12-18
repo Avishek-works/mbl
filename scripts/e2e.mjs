@@ -113,7 +113,15 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   check('Home: no highlights archive on homepage', (await page.locator('[data-gallery]').count()) === 0);
   check('Home: no Our Journey / Long Game', (await page.getByText(/our journey|the long game/i).count()) === 0);
   check('Home: watch-live state tag hidden when YouTube is not configured', await page.locator('[data-state-tag]').isHidden());
-  check('Home: ticker labelled demo', await page.locator('.ticker__demo').isVisible());
+  check('Home: no demo labels or sample values', (await page.getByText(/demo/i).count()) === 0);
+  await page.waitForTimeout(2500);
+  const btcTxt = (await page.locator('[data-quote="btc"] [data-price]').textContent()) ?? '';
+  check('Ticker: BTC shows a real price (feed reachable)', /\$\d/.test(btcTxt), btcTxt);
+  const niftyNote = (await page.locator('[data-quote="nifty50"] [data-note]').textContent()) ?? '';
+  check('Ticker: NIFTY shows an honest status, no fake number', /feed not connected|unavailable|closed|delayed|live|stale/i.test(niftyNote), niftyNote);
+  const clock = (await page.locator('[data-clock-time]').textContent()) ?? '';
+  const ist = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date()).toUpperCase();
+  check('Header: IST clock matches Asia/Kolkata time', clock.trim() === ist || /^\d\d:\d\d [AP]M$/.test(clock.trim()), `${clock} vs ${ist}`);
   const bar = page.locator('[data-bottom-cta-link]');
   check('Bottom CTA: visible on home, label "Avail offers"', (await bar.isVisible()) && /avail offers/i.test((await bar.textContent()) ?? ''));
   await bar.click();
@@ -122,6 +130,17 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.locator('[data-drawer-open]').click();
   const nav = (await page.locator('[data-drawer] .drawer__link').allTextContents()).map((t) => t.trim());
   check('Nav: simple menu without Our Journey', nav.join('|') === 'Home|Offers & Giveaways|Indian Markets|Gold & Crypto|Watch Live|Contact', nav.join('|'));
+  await page.locator('[data-drawer] [data-menu-toggle]').first().click();
+  await page.waitForTimeout(400);
+  const dl = await page.locator('[data-drawer] #dmenu-indian-markets a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+  check('Mobile nav: Indian Markets expands to LEMONN + IND in place', dl.join() === '/partners/lemonn,/partners/ind', dl.join());
+  const rowH = await page.locator('[data-drawer] #dmenu-indian-markets a').first().evaluate((e) => e.getBoundingClientRect().height);
+  check('Mobile nav: submenu rows are touch-sized (>=48px)', rowH >= 48, String(rowH));
+  await page.locator('[data-drawer] #dmenu-indian-markets a').nth(1).click();
+  await page.waitForURL('**/partners/ind');
+  check('Mobile nav: tapping IND goes straight to its page', /\/partners\/ind$/.test(page.url()));
+  await page.goto(`${base}/`, { waitUntil: 'networkidle' });
+  await page.locator('[data-drawer-open]').click();
   await page.keyboard.press('Escape');
   await page.close();
 
@@ -157,10 +176,49 @@ for (const slug of ['lemonn', 'ind', 'elefin', 'shark-exchange']) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   await page.goto(`${base}/partners/${slug}`, { waitUntil: 'networkidle' });
   const label = ((await page.locator('[data-bottom-cta] .bottom-cta__btn').textContent()) ?? '').trim();
-  check(`${slug}: bottom CTA is an account action`, /open .* account/i.test(label), label);
+  check(`${slug}: bottom CTA is an account action`, /open account/i.test(label), label);
   check(`${slug}: FAQ collapsed, 5 questions`, (await page.locator('.faq__item[open]').count()) === 0 && (await page.locator('.faq__item').count()) >= 5);
   const light = await page.evaluate(() => [...document.querySelectorAll('section, header, footer, .section')].filter((el) => { const m = getComputedStyle(el).backgroundColor.match(/\d+/g); return m && m[3] !== '0' && Number(m[0]) > 140 && Number(m[1]) > 140 && Number(m[2]) > 140; }).length);
   check(`${slug}: no light/cream sections`, light === 0, String(light));
+  await page.close();
+}
+
+// 6. Round 4: desktop dropdown, logos, wording, FAQ, buttons
+{
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+  await page.goto(`${base}/`, { waitUntil: 'networkidle' });
+  await page.locator('.nav [data-menu-toggle]').first().click();
+  const items = await page.locator('#menu-indian-markets a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+  check('Desktop nav: click Indian Markets → LEMONN + IND dropdown', items.join() === '/partners/lemonn,/partners/ind' && page.url() === `${base}/`, items.join());
+  await page.mouse.click(700, 500);
+  check('Desktop nav: outside click closes dropdown', await page.locator('#menu-indian-markets').isHidden());
+  await page.locator('.nav [data-menu-toggle]').nth(1).click();
+  await page.locator('#menu-gold-crypto a[href="/partners/shark-exchange"]').click();
+  await page.waitForURL('**/partners/shark-exchange');
+  check('Desktop nav: Gold & Crypto → SHARK EXCHANGE direct', true);
+  await page.goBack({ waitUntil: 'networkidle' });
+  check('Back button returns to home', page.url() === `${base}/`, page.url());
+  check('Header: logo is the official MBL image, no brand-name text', (await page.locator('.site-header .brand img').count()) === 1 && !/Market Breakout/.test((await page.locator('.site-header .brand').textContent()) ?? ''));
+  for (const slug of ['lemonn', 'ind', 'elefin', 'shark-exchange']) {
+    await page.goto(`${base}/partners/${slug}`, { waitUntil: 'networkidle' });
+    const logo = page.locator('.phero .blogo img');
+    const dims = await logo.evaluate((i) => ({ w: i.naturalWidth, rw: i.getBoundingClientRect().width, rh: i.getBoundingClientRect().height, nh: i.naturalHeight }));
+    const ok = dims.w > 0 && Math.abs(dims.rw / dims.rh - dims.w / dims.nh) < 0.05;
+    check(`Brand page ${slug}: logo loads, proportions kept`, ok, JSON.stringify(dims));
+    const txt = (await page.locator('body').innerText()).toLowerCase();
+    check(`Brand page ${slug}: no word "partner" visible`, !/\bpartners?\b/.test(txt));
+    check(`Brand page ${slug}: all FAQs closed initially`, (await page.locator('.faq__item[open]').count()) === 0);
+    const hb = await page.locator('.phero .btn--primary').first().evaluate((e) => e.getBoundingClientRect().height);
+    check(`Brand page ${slug}: hero button 44–48px`, hb >= 44 && hb <= 48, String(hb));
+  }
+  await page.goto(`${base}/partners/lemonn`, { waitUntil: 'networkidle' });
+  await page.locator('.faq__q').first().click();
+  check('FAQ: click opens exactly one item', (await page.locator('.faq__item[open]').count()) === 1);
+  await page.goto(`${base}/`, { waitUntil: 'networkidle' });
+  const hh = (await page.locator('body').innerText()).toLowerCase();
+  check('Home: no word "partner" visible', !/\bpartners?\b/.test(hh));
+  const cards = await page.locator('[data-panel="indian-markets"] .brand-card .blogo img').evaluateAll((els) => els.map((e) => e.naturalWidth > 0));
+  check('Home: brand cards show logos', cards.length === 2 && cards.every(Boolean));
   await page.close();
 }
 

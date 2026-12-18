@@ -53,7 +53,7 @@ export const FORMS: Record<FormId, FormDef> = {
         required: true,
         span: 'half',
         options: [
-          { value: 'offers', label: 'Partner offers & benefits' },
+          { value: 'offers', label: 'Exclusive offers & benefits' },
           { value: 'account', label: 'Account opening help' },
           { value: 'community', label: 'Telegram / VIP community' },
           { value: 'collab', label: 'Collaboration or media' },

@@ -5,7 +5,7 @@ export const SITE = {
   shortName: 'MBL',
   /** Default meta description (≈150 chars). */
   description:
-    'Market Breakout Live (MBL) — live Indian stock market sessions, market analysis, partner benefits and a free trading community led by Ankit Jain and Srujan.',
+    'Market Breakout Live (MBL) — live Indian stock market sessions, market analysis, MBL benefits and a free trading community led by Ankit Jain and Srujan.',
   locale: 'en_IN',
   lang: 'en-IN',
   themeColor: '#101010',
@@ -26,14 +26,16 @@ export type NavItem = {
   href: string;
   /** Mark the item active for these path prefixes (in addition to an exact match). */
   match?: string[];
+  /** Brand pages shown in a dropdown / submenu under this item (partner slugs). */
+  brands?: ('lemonn' | 'ind' | 'elefin' | 'shark-exchange')[];
 };
 
 /** Primary navigation — kept short on purpose. */
 export const NAV: NavItem[] = [
   { label: 'Home', href: '/' },
   { label: 'Offers & Giveaways', href: '/offers' },
-  { label: 'Indian Markets', href: '/#indian-markets', match: ['/partners/lemonn', '/partners/ind'] },
-  { label: 'Gold & Crypto', href: '/#gold-crypto', match: ['/partners/elefin', '/partners/shark-exchange'] },
+  { label: 'Indian Markets', href: '/#indian-markets', match: ['/partners/lemonn', '/partners/ind'], brands: ['lemonn', 'ind'] },
+  { label: 'Gold & Crypto', href: '/#gold-crypto', match: ['/partners/elefin', '/partners/shark-exchange'], brands: ['elefin', 'shark-exchange'] },
   { label: 'Watch Live', href: '/#live' },
   { label: 'Contact', href: '/contact' },
 ];

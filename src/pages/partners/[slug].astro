@@ -35,7 +35,7 @@ const ld = [
   ),
   faqLd(p.faqs.map((f) => ({ q: plain(f.q), a: plain(f.a) }))),
 ];
-const bar = resolveAction(p, { kind: 'account', label: p.mobileCta }, 'bottom_bar');
+const bar = resolveAction(p, { kind: 'account', label: 'Open account' }, 'bottom_bar');
 ---
 
 <BaseLayout
@@ -45,7 +45,7 @@ const bar = resolveAction(p, { kind: 'account', label: p.mobileCta }, 'bottom_ba
   ogImage={`/og/${p.slug}.png`}
   jsonLd={ld}
   bodyClass={`partner partner--${p.category}`}
-  bottomCta={{ label: p.mobileCta, href: bar.href, mode: 'link', external: true, pendingLabel: bar.pendingLabel, track: bar.track, trackData: bar.trackData }}
+  bottomCta={{ label: 'Open account', href: bar.href, mode: 'link', external: true, pendingLabel: bar.pendingLabel, track: bar.track, trackData: bar.trackData }}
 >
   <PartnerHero partner={p} />
   <StepJourney partner={p} />

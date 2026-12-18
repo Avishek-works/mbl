@@ -1,35 +1,52 @@
-# Live market data — options and what is needed
+# Live market data — what is connected, what is needed
 
-**Status: the ticker shows clearly-labelled DEMO values.** Nothing on the site pretends to be live. The code is ready for a real feed; the missing piece is a licensed data source.
+There is **no demo data** on the site any more. Every tile is either filled from a real feed or shows "Unavailable" / "Feed not connected".
 
-## Why this is not a free/quick job
-NSE and BSE index data is licensed content. Showing real-time Nifty/Sensex values on a public website generally needs either a licence from the exchange / index owner, or a feed from an **authorised data vendor** whose agreement allows website display. Scraping NSE/BSE/Google/Yahoo pages is not allowed and is not used here.
+## Status (verified 18 Dec 2026, from the build machine)
 
-What the research found (confirm every figure with the vendor — prices change and several are quote-only):
-
-| Option | What it gives | Cost / terms (as found) | Fit |
+| Asset | Source | Real-time? | Status |
 |---|---|---|---|
-| **NSE Data & Analytics (direct)** | Official real-time index feed, authorised-vendor list | NSE publishes tariffs (April 2026 file). A Nifty 50 real-time index feed was listed around ₹2.5 lakh/yr; another NSE file lists an index feed at ₹4.6 lakh. Separate agreement for display/redistribution. | Official but costly. Contact marketdata@nse.co.in / indices@nse.co.in for *display-use* terms. |
-| **Authorised vendors — TrueData, Global Datafeeds (GDFL)** | Real-time or 15-min delayed REST/WebSocket APIs for NSE/BSE indices | Quote-based; exchange fees billed separately; sandbox/evaluation accounts offered | Most realistic route. Ask explicitly for a licence covering **public website display**. |
-| **Global aggregators — Twelve Data, EODHD, etc.** | Delayed Indian index data | Plans published, Indian-exchange access and display rights are by quote | Possible for *delayed* data. Check redistribution terms. |
-| **Broker APIs (Kite Connect, Upstox, Angel, Dhan…)** | Live quotes for the account holder | Meant for personal/own-app use with a client account | **Not suitable** for republishing on a public site. |
-| **Free "unofficial" endpoints / scraping** | — | Breaks terms, unreliable, legal risk | **Do not use.** |
+| **BTC, ETH** | Binance public market data. REST `data-api.binance.vision` (server) + WebSocket `data-stream.binance.vision` (browser) | Real-time, streams every second | **Connected and verified** (REST + WebSocket returned live ticks). Kraken is the automatic REST fallback. No key. |
+| **GOLD (XAU/USD)** | Twelve Data `quote?symbol=XAU/USD` if `TWELVEDATA_API_KEY` is set, otherwise gold-api.com | Near real-time (market hours Sun 22:00 → Fri 22:00 UTC) | **Written, not verified here** — the build machine's network could not reach gold-api.com, and Twelve Data needs your key (its demo key is rejected, as expected). Add the key and check `/api/market`. gold-api.com gives a price only (no % change). |
+| **NIFTY 50, BANK NIFTY, SENSEX** | Nothing enabled by default (`INDIA_PROVIDER=off`) | — | **Needs a licensed vendor decision.** Shows "Feed not connected". |
 
-**Recommendation:** ask TrueData and GDFL for a quote for *Nifty 50, Bank Nifty, Sensex, Finnifty, 15-minute-delayed, public website display* — delayed data is usually far cheaper and is fine for a community website if it is labelled "Delayed 15 min".
+## Indian indices — licensing (the real blocker)
+NSE/BSE index values are exchange-licensed content. Public-website display needs either an NSE Data & Analytics agreement or a feed from an **authorised vendor** whose contract allows website display. NSE's published tariff lists a Nifty 50 real-time index feed in the ₹2.5 lakh/yr range plus separate display/redistribution terms; NSE allows vendors to show 15-minute-delayed data on their own terminals without extra display fees, but delayed data supplied as a feed to others needs written consent. (Figures from NSE's 2026 pricing files — confirm with the vendor.)
 
-## How it plugs in (already built)
-1. Vendor gives you a REST endpoint + key.
-2. Put a tiny proxy in front of it (a serverless function) that returns exactly:
-   ```json
-   { "asOf": "2026-12-18T10:01:00Z",
-     "quotes": [ { "id": "nifty50", "price": 0, "change": 0, "changePct": 0 } ] }
-   ```
-   ids: `nifty50`, `banknifty`, `sensex`, `finnifty` (see `src/config/market.ts`).
-3. Set `MARKET_PROVIDER=http`, `MARKET_FEED_URL=…`, `MARKET_FEED_TOKEN=…`.
+| Option | Notes | Fit |
+|---|---|---|
+| **TrueData / Global Datafeeds (GDFL)** (NSE-authorised vendors) | REST + WebSocket, real-time or 15-min delayed, quote-based. Ask explicitly for **public website display** rights for Nifty 50, Bank Nifty, Sensex. | **Recommended** |
+| **NSE Data & Analytics (direct)** | Official; costly; slower to onboard | Possible |
+| **Twelve Data / EODHD** | Delayed Indian indices on some paid plans; check display/redistribution terms | Possible (delayed) |
+| **Broker APIs (Kite, Upstox, Dhan…)** | Licensed for the account holder's own use | **Not suitable** for a public site |
+| **Scraping NSE/Google, unofficial endpoints** | Breaks terms | **Do not use** |
+| `INDIA_PROVIDER=yahoo` | Built-in *interim* switch using Yahoo's unofficial chart endpoint (~15 min delayed). **Not licensed for redistribution** — use only for internal preview, never at public launch. Not verified from the build machine. | Interim only |
 
-The site then shows real values (green up / red down, % change, "As of <IST time>"), refreshes every 60 s while the market is open and every 5 min otherwise, and shows **"Data temporarily unavailable"** with "—" values if the feed fails — never stale numbers presented as live. Market open / pre-open / closed is computed from IST hours; **add the official NSE/BSE holiday list to `MARKET_HOLIDAYS`** in `src/config/market.ts` (deliberately left empty — holidays are not guessed).
+Plug a vendor in without touching the site: put a small proxy in front of it that returns
+```json
+{ "quotes": [ { "id": "nifty50", "price": 0, "change": 0, "changePct": 0, "asOf": "2026-12-18T10:01:00Z" },
+              { "id": "banknifty", … }, { "id": "sensex", … } ] }
+```
+then set `INDIA_PROVIDER=http`, `MARKET_FEED_URL`, `MARKET_FEED_TOKEN` (server-side only; never reaches the browser).
+
+## How the ticker behaves
+- Each asset is handled independently: NIFTY/BANK NIFTY/SENSEX (IST session), GOLD (24h Mon–Fri), BTC/ETH (24×7).
+- **Market closed:** last value and last % change stay on screen with "Market closed · <last update time IST>" — never zeros, never hidden.
+- **Delayed / stale:** a feed that should be updating but is older than its limit (India 25 min, gold 15 min, crypto 3 min) is labelled **Stale · <time>**. If the browser cannot reach the site API twice in a row, the footer says "Connection lost — showing last values from <time>. Retrying…".
+- **Reconnect:** crypto WebSocket reconnects with back-off (1 s → 30 s) and polling continues meanwhile; polling backs off up to 60 s on errors.
+- The last good snapshot is kept server-side in memory and in the visitor's `localStorage`, so a failed refresh never blanks the strip.
+- Keys stay on the server (`/api/market`). The only browser-side connection is Binance's public, keyless crypto stream.
+- Colour: green up, red down, per asset.
+
+## Environment variables
+| Variable | Purpose |
+|---|---|
+| `TWELVEDATA_API_KEY` | Gold XAU/USD (free plan available; check display terms for your plan) |
+| `INDIA_PROVIDER` | `off` (default), `http` (licensed proxy) or `yahoo` (interim, unlicensed) |
+| `MARKET_FEED_URL`, `MARKET_FEED_TOKEN` | For `INDIA_PROVIDER=http` |
 
 ## Needed from the client
-- Choice of vendor and signed data licence covering public display.
-- Delayed vs real-time decision (and the label to show).
-- The yearly NSE/BSE holiday list.
+1. Choose the NSE/BSE data vendor and obtain a licence covering public website display (real-time vs 15-min delayed).
+2. A Twelve Data (or other XAU/USD) API key and confirmation of its display terms.
+3. The yearly NSE/BSE holiday list → `MARKET_HOLIDAYS` in `src/config/market.ts` (on a holiday a live feed still returns the last close, which the ticker keeps showing).
+4. Crypto display: Binance's market-data terms permit public display with attribution rules — confirm with your legal contact if you want a formal sign-off; CoinGecko/CoinMarketCap are alternatives.

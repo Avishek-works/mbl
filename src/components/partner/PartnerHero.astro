@@ -5,6 +5,7 @@ import { effectiveStatus } from '../../lib/campaigns';
 import { rich } from '../../lib/text';
 import { resolveAction } from './actions';
 import TrendMotif from '../TrendMotif.astro';
+import BrandLogo from '../BrandLogo.astro';
 import Cta from '../Cta.astro';
 import Icon from '../Icon.astro';
 
@@ -21,22 +22,25 @@ const live = CAMPAIGNS.some((c) => c.partner === p.slug && c.visible !== false &
 
   <div class="container phero__inner">
     <div class="phero__copy">
-      <p class="phero__brand">
-        <span class="phero__name">{p.name}</span>
-        <span class="phero__cat">× MBL · {p.hero.eyebrow}</span>
+      <div class="phero__brand">
+        <span class="phero__logo"><BrandLogo slug={p.slug} h={52} /></span>
+        <div class="phero__id">
+          <span class="phero__name">{p.name}</span>
+          <span class="phero__cat">× MBL · {p.hero.eyebrow}</span>
+        </div>
         {live && <span class="tag tag--live"><span class="dot" aria-hidden="true" />Live offer</span>}
-      </p>
+      </div>
       <h1 id="phero-title" class="display-l phero__title" set:html={rich(p.hero.headline)} />
       <p class="lead">{p.hero.sub}</p>
       <div class="phero__ctas">
-        <Cta href={open.href} variant="primary" size="lg" icon="arrow-up-right" sponsored pendingLabel={open.pendingLabel} track={open.track} trackData={open.trackData}>
+        <Cta href={open.href} variant="primary" icon="arrow-up-right" sponsored pendingLabel={open.pendingLabel} track={open.track} trackData={open.trackData}>
           {p.hero.ctaLabel}
         </Cta>
-        <Cta href="#how-it-works" variant="ghost" size="lg" icon="arrow-down">How it works</Cta>
+        <Cta href="#how-it-works" variant="ghost" icon="arrow-down">How it works</Cta>
       </div>
       <p class="phero__disclose">
         <Icon name="shield" size={16} />
-        <span>Opens {p.name}’s official page. MBL is an affiliate partner. <a href="#disclosures">Risks &amp; terms</a></span>
+        <span>Opens {p.name}’s official page. MBL earns a commission on sign-ups. <a href="#disclosures">Risks &amp; terms</a></span>
       </p>
     </div>
 
@@ -64,20 +68,23 @@ const live = CAMPAIGNS.some((c) => c.partner === p.slug && c.visible !== false &
     background: var(--c-ink);
     border-bottom: 1px solid var(--line);
   }
-  .phero__trend { position: absolute; right: 0; bottom: 0; width: min(50%, 560px); height: 75%; color: var(--p-accent); opacity: 0.16; -webkit-mask-image: linear-gradient(to left, #000 25%, transparent); mask-image: linear-gradient(to left, #000 25%, transparent); }
+  .phero__trend { position: absolute; right: 0; bottom: 0; width: min(50%, 560px); height: 75%; color: var(--p-accent); opacity: 0.35; -webkit-mask-image: linear-gradient(to left, #000 25%, transparent); mask-image: linear-gradient(to left, #000 25%, transparent); }
   .phero__inner { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: center; }
   .phero__copy { display: grid; gap: 0.85rem; justify-items: start; }
-  .phero__brand { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.7rem; }
-  .phero__name { font-size: 1.15rem; font-weight: 850; letter-spacing: 0.06em; color: #fff; padding: 0.2rem 0.65rem; background: var(--c-ink-3); border: 1px solid var(--line-2); border-radius: 8px; }
-  .phero__cat { font-size: 0.9rem; font-weight: 600; color: var(--text-3); }
+  .phero__brand { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; }
+  .phero__logo { display: inline-flex; align-items: center; padding: 0.4rem 0.7rem; background: var(--c-ink-3); border: 1px solid var(--line); border-radius: 12px; }
+  .phero__logo:has(.blogo--tile) { padding: 0; background: none; border: 0; }
+  .phero__id { display: grid; gap: 0.1rem; }
+  .phero__name { font-size: clamp(1.5rem, 1.3rem + 0.9vw, 1.875rem); font-weight: 600; letter-spacing: 0.01em; line-height: 1.1; color: #fff; }
+  .phero__cat { font-size: 0.8125rem; font-weight: 400; color: var(--text-3); }
   .phero__title { max-width: 14em; }
   .phero__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.4rem; }
-  .phero__disclose { display: inline-flex; align-items: flex-start; gap: 0.5rem; font-size: 0.875rem; color: var(--text-3); line-height: 1.5; }
+  .phero__disclose { display: inline-flex; align-items: flex-start; gap: 0.5rem; font-size: 0.8125rem; color: var(--text-3); line-height: 1.5; }
   .phero__disclose :global(svg) { flex: none; margin-top: 0.15rem; }
   .phero__disclose a { color: var(--text-2); }
 
   .pcard { display: grid; gap: 0.75rem; padding: 1.25rem; background: var(--c-ink-3); border: 1px solid var(--line); border-top: 3px solid var(--p-accent); border-radius: 14px; }
-  .pcard__lbl { font-size: 0.95rem; font-weight: 750; color: var(--text); }
+  .pcard__lbl { font-size: 0.95rem; font-weight: 600; color: var(--text); }
   .pcard ul { display: grid; gap: 0.6rem; }
   .pcard li { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; font-size: 1rem; color: var(--text-2); }
   .pcard li :global(svg) { margin-top: 0.2rem; color: var(--c-green); }

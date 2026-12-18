@@ -121,7 +121,7 @@ Every page also has:
 | `PUBLIC_SITE_URL` | **Required before launch.** Canonical URLs, sitemap and social image URLs currently use a placeholder domain. |
 | `FORM_SECRET` | A long random string. Signs the anti-spam tokens. |
 | `SUBMISSIONS_DRIVER`, `SUBMISSIONS_WEBHOOK_URL`, `SUBMISSIONS_WEBHOOK_SECRET` | Where form submissions go in production. |
-| `MARKET_PROVIDER=http`, `MARKET_FEED_URL`, `MARKET_FEED_TOKEN` | A licensed market feed. Until set, the strip shows **demo values clearly labelled "Demo values — not live data"**. Index data usually needs an exchange or vendor licence — see `MARKET-DATA.md` for options and costs. |
+| `INDIA_PROVIDER`, `MARKET_FEED_URL`, `MARKET_FEED_TOKEN`, `TWELVEDATA_API_KEY` | Live ticker: crypto is connected (Binance, no key); gold needs a Twelve Data key; Indian indices need a licensed vendor. No demo data — unconfigured tiles say so. See `MARKET-DATA.md`. |
 | `PUBLIC_GA4_ID` | Google Analytics 4. |
 | `PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile spam check. Optional but recommended. |
 | `YOUTUBE_API_KEY`, `YOUTUBE_CHANNEL_ID` | Optional. Makes the header pill show "Live now" while the channel is live. |

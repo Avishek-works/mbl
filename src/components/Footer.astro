@@ -18,7 +18,7 @@ const wa = whatsappHref();
       <div class="footer-brand">
         <a href="/" aria-label="Market Breakout Live — home" class="footer-logo"><Logo size="lg" /></a>
         <p class="footer-tagline">
-          Live Indian market sessions, partner offers and a free trading community.
+          Live Indian market sessions, exclusive offers and a free trading community.
         </p>
         <div class="footer-ctas">
           <Cta href={LINKS.youtubeSubscribe} variant="ghost" size="sm" iconLeft="youtube" icon={null} track="youtube_click" trackData={{ location: 'footer' }}>Subscribe</Cta>
@@ -34,7 +34,7 @@ const wa = whatsappHref();
           </ul>
         </div>
         <div class="footer-col">
-          <p class="label">Partners</p>
+          <p class="label">Explore brands</p>
           <ul role="list">
             {PARTNERS.map((p) => <li><a href={`/partners/${p.slug}`}>{p.name}</a></li>)}
           </ul>
@@ -85,11 +85,11 @@ const wa = whatsappHref();
         </p>
       </div>
       <div>
-        <p class="label">Partner disclosure</p>
+        <p class="label">Affiliate disclosure</p>
         <p>
-          MBL content is for education and information only and is not investment advice. MBL partners with selected
-          platforms and may earn compensation when you open an account or transact through links on this site. Partner
-          offers are subject to each partner’s terms and are not guaranteed.
+          MBL content is for education and information only and is not investment advice. MBL has affiliate arrangements with selected
+          platforms and may earn compensation when you open an account or transact through links on this site. Offers
+           are subject to each brand’s terms and are not guaranteed.
           <a href="/disclosures">Read full disclosures</a>.
         </p>
       </div>

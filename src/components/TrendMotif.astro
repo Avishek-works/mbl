@@ -8,7 +8,13 @@ interface Props {
   class?: string;
 }
 const { variant = 'line', class: cls } = Astro.props;
-const line = '0,38 14,30 26,34 40,22 54,27 68,14 82,20 96,8 110,16 124,6 140,12 156,2';
+// One period of a gentle, up-and-down line (decorative — NOT market data). First and last
+// points share the same height so two copies tile into a seamless, endlessly scrolling chart.
+const period = [46, 40, 44, 34, 38, 28, 33, 24, 30, 36, 31, 40, 35, 44, 39, 46];
+const W = 400;
+const step = W / (period.length - 1);
+const pts = (offset: number) => period.map((y, i) => `${(offset + i * step).toFixed(1)},${y}`).join(' ');
+const live = `${pts(0)} ${pts(W).split(' ').slice(1).join(' ')}`;
 const candles = [
   [8, 30, 40, 34, 'up'], [24, 26, 38, 30, 'down'], [40, 18, 32, 28, 'up'], [56, 20, 34, 24, 'down'],
   [72, 12, 28, 16, 'up'], [88, 8, 22, 14, 'up'], [104, 10, 24, 20, 'down'], [120, 4, 18, 8, 'up'],
@@ -30,15 +36,24 @@ const candles = [
       ))}
     </svg>
   ) : (
-    <svg class:list={['trend', cls]} viewBox="0 0 156 42" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <polyline points={line} fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
-    </svg>
+    <div class:list={['trend trend--live', cls]} aria-hidden="true">
+      <svg class="trend__run" viewBox={`0 0 ${W * 2} 60`} preserveAspectRatio="none" focusable="false">
+        <polyline class="trend__line trend__line--b" points={live} fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" vector-effect="non-scaling-stroke" transform="translate(0 9)" />
+        <polyline class="trend__line" points={live} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+      </svg>
+    </div>
   )
 }
 
 <style>
   .trend { display: block; width: 100%; height: 100%; overflow: visible; color: inherit; }
   .trend--divider { height: 14px; color: var(--line-2); }
+  /* Continuous drift: a transform-only animation (GPU, no layout). Slower on the back line. */
+  .trend--live { overflow: hidden; }
+  .trend__run { width: 200%; height: 100%; max-width: none; animation: trend-run 22s linear infinite; will-change: transform; }
+  .trend__line--b { opacity: 0.45; }
+  @keyframes trend-run { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .trend__run { animation: none; } }
   .c line { stroke-width: 1.5; }
   .c rect { stroke-width: 0; }
   .c--up line { stroke: var(--c-green); } .c--up rect { fill: var(--c-green); }

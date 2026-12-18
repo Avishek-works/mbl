@@ -1,23 +1,35 @@
+import type { MarketGroup } from '../../config/market';
+
 export interface Quote {
   id: string;
   price: number | null;
   change: number | null;
   changePct: number | null;
+  /** ISO time of this price at the source (not of our request). */
+  asOf: string | null;
+}
+
+export type FeedKind = 'live' | 'delayed' | 'unavailable';
+
+export interface GroupMeta {
+  group: MarketGroup;
+  /** Provider name, e.g. "Binance", "Yahoo Finance (delayed)". */
+  source: string;
+  kind: FeedKind;
+  /** Is the underlying market trading right now? (crypto: always true) */
+  marketOpen: boolean;
+  /** True when the server could not refresh and is serving its last good values. */
+  stale: boolean;
 }
 
 export interface MarketSnapshot {
   quotes: Quote[];
-  /** ISO timestamp of the data (not of the request). */
-  asOf: string | null;
-  /** Human-readable provider name. */
-  source: string;
-  /** True when values are demonstration data and must be labelled as such. */
-  isDemo: boolean;
-  /** True when the provider failed; UI shows "data unavailable". */
-  unavailable?: boolean;
+  groups: GroupMeta[];
 }
 
+/** A provider returns quotes for the ids it knows; missing ids = no data. */
 export interface MarketProvider {
   name: string;
-  getSnapshot(ids: string[]): Promise<MarketSnapshot>;
+  kind: FeedKind;
+  fetch(): Promise<Quote[]>;
 }

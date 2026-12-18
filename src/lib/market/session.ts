@@ -49,17 +49,23 @@ export function indianSession(
   return { state: 'closed', label: 'Market closed', detail: `Closed ${hours.regular.end} IST` };
 }
 
-const tsFmt = new Intl.DateTimeFormat('en-IN', {
-  timeZone: 'Asia/Kolkata',
-  day: 'numeric',
-  month: 'short',
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-});
+const timeFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true });
+const dayFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' });
 
-export function formatIST(iso: string | number | Date): string {
+/** "3:30 PM IST" for today (IST), "18 Dec, 3:30 PM IST" otherwise. */
+export function formatIST(iso: string | number | Date, now: Date = new Date()): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
-  return `${tsFmt.format(d)} IST`;
+  const t = timeFmt.format(d).toUpperCase();
+  const sameDay = dayFmt.format(d) === dayFmt.format(now);
+  return sameDay ? `${t} IST` : `${dayFmt.format(d)}, ${t} IST`;
+}
+
+/** Spot gold trades Sun ~22:00 UTC → Fri ~22:00 UTC (24h, with a short daily break). */
+export function goldOpen(now: Date = new Date()): boolean {
+  const d = now.getUTCDay(), h = now.getUTCHours();
+  if (d === 6) return false;
+  if (d === 5 && h >= 22) return false;
+  if (d === 0 && h < 22) return false;
+  return true;
 }

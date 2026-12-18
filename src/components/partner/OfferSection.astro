@@ -91,7 +91,7 @@ const wide = p.offer.poster.ratio === '16/9';
         <Cta href={terms} variant="line" icon="arrow-up-right" sponsored pendingLabel={`${p.name}’s campaign terms`}>
           Read {p.name}’s terms
         </Cta>
-        <span class="micro">Benefits depend on verification and partner terms; they are not guaranteed.</span>
+        <span class="micro">Benefits depend on verification and platform terms; they are not guaranteed.</span>
       </div>
     </div>
   </div>
@@ -106,7 +106,7 @@ const wide = p.offer.poster.ratio === '16/9';
   .offer__copy .body { margin-top: -0.35rem; }
   .offer__details { display: grid; border-top: 1px solid var(--line); }
   .offer__details div { display: grid; grid-template-columns: minmax(7rem, 9rem) 1fr; gap: 1rem; padding: 0.8rem 0; border-bottom: 1px solid var(--line); }
-  .offer__details dt { font-weight: 700; color: var(--text-3); font-size: 0.95rem; }
+  .offer__details dt { font-weight: 600; color: var(--text-3); font-size: 0.95rem; }
   .offer__details dd { color: var(--c-ivory); font-size: 1rem; line-height: 1.5; }
 
   .conditions, .obenefits { display: grid; gap: 0.9rem; padding: 1.1rem; background: var(--c-ink-3); border: 1px solid var(--line); border-radius: 12px; scroll-margin-top: calc(var(--header-h) + 1rem); }
@@ -116,13 +116,13 @@ const wide = p.offer.poster.ratio === '16/9';
   @keyframes cflash { 0%, 40% { background: #2c2c2c; } }
   .conditions__head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--line); }
   .conditions__figure { display: grid; justify-items: end; text-align: right; }
-  .conditions__value { font-weight: 850; font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem); line-height: 1; color: var(--c-ivory); letter-spacing: -0.02em; }
+  .conditions__value { font-weight: 600; font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem); line-height: 1; color: var(--c-ivory); letter-spacing: -0.02em; }
   .conditions__figure .label { font-size: 0.85rem; }
   .conditions__list { display: grid; gap: 0.55rem; font-size: 1rem; color: var(--text-2); }
   .conditions__list li { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem; }
   .conditions__list :global(svg) { margin-top: 0.3rem; color: var(--c-red-text); }
 
-  .obenefits__lbl, .conditions h3 { font-size: 1.05rem; font-weight: 750; }
+  .obenefits__lbl, .conditions h3 { font-size: 1.05rem; font-weight: 600; }
   .obenefits ul { display: grid; gap: 0.75rem; }
   .obenefits li { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; }
   .obenefits li :global(svg) { margin-top: 0.25rem; color: var(--c-green); }

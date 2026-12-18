@@ -17,7 +17,7 @@ const { location = 'community_banner' } = Astro.props;
       <div class="community__inner">
         <h2 id="community-title" class="display-m">The market moves. <em>We move together.</em></h2>
         <p class="lead">Market discussions, insights and learning — free, on Telegram.</p>
-        <Cta href={LINKS.telegram} variant="primary" size="lg" iconLeft="telegram" icon={null} pendingLabel="The Telegram community link" track="telegram_join_click" trackData={{ location }}>
+        <Cta href={LINKS.telegram} variant="ghost" iconLeft="telegram" icon={null} pendingLabel="The Telegram community link" track="telegram_join_click" trackData={{ location }}>
           Join free Telegram community
         </Cta>
       </div>

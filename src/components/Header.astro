@@ -1,13 +1,16 @@
 ---
 import { NAV } from '../config/site';
 import { LINKS, whatsappHref } from '../config/links';
+import { getPartner } from '../config/partners';
 import Logo from './Logo.astro';
+import BrandLogo from './BrandLogo.astro';
 import Icon from './Icon.astro';
 import Cta from './Cta.astro';
 
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
 const isActive = (item: (typeof NAV)[number]) =>
   item.href === path || (item.match ?? []).some((m) => path === m || path.startsWith(`${m}/`));
+const idOf = (item: (typeof NAV)[number]) => item.href.replace('/#', '');
 ---
 
 <header class="site-header" data-header data-state="top">
@@ -19,18 +22,52 @@ const isActive = (item: (typeof NAV)[number]) =>
     <nav class="nav" aria-label="Primary">
       <ul role="list" class="nav-list">
         {
-          NAV.map((item) => (
-            <li>
-              <a href={item.href} class="nav-link" aria-current={isActive(item) ? (item.href === path ? 'page' : 'true') : undefined}>
-                {item.label}
-              </a>
-            </li>
-          ))
+          NAV.map((item) =>
+            item.brands ? (
+              <li class="nav-item" data-menu>
+                <a
+                  href={item.href}
+                  class="nav-link nav-link--menu"
+                  data-menu-toggle
+                  aria-haspopup="true"
+                  aria-expanded="false"
+                  aria-controls={`menu-${idOf(item)}`}
+                  aria-current={isActive(item) ? 'true' : undefined}
+                >
+                  {item.label}
+                  <Icon name="chevron-down" size={16} />
+                </a>
+                <div class="menu" id={`menu-${idOf(item)}`} hidden>
+                  <ul role="list">
+                    {item.brands.map((slug) => (
+                      <li>
+                        <a class="menu__item" href={`/partners/${slug}`} data-track="nav_brand_click" data-track-partner={slug}>
+                          <span class="menu__logo"><BrandLogo slug={slug} h={34} /></span>
+                          <span class="menu__name">{getPartner(slug)?.name}</span>
+                          <Icon name="arrow-right" size={18} />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            ) : (
+              <li class="nav-item">
+                <a href={item.href} class="nav-link" aria-current={isActive(item) ? (item.href === path ? 'page' : 'true') : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ),
+          )
         }
       </ul>
     </nav>
 
     <div class="header-actions">
+      <div class="clock" data-clock role="timer" aria-label="Live Indian Standard Time">
+        <span class="clock__label"><span class="clock__dot" aria-hidden="true"></span>Live IST</span>
+        <time class="clock__time num-tab" data-clock-time>--:-- --</time>
+      </div>
       <a
         class="live-pill"
         href={LINKS.youtubeLive}
@@ -61,19 +98,41 @@ const isActive = (item: (typeof NAV)[number]) =>
     <nav aria-label="Mobile" class="drawer__nav">
       <ul role="list">
         {
-          NAV.map((item) => (
-            <li>
-              <a href={item.href} class="drawer__link" aria-current={isActive(item) ? (item.href === path ? 'page' : 'true') : undefined}>
-                {item.label}
-                <Icon name="arrow-right" size={18} />
-              </a>
-            </li>
-          ))
+          NAV.map((item) =>
+            item.brands ? (
+              <li data-menu>
+                <button class="drawer__link drawer__link--menu" type="button" data-menu-toggle aria-expanded="false" aria-controls={`dmenu-${idOf(item)}`} aria-current={isActive(item) ? 'true' : undefined}>
+                  {item.label}
+                  <Icon name="chevron-down" size={20} />
+                </button>
+                <div class="dmenu" id={`dmenu-${idOf(item)}`}>
+                  <ul role="list" class="dmenu__inner">
+                    {item.brands.map((slug) => (
+                      <li>
+                        <a class="menu__item" href={`/partners/${slug}`} data-track="nav_brand_click" data-track-partner={slug}>
+                          <span class="menu__logo"><BrandLogo slug={slug} h={36} /></span>
+                          <span class="menu__name">{getPartner(slug)?.name}</span>
+                          <Icon name="arrow-right" size={18} />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            ) : (
+              <li>
+                <a href={item.href} class="drawer__link" aria-current={isActive(item) ? (item.href === path ? 'page' : 'true') : undefined}>
+                  {item.label}
+                  <Icon name="arrow-right" size={18} />
+                </a>
+              </li>
+            ),
+          )
         }
       </ul>
     </nav>
     <div class="drawer__actions">
-      <Cta href={LINKS.youtubeLive} variant="primary" iconLeft="youtube" icon={null} block track="youtube_click" trackData={{ location: 'drawer' }}>Watch live on YouTube</Cta>
+      <Cta href={LINKS.youtubeLive} variant="red" iconLeft="youtube" icon={null} block track="youtube_click" trackData={{ location: 'drawer' }}>Watch live on YouTube</Cta>
       <Cta href={LINKS.telegram} variant="ghost" iconLeft="telegram" icon={null} block pendingLabel="The Telegram community link" track="telegram_join_click" trackData={{ location: 'drawer' }}>Join free Telegram</Cta>
       <Cta href={whatsappHref()} variant="ghost" iconLeft="whatsapp" icon={null} block pendingLabel="WhatsApp support" track="whatsapp_click" trackData={{ location: 'drawer' }}>Chat on WhatsApp</Cta>
     </div>
@@ -90,55 +149,98 @@ const isActive = (item: (typeof NAV)[number]) =>
     border-bottom: 1px solid var(--line);
     view-transition-name: site-header;
   }
-  .header-inner { height: 100%; display: flex; align-items: center; gap: 1.5rem; }
+  .header-inner { height: 100%; display: flex; align-items: center; gap: 1.25rem; }
   .brand { text-decoration: none; flex: none; display: inline-flex; min-height: 44px; align-items: center; }
 
   .nav { margin-left: auto; }
-  .nav-list { display: flex; align-items: center; gap: 0.25rem; }
+  .nav-list { display: flex; align-items: center; gap: 0.1rem; }
+  .nav-item { position: relative; }
   .nav-link {
     position: relative;
     display: inline-flex;
     align-items: center;
+    gap: 0.25rem;
     min-height: 44px;
-    padding: 0 0.8rem;
-    font-size: 0.92rem;
-    font-weight: 650;
+    padding: 0 0.7rem;
+    font-size: 0.9rem;
+    font-weight: 500;
     text-decoration: none;
     color: var(--text-2);
     white-space: nowrap;
     border-radius: var(--radius);
     transition: color 0.2s, background-color 0.2s;
   }
-  .nav-link:hover { color: #fff; background: var(--c-ink-3); }
+  .nav-link:hover, .nav-link[aria-expanded='true'] { color: #fff; background: var(--c-ink-3); }
   .nav-link[aria-current] { color: #fff; }
   .nav-link[aria-current]::after {
     content: '';
     position: absolute;
-    left: 0.8rem; right: 0.8rem; bottom: 4px;
+    left: 0.7rem; right: 0.7rem; bottom: 4px;
     height: 2px;
     background: var(--c-red);
     border-radius: 2px;
   }
+  .nav-link :global(svg) { transition: transform 0.2s var(--ease); }
+  .nav-link[aria-expanded='true'] :global(svg) { transform: rotate(180deg); }
 
-  .header-actions { display: flex; align-items: center; gap: 0.5rem; }
+  /* Desktop dropdown */
+  .menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 5;
+    min-width: 290px;
+    padding: 0.4rem;
+    background: var(--c-ink-3);
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 0.5);
+  }
+  .menu:not([hidden]) { animation: menu-in 0.16s var(--ease); }
+  @keyframes menu-in { from { opacity: 0; transform: translateY(-4px); } }
+  .menu ul, .dmenu__inner { display: grid; gap: 0.2rem; }
+  .menu__item {
+    display: grid;
+    grid-template-columns: 92px 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 52px;
+    padding: 0.35rem 0.6rem;
+    color: var(--c-ivory);
+    text-decoration: none;
+    border-radius: 9px;
+    transition: background-color 0.15s;
+  }
+  .menu__item:hover { background: var(--c-ink-4); }
+  .menu__item :global(svg) { color: var(--text-3); transition: transform 0.2s var(--ease), color 0.2s; }
+  .menu__item:hover :global(svg) { color: #fff; transform: translateX(3px); }
+  .menu__logo { display: flex; align-items: center; justify-content: flex-start; width: 92px; }
+  .menu__name { font-size: 0.95rem; font-weight: 600; }
+
+  .header-actions { display: flex; align-items: center; gap: 0.6rem; }
+  .clock { display: grid; gap: 0.05rem; justify-items: end; padding: 0 0.15rem; line-height: 1.15; white-space: nowrap; }
+  .clock__label { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.62rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
+  .clock__dot { width: 5px; height: 5px; border-radius: 50%; background: var(--c-green); }
+  .clock__time { font-size: 0.9rem; font-weight: 600; color: var(--c-ivory); min-width: 5.4em; text-align: right; }
+
   .live-pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
-    min-height: 44px;
-    padding: 0 1rem;
-    font-size: 0.88rem;
-    font-weight: 750;
+    gap: 0.5rem;
+    min-height: 40px;
+    padding: 0 0.9rem;
+    font-size: 0.84rem;
+    font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
-    color: #fff;
-    border: 1px solid var(--c-red);
+    color: var(--c-ivory);
+    border: 1px solid var(--line-2);
     border-radius: 999px;
-    background: rgb(220 48 56 / 0.12);
-    transition: background-color 0.2s;
+    background: var(--c-ink-3);
+    transition: background-color 0.2s, border-color 0.2s;
   }
-  .live-pill:hover { background: var(--c-red); }
-  .live-pill:global(.is-live) { background: var(--c-red); }
+  .live-pill:hover { border-color: var(--c-red); }
+  .live-pill:global(.is-live) { background: var(--c-red); border-color: var(--c-red); color: #fff; }
   .live-pill:global(.is-live) .dot::after {
     content: '';
     position: absolute;
@@ -148,28 +250,22 @@ const isActive = (item: (typeof NAV)[number]) =>
     animation: pulse 2.4s var(--ease) infinite;
   }
 
-  .menu-btn {
-    display: none;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    margin-right: -0.25rem;
-    background: none;
-    border: 0;
-    color: var(--c-ivory);
-    cursor: pointer;
-  }
+  .menu-btn { display: none; place-items: center; width: 44px; height: 44px; margin-right: -0.5rem; background: none; border: 0; color: var(--c-ivory); cursor: pointer; }
 
-  @media (max-width: 1040px) {
+  @media (max-width: 1100px) {
     .nav { display: none; }
     .menu-btn { display: grid; }
     .header-actions { margin-left: auto; }
   }
-  @media (max-width: 380px) {
+  @media (max-width: 460px) {
     .header-inner { gap: 0.5rem; }
-    .live-pill { padding: 0 0.8rem; }
-    .brand :global(.logo__name) { font-size: 0.95rem; }
-    .brand :global(.logo__mark) { width: 28px; height: 28px; }
+    .header-actions { gap: 0.4rem; }
+    .live-pill { padding: 0 0.7rem; font-size: 0.8rem; min-height: 36px; }
+    .clock__time { font-size: 0.85rem; }
+  }
+  @media (max-width: 359px) {
+    .live-pill__text { display: none; }
+    .live-pill { padding: 0 0.6rem; }
   }
 
   /* Drawer */
@@ -190,18 +286,39 @@ const isActive = (item: (typeof NAV)[number]) =>
   .drawer__panel { display: flex; flex-direction: column; min-height: 100%; padding: 0.5rem var(--gutter) calc(1.25rem + env(safe-area-inset-bottom)); }
   .drawer__top { display: flex; align-items: center; justify-content: space-between; min-height: var(--header-h); }
   .drawer__nav { margin-top: 0.5rem; }
-  .drawer__nav li { border-top: 1px solid var(--line); }
-  .drawer__nav li:last-child { border-bottom: 1px solid var(--line); }
+  .drawer__nav > ul > li { border-top: 1px solid var(--line); }
+  .drawer__nav > ul > li:last-child { border-bottom: 1px solid var(--line); }
   .drawer__link {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 56px;
-    font-size: 1.1rem;
-    font-weight: 650;
+    width: 100%;
+    min-height: 54px;
+    padding: 0;
+    font: inherit;
+    font-size: 1.02rem;
+    font-weight: 500;
+    color: inherit;
+    text-align: left;
     text-decoration: none;
+    background: none;
+    border: 0;
+    cursor: pointer;
   }
   .drawer__link[aria-current] { color: #fff; box-shadow: inset 3px 0 0 var(--c-red); padding-left: 0.75rem; }
-  .drawer__link :global(svg) { color: var(--text-3); }
+  .drawer__link :global(svg) { color: var(--text-3); transition: transform 0.25s var(--ease); }
+  .drawer__link[aria-expanded='true'] :global(svg) { transform: rotate(180deg); }
+
+  /* Mobile submenu: smooth expand/collapse (grid rows 0fr → 1fr) */
+  .dmenu { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.28s var(--ease); }
+  .dmenu__inner { overflow: hidden; min-height: 0; }
+  .dmenu.is-open { grid-template-rows: 1fr; }
+  .dmenu.is-open .dmenu__inner { padding-bottom: 0.7rem; }
+  .dmenu .menu__item { min-height: 60px; grid-template-columns: 96px 1fr auto; background: var(--c-ink-3); border: 1px solid var(--line); padding: 0.4rem 0.8rem; }
+  .dmenu .menu__logo { width: 96px; }
   .drawer__actions { display: grid; gap: 0.7rem; margin-top: auto; padding-top: 1.5rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dmenu, .menu:not([hidden]) { transition: none; animation: none; }
+  }
 </style>

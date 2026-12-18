@@ -22,7 +22,7 @@ const firstLive = items.find((x) => x.status === 'live');
 
 <BaseLayout
   title="Offers & Giveaways"
-  description="Current Market Breakout Live partner offers, upcoming campaigns and previous giveaways — with photos, videos and campaign highlights."
+  description="Current Market Breakout Live exclusive offers, upcoming campaigns and previous giveaways — with photos, videos and campaign highlights."
   jsonLd={[breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Offers & Giveaways', path: '/offers' }], Astro.site)]}
   bottomCta={{ label: 'Avail offers', href: firstLive ? `#offer-${firstLive.c.id}` : '#current-offers', mode: 'link', track: 'bottom_cta_click', trackData: { location: 'bottom_bar', target: 'active_offer' } }}
 >
@@ -30,7 +30,7 @@ const firstLive = items.find((x) => x.status === 'live');
     <div class="ohead__trend" aria-hidden="true"><TrendMotif /></div>
     <div class="container ohead__inner">
       <h1 class="display-l">Offers &amp; Giveaways</h1>
-      <p class="lead">Current partner offers, upcoming campaigns and past giveaways. Full terms are on each partner page.</p>
+      <p class="lead">Current exclusive offers, upcoming campaigns and past giveaways. Full terms are on each brand page.</p>
     </div>
   </section>
 
@@ -49,10 +49,10 @@ const firstLive = items.find((x) => x.status === 'live');
                 <h3 class="display-xs">No live offers right now</h3>
                 <p class="body">New offers and giveaways are coming soon. Join Telegram to hear first.</p>
                 <div class="oempty__cta">
-                  <Cta href={LINKS.telegram} variant="primary" iconLeft="telegram" icon={null} pendingLabel="The Telegram community link" track="telegram_join_click" trackData={{ location: 'offers_page_empty' }}>
+                  <Cta href={LINKS.telegram} variant="ghost" iconLeft="telegram" icon={null} pendingLabel="The Telegram community link" track="telegram_join_click" trackData={{ location: 'offers_page_empty' }}>
                     Join free Telegram
                   </Cta>
-                  <Cta href="/#partners" variant="ghost">Browse partner offers</Cta>
+                  <Cta href="/#partners" variant="ghost">Browse exclusive offers</Cta>
                 </div>
               </div>
             )}

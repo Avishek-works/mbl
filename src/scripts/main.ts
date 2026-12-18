@@ -122,3 +122,56 @@ document.querySelector<HTMLAnchorElement>('[data-bottom-cta-link]')?.addEventLis
 });
 
 initConsent();
+
+/* ── Brand menus: desktop dropdown + drawer accordion (click / tap, keyboard friendly) ── */
+const menus = document.querySelectorAll<HTMLElement>('[data-menu]');
+function closeMenu(m: HTMLElement) {
+  const t = m.querySelector<HTMLElement>('[data-menu-toggle]');
+  t?.setAttribute('aria-expanded', 'false');
+  m.querySelector<HTMLElement>('.menu')?.setAttribute('hidden', '');
+  m.querySelector<HTMLElement>('.dmenu')?.classList.remove('is-open');
+}
+function openMenu(m: HTMLElement) {
+  menus.forEach((o) => o !== m && closeMenu(o));
+  m.querySelector<HTMLElement>('[data-menu-toggle]')?.setAttribute('aria-expanded', 'true');
+  m.querySelector<HTMLElement>('.menu')?.removeAttribute('hidden');
+  m.querySelector<HTMLElement>('.dmenu')?.classList.add('is-open');
+}
+menus.forEach((m) => {
+  m.querySelector<HTMLElement>('[data-menu-toggle]')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    const open = (e.currentTarget as HTMLElement).getAttribute('aria-expanded') === 'true';
+    open ? closeMenu(m) : openMenu(m);
+  });
+});
+document.addEventListener('click', (e) => {
+  const t = e.target as HTMLElement;
+  menus.forEach((m) => {
+    if (!m.contains(t) || t.closest('.menu__item')) closeMenu(m);
+  });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  menus.forEach((m) => {
+    if (m.querySelector('[data-menu-toggle][aria-expanded="true"]') && !m.closest('dialog')) {
+      closeMenu(m);
+      m.querySelector<HTMLElement>('[data-menu-toggle]')?.focus();
+    }
+  });
+});
+
+/* ── Live IST clock (Asia/Kolkata, updates on the minute) ── */
+const clockEl = document.querySelector<HTMLElement>('[data-clock-time]');
+if (clockEl) {
+  const fmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true });
+  let timer: number | undefined;
+  const tick = () => {
+    window.clearTimeout(timer);
+    const now = new Date();
+    clockEl.textContent = fmt.format(now).toUpperCase();
+    clockEl.setAttribute('datetime', now.toISOString());
+    timer = window.setTimeout(tick, 60_000 - (now.getSeconds() * 1000 + now.getMilliseconds()) + 50);
+  };
+  tick();
+  document.addEventListener('visibilitychange', () => !document.hidden && tick());
+}
