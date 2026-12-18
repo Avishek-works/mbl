@@ -26,20 +26,19 @@ const {
 const wa = whatsappHref(partnerName ? `Hi MBL team, I need help with ${partnerName}.` : undefined);
 ---
 
-<section id="help" class="section section--tight help theme-ink-2" aria-labelledby="help-title">
+<section id="help" class="section section--tight help" aria-labelledby="help-title">
   <div class="container help__grid">
     <div class="help__intro">
-      <p class="eyebrow" data-reveal>Help &amp; support</p>
-      <h2 id="help-title" class="display-m" data-reveal style="--d:80ms" set:html={rich(heading)} />
-      <p class="body" data-reveal style="--d:140ms">{intro}</p>
-      <div class="help__cta" data-reveal style="--d:200ms">
-        <Cta href={wa} variant="primary" size="lg" iconLeft="whatsapp" icon="arrow-up-right" pendingLabel="WhatsApp support" track="whatsapp_click" trackData={{ location: 'help_section', partner: partnerSlug ?? '' }}>
+      <h2 id="help-title" class="display-m" set:html={rich(heading)} />
+      <p class="body">{intro}</p>
+      <div class="help__cta">
+        <Cta href={wa} variant="green" size="lg" iconLeft="whatsapp" icon="arrow-up-right" pendingLabel="WhatsApp support" track="whatsapp_click" trackData={{ location: 'help_section', partner: partnerSlug ?? '' }}>
           {ctaLabel}
         </Cta>
         <p class="micro">Real people from the MBL team.</p>
       </div>
     </div>
-    <div class="help__faq" data-reveal style="--d:120ms">
+    <div class="help__faq">
       <h3 class="help__faq-label">Common questions</h3>
       <FaqAccordion faqs={faqs} name={`faq-${partnerSlug ?? 'general'}`} />
     </div>
@@ -47,16 +46,14 @@ const wa = whatsappHref(partnerName ? `Hi MBL team, I need help with ${partnerNa
 </section>
 
 <style>
-  .help__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 7vw, 7rem); align-items: start; }
-  .help__intro { display: grid; gap: 1.2rem; justify-items: start; }
-  .help__cta { display: grid; gap: 0.6rem; justify-items: start; margin-top: 0.4rem; }
-  .help__cta :global(.btn) { min-height: 60px; padding-inline: 2rem; }
-  .help__faq-label { margin-bottom: 0.75rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-2); }
-  @media (max-width: 960px) {
-    .help__grid { grid-template-columns: 1fr; }
-  }
+  .help { background: var(--c-ink); scroll-margin-top: var(--header-h); }
+  .help__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: start; }
+  .help__intro { display: grid; gap: 0.75rem; justify-items: start; padding: 1.25rem; background: var(--c-ink-3); border: 1px solid var(--line); border-top: 3px solid var(--c-green); border-radius: 14px; }
+  .help__cta { display: grid; gap: 0.5rem; justify-items: start; margin-top: 0.25rem; width: 100%; }
+  .help__cta :global(.btn) { min-height: 56px; }
+  .help__faq-label { margin-bottom: 0.6rem; font-size: 1.1rem; font-weight: 750; }
+  @media (max-width: 899px) { .help__grid { grid-template-columns: 1fr; } }
   @media (max-width: 520px) {
-    .help__cta { justify-items: stretch; }
     .help__cta :global(.btn) { width: 100%; white-space: normal; }
   }
 </style>

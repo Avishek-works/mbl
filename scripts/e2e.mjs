@@ -95,17 +95,72 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.close();
 }
 
-// 5. Offers empty state + drawer + media modal
+// 5. Homepage: partner tabs, featured offer, empty state, bottom CTA, nav
 {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await page.goto(`${base}/?offers=empty`, { waitUntil: 'networkidle' });
-  check('Offers: empty state visible with ?offers=empty', await page.locator('[data-empty]').isVisible());
-  check('Offers: live list hidden', !(await page.locator('[data-live-wrap]').isVisible()));
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  await page.goto(`${base}/`, { waitUntil: 'networkidle' });
+  check('Home: Indian Markets tab selected by default', (await page.locator('#tab-indian-markets').getAttribute('aria-selected')) === 'true');
+  check('Home: only LEMONN + IND visible', (await page.locator('[data-panel="indian-markets"] .brand-card').count()) === 2 && (await page.locator('[data-panel="gold-crypto"]').isHidden()));
+  await page.locator('#tab-gold-crypto').click();
+  check('Home: Gold & Crypto tab shows ELEFIN + SHARK only', (await page.locator('[data-panel="gold-crypto"] .brand-card:visible').count()) === 2 && (await page.locator('[data-panel="indian-markets"]').isHidden()));
+  const hrefs = await page.locator('[data-panel="gold-crypto"] .brand-card__btn').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+  check('Home: brand cards link to partner pages', hrefs.includes('/partners/elefin') && hrefs.includes('/partners/shark-exchange'), hrefs.join(','));
+  await page.locator('#tab-gold-crypto').focus();
+  await page.keyboard.press('ArrowLeft');
+  check('Home: arrow keys switch tabs', (await page.locator('#tab-indian-markets').getAttribute('aria-selected')) === 'true');
+  check('Home: exactly one featured offer visible', (await page.locator('#offers [data-campaign]:not([hidden])').count()) === 1);
+  check('Home: featured offer is labelled LIVE', /live/i.test((await page.locator('#offers [data-campaign]:not([hidden]) [data-status-tag]').textContent()) ?? ''));
+  check('Home: no highlights archive on homepage', (await page.locator('[data-gallery]').count()) === 0);
+  check('Home: no Our Journey / Long Game', (await page.getByText(/our journey|the long game/i).count()) === 0);
+  check('Home: watch-live state tag hidden when YouTube is not configured', await page.locator('[data-state-tag]').isHidden());
+  check('Home: ticker labelled demo', await page.locator('.ticker__demo').isVisible());
+  const bar = page.locator('[data-bottom-cta-link]');
+  check('Bottom CTA: visible on home, label "Avail offers"', (await bar.isVisible()) && /avail offers/i.test((await bar.textContent()) ?? ''));
+  await bar.click();
+  await page.waitForTimeout(400);
+  check('Bottom CTA: scrolls to partner section', (await page.evaluate(() => document.getElementById('partners').getBoundingClientRect().top)) < 200);
   await page.locator('[data-drawer-open]').click();
-  check('Drawer opens on mobile', await page.locator('[data-drawer][open]').count() === 1);
+  const nav = (await page.locator('[data-drawer] .drawer__link').allTextContents()).map((t) => t.trim());
+  check('Nav: simple menu without Our Journey', nav.join('|') === 'Home|Offers & Giveaways|Indian Markets|Gold & Crypto|Watch Live|Contact', nav.join('|'));
   await page.keyboard.press('Escape');
+  await page.close();
+
+  const p2 = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  await p2.goto(`${base}/?offers=empty`, { waitUntil: 'networkidle' });
+  check('Home: empty state with ?offers=empty', (await p2.locator('#offers [data-empty]').isVisible()) && (await p2.locator('#offers [data-campaign]:not([hidden])').count()) === 0);
+  await p2.goto(`${base}/#gold-crypto`, { waitUntil: 'networkidle' });
+  check('Home: #gold-crypto deep link opens that tab', (await p2.locator('#tab-gold-crypto').getAttribute('aria-selected')) === 'true');
+  const r = await p2.goto(`${base}/our-journey`);
+  check('Our Journey page is gone (404)', r.status() === 404);
+  await p2.close();
+}
+
+// 6. Offers page
+{
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  await page.goto(`${base}/offers`, { waitUntil: 'networkidle' });
+  check('Offers page: live offers listed', (await page.locator('[data-group="live"] [data-campaign]').count()) >= 1);
+  const href = await page.locator('[data-bottom-cta-link]').getAttribute('href');
+  check('Offers page: bottom CTA targets the active offer', /^#offer-/.test(href ?? ''), href);
   await page.locator('.hl__media').first().click();
-  check('Highlights: media modal opens', await page.locator('[data-media-modal][open]').count() === 1);
+  check('Offers page: media modal opens', (await page.locator('[data-media-modal][open]').count()) === 1);
+  await page.keyboard.press('Escape');
+  await page.goto(`${base}/offers?offers=empty`, { waitUntil: 'networkidle' });
+  check('Offers page: empty state with ?offers=empty', (await page.locator('[data-group-empty]').isVisible()) && (await page.locator('[data-group="live"] [data-campaign]').count()) === 0);
+  check('Offers page: campaign moved to "Previous giveaways" (ended)', (await page.locator('[data-group="completed"] [data-campaign]').count()) >= 1);
+  check('Offers page: ended campaign labelled Ended, not Live', /ended/i.test((await page.locator('[data-group="completed"] [data-status-tag]').first().textContent()) ?? ''));
+  await page.close();
+}
+
+// 7. Partner pages: bottom CTA + single dark theme
+for (const slug of ['lemonn', 'ind', 'elefin', 'shark-exchange']) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  await page.goto(`${base}/partners/${slug}`, { waitUntil: 'networkidle' });
+  const label = ((await page.locator('[data-bottom-cta] .bottom-cta__btn').textContent()) ?? '').trim();
+  check(`${slug}: bottom CTA is an account action`, /open .* account/i.test(label), label);
+  check(`${slug}: FAQ collapsed, 5 questions`, (await page.locator('.faq__item[open]').count()) === 0 && (await page.locator('.faq__item').count()) >= 5);
+  const light = await page.evaluate(() => [...document.querySelectorAll('section, header, footer, .section')].filter((el) => { const m = getComputedStyle(el).backgroundColor.match(/\d+/g); return m && m[3] !== '0' && Number(m[0]) > 140 && Number(m[1]) > 140 && Number(m[2]) > 140; }).length);
+  check(`${slug}: no light/cream sections`, light === 0, String(light));
   await page.close();
 }
 

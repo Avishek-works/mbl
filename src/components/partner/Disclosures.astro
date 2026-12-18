@@ -13,7 +13,6 @@ const terms = PARTNER_LINKS[p.slug]?.terms;
 <section id="disclosures" class="disc" aria-labelledby="disc-title">
   <div class="container disc__grid">
     <div>
-      <p class="label">Important information</p>
       <h2 id="disc-title" class="disc__title">Disclosures &amp; risk</h2>
     </div>
     <div class="disc__body">
@@ -31,16 +30,13 @@ const terms = PARTNER_LINKS[p.slug]?.terms;
 </section>
 
 <style>
-  .disc { padding-block: clamp(3rem, 6vw, 4.5rem); background: var(--c-ink); border-top: 1px solid var(--line); }
-  .disc__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 2rem clamp(2rem, 6vw, 6rem); }
-  .disc__title { margin-top: 0.6rem; font-family: var(--f-display); font-size: 1.6rem; font-weight: 600; }
-  .disc__body ul { display: grid; gap: 0.85rem; }
-  .disc__body li { position: relative; padding-left: 1.25rem; font-size: 0.9rem; line-height: 1.65; color: var(--text-2); }
-  .disc__body li::before { content: ''; position: absolute; left: 0; top: 0.7em; width: 6px; height: 1px; background: var(--c-bronze); }
-  .disc__links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-top: 1.5rem; font-size: 0.9rem; }
-  .disc__links a { display: inline-flex; align-items: center; min-height: 44px; }
-  .disc__links a { color: var(--text-2); }
-  @media (max-width: 800px) {
-    .disc__grid { grid-template-columns: 1fr; }
-  }
+  .disc { padding-block: clamp(1.75rem, 4vw, 3rem); background: var(--c-ink-2); border-top: 1px solid var(--line); scroll-margin-top: var(--header-h); }
+  .disc__grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 1rem clamp(1.5rem, 5vw, 4rem); }
+  .disc__title { font-size: 1.2rem; font-weight: 750; }
+  .disc__body ul { display: grid; gap: 0.65rem; }
+  .disc__body li { position: relative; padding-left: 1.1rem; font-size: 0.9rem; line-height: 1.6; color: var(--text-2); }
+  .disc__body li::before { content: ''; position: absolute; left: 0; top: 0.65em; width: 6px; height: 6px; border-radius: 50%; background: var(--c-ink-4); border: 1px solid var(--line-2); }
+  .disc__links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 1rem; font-size: 0.9rem; }
+  .disc__links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-2); }
+  @media (max-width: 800px) { .disc__grid { grid-template-columns: 1fr; } }
 </style>

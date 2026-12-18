@@ -1,8 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/home/Hero.astro';
-import PartnerCategories from '../components/home/PartnerCategories.astro';
-import OffersSection from '../components/home/OffersSection.astro';
+import OfferStrip from '../components/home/OfferStrip.astro';
+import Ticker from '../components/Ticker.astro';
+import PartnerTabs from '../components/home/PartnerTabs.astro';
+import OffersPreview from '../components/home/OffersPreview.astro';
 import OnAir from '../components/home/OnAir.astro';
 import CommunityBanner from '../components/CommunityBanner.astro';
 import ChannelsContact from '../components/home/ChannelsContact.astro';
@@ -11,13 +12,15 @@ import ChannelsContact from '../components/home/ChannelsContact.astro';
 <BaseLayout
   title="Market Breakout Live (MBL) — Live Indian Market Sessions & Trading Community"
   fullTitle
-  description="Market Breakout Live (MBL) with Ankit Jain and Srujan: live Indian stock market sessions on YouTube, a free Telegram trading community, and exclusive partner benefits across Indian markets, gold and crypto."
+  description="Market Breakout Live (MBL): exclusive partner offers for Indian traders, live market sessions on YouTube and a free Telegram trading community. Choose Indian markets or gold & crypto."
   isHome
+  bottomCta={{ label: 'Avail offers', href: '/#partners', mode: 'scroll', track: 'bottom_cta_click', trackData: { location: 'bottom_bar', target: 'partners' } }}
 >
-  <Hero />
-  <PartnerCategories />
-  <OffersSection />
+  <OfferStrip />
+  <Ticker />
+  <PartnerTabs />
+  <OffersPreview />
   <OnAir />
-  <CommunityBanner index="04" location="home_community" />
+  <CommunityBanner location="home_community" />
   <ChannelsContact />
 </BaseLayout>

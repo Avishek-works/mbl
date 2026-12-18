@@ -1,117 +1,90 @@
 ---
-/** SECTION 03 — Live trading desk: YouTube screen + two clear actions. */
+/**
+ * Watch Live. Honest states:
+ *  • live      – YouTube API confirmed a broadcast  → embeds it, tagged LIVE
+ *  • recorded  – latest upload from the channel feed → thumbnail, tagged RECORDED VIDEO
+ *  • default   – nothing configured                 → plain link card, no live/recorded claim
+ * Needs YOUTUBE_CHANNEL_ID (+ YOUTUBE_API_KEY for live detection). See .env.example.
+ */
 import { LINKS } from '../../config/links';
-import { MARKET_HOURS } from '../../config/market';
-import BreakoutChart from '../BreakoutChart.astro';
 import Cta from '../Cta.astro';
 import Icon from '../Icon.astro';
+import TrendMotif from '../TrendMotif.astro';
 ---
 
-<section id="live" class="section onair" aria-labelledby="onair-title">
+<section id="live" class="section section--tight onair" aria-labelledby="onair-title" data-onair>
   <div class="container">
+    <header class="onair__head">
+      <h2 id="onair-title" class="display-m">Watch Live</h2>
+      <p class="onair__state" data-state-tag hidden></p>
+    </header>
+
     <div class="onair__grid">
-      <a
-        class="screen"
-        href={LINKS.youtubeLive}
-        target="_blank"
-        rel="noopener noreferrer"
-        data-track="youtube_click"
-        data-track-location="on_air_screen"
-        data-reveal
-        aria-label="Watch Market Breakout Live on YouTube (opens in a new tab)"
-      >
-        <div class="screen__chart" aria-hidden="true">
-          <BreakoutChart variant="live" seed={4} level={0.55} breakAt={0.6} labels={false} />
-        </div>
-        <div class="screen__top">
-          <span class="tag tag--live"><span class="dot dot--pulse" aria-hidden="true"></span>Live on YouTube</span>
-          <span class="screen__ph">Thumbnail · client asset</span>
-        </div>
-        <span class="screen__play" aria-hidden="true"><Icon name="play" size={26} /></span>
-        <div class="screen__bottom">
-          <p class="screen__title">The live desk</p>
-          <p class="screen__meta">@MarketBreakoutLive</p>
-        </div>
-      </a>
+      <div class="player" data-player>
+        <button class="player__btn" type="button" data-play aria-label="Play video" hidden>
+          <img class="player__thumb" data-thumb alt="" loading="lazy" decoding="async" hidden />
+          <span class="player__icon" aria-hidden="true"><Icon name="play" size={28} /></span>
+        </button>
+        <a class="player__card" href={LINKS.youtubeLive} target="_blank" rel="noopener noreferrer" data-fallback data-track="youtube_click" data-track-location="on_air_card">
+          <span class="player__trend" aria-hidden="true"><TrendMotif /></span>
+          <span class="player__icon" aria-hidden="true"><Icon name="play" size={28} /></span>
+          <span class="player__title">Market Breakout Live on YouTube</span>
+          <span class="player__meta">@MarketBreakoutLive</span>
+        </a>
+      </div>
 
       <div class="onair__copy">
-        <p class="eyebrow" data-reveal><span class="num">03</span> On Air</p>
-        <h2 id="onair-title" class="display-l" data-reveal style="--d:80ms">The market, <em>live and unscripted.</em></h2>
-        <p class="body" data-reveal style="--d:160ms">
-          Ankit and Srujan read the Indian markets live on YouTube — for learning, never as tips.
-        </p>
-        <p class="onair__hours" data-reveal style="--d:200ms">
-          <Icon name="clock" size={16} />
-          <span>Market hours {MARKET_HOURS.regular.start}–{MARKET_HOURS.regular.end} IST · Mon–Fri · <span class="tbc" title="Placeholder — client to confirm">MBL session schedule</span></span>
-        </p>
-        <div class="onair__ctas" data-reveal style="--d:260ms">
-          <Cta href={LINKS.youtubeLive} variant="primary" size="lg" iconLeft="youtube" icon="arrow-up-right" track="youtube_click" trackData={{ location: 'on_air' }}>Watch live</Cta>
-          <Cta href={LINKS.youtubeVideos} variant="ghost" size="lg" icon="arrow-up-right" track="youtube_click" trackData={{ location: 'on_air_latest' }}>Watch latest videos</Cta>
+        <h3 class="display-xs" data-video-title>Join the live market sessions</h3>
+        <p class="body" data-video-sub>Live Indian market sessions with Ankit Jain and Srujan, for learning — never as tips.</p>
+        <div class="onair__ctas">
+          <Cta href={LINKS.youtubeLive} variant="primary" iconLeft="youtube" icon="arrow-up-right" track="youtube_click" trackData={{ location: 'on_air' }}>
+            <span data-watch-label>Watch live</span>
+          </Cta>
+          <Cta href={LINKS.youtubeVideos} variant="ghost" icon="arrow-up-right" track="youtube_click" trackData={{ location: 'on_air_latest' }}>Latest videos</Cta>
         </div>
       </div>
     </div>
   </div>
 </section>
 
+<script>
+  import '../../scripts/onair';
+</script>
+
 <style>
-  .onair__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
-  .screen {
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    aspect-ratio: 16 / 10;
-    padding: clamp(1rem, 2vw, 1.5rem);
-    overflow: hidden;
-    color: var(--c-ivory);
-    text-decoration: none;
+  .onair__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+  .onair__state { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.7rem; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text-2); }
+  .onair__state[data-kind='live'] { color: #fff; background: var(--c-red); border-color: var(--c-red); }
+  .onair__state .dot { background: #fff; }
+
+  .onair__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: center; }
+  .player { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; border: 1px solid var(--line); border-radius: 14px; }
+  .player__btn, .player__card { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; color: #fff; text-decoration: none; cursor: pointer; background: none; }
+  .player__thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .player :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .player__icon { position: relative; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: var(--c-red); color: #fff; transition: transform 0.25s var(--ease); }
+  .player__icon :global(svg) { transform: translateX(2px); }
+  .player__btn:hover .player__icon, .player__card:hover .player__icon { transform: scale(1.08); }
+  .player__card {
+    align-content: center;
+    gap: 0.35rem;
     background:
-      radial-gradient(80% 70% at 70% 20%, rgb(185 154 107 / 0.1), transparent 65%),
-      repeating-linear-gradient(0deg, rgb(241 240 236 / 0.025) 0 1px, transparent 1px 3px),
-      linear-gradient(160deg, #1f201e 0%, #141515 70%);
-    border: 1px solid var(--line-2);
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 48px),
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 48px),
+      linear-gradient(160deg, #202020, #141414);
   }
-  .screen__chart { position: absolute; inset: 30% 0 14% 0; z-index: -1; opacity: 0.85; }
-  .screen__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
-  .screen__ph {
-    padding: 0.3rem 0.45rem;
-    font-family: var(--f-mono);
-    font-size: 0.55rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--c-bronze);
-    border: 1px dashed rgb(185 154 107 / 0.55);
-  }
-  .screen__play {
-    place-self: center;
-    display: grid;
-    place-items: center;
-    width: clamp(64px, 8vw, 92px);
-    height: clamp(64px, 8vw, 92px);
-    border-radius: 50%;
-    background: var(--c-ivory);
-    color: var(--c-ink);
-    transition: transform 0.5s var(--ease), background-color 0.3s;
-  }
-  .screen__play :global(svg) { transform: translateX(2px); }
-  .screen:hover .screen__play { transform: scale(1.07); background: #fff; }
-  .screen__bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--line-2); }
-  .screen__title { font-family: var(--f-display); font-size: clamp(1.3rem, 2vw, 1.8rem); font-weight: 600; line-height: 1; }
-  .screen__meta { font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.08em; color: var(--text-3); }
+  .player__card .player__icon { margin-bottom: 0.6rem; }
+  .player__trend { position: absolute; inset: auto 0 12% 0; height: 30%; color: var(--c-green); opacity: 0.25; }
+  .player__title { position: relative; font-size: clamp(1.05rem, 0.9rem + 0.8vw, 1.4rem); font-weight: 750; text-align: center; padding-inline: 1rem; }
+  .player__meta { position: relative; font-size: 0.9rem; color: var(--text-3); }
 
-  .onair__copy { display: grid; gap: 1.4rem; }
-  .onair__hours { display: flex; gap: 0.6rem; align-items: flex-start; font-size: 0.92rem; color: var(--text-3); line-height: 1.5; }
-  .onair__hours :global(svg) { flex: none; margin-top: 0.2rem; color: var(--c-bronze); }
-  .onair__ctas { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+  .onair__copy { display: grid; gap: 0.75rem; justify-items: start; }
+  .onair__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.25rem; }
 
-  @media (max-width: 980px) {
-    .onair__grid { grid-template-columns: 1fr; }
-    .onair__copy { order: -1; }
-  }
+  @media (max-width: 899px) { .onair__grid { grid-template-columns: 1fr; } }
   @media (max-width: 520px) {
-    .screen { aspect-ratio: 4 / 3; }
-    .screen__ph { display: none; }
-    .onair__ctas { display: grid; }
+    .onair__ctas { display: grid; width: 100%; }
     .onair__ctas :global(.btn) { width: 100%; }
+    .player__icon { width: 60px; height: 60px; }
   }
 </style>

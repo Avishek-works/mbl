@@ -107,17 +107,17 @@ export const PARTNERS: Partner[] = [
     stepsHeading: 'Three steps. *No guesswork.*',
     steps: [
       {
-        title: 'Open your account',
+        title: 'Open account',
         body: 'Sign up and complete KYC on LEMONN’s official page.',
         action: { kind: 'account', label: 'Open account' },
       },
       {
-        title: 'Unlock exclusive offers',
+        title: 'Avail offers',
         body: 'Your MBL partner offer applies once your account is active.',
-        action: { kind: 'scroll', label: 'View current offer', target: 'offer' },
+        action: { kind: 'scroll', label: 'View offer', target: 'offer' },
       },
       {
-        title: 'Join the VIP Trading Club',
+        title: 'Join VIP Trading Club',
         body: 'Get live discussion and session updates with the MBL community.',
         note: '[[Client to confirm VIP club eligibility rules.]]',
         action: { kind: 'link', label: 'Join the VIP club', link: 'vipClub' },
@@ -125,7 +125,7 @@ export const PARTNERS: Partner[] = [
     ],
     offer: {
       heading: 'The current *LEMONN × MBL* campaign',
-      intro: 'Read the terms before you sign up.',
+      intro: 'Offer details and eligibility for LEMONN accounts opened through MBL.',
       poster: { src: null, alt: 'LEMONN × MBL campaign poster', ratio: '4/5' },
       details: [
         { label: 'Offer', value: '[[Offer details — to be confirmed by LEMONN / MBL]]' },
@@ -196,19 +196,19 @@ export const PARTNERS: Partner[] = [
     stepsHeading: 'Your next market move *starts here.*',
     steps: [
       {
-        title: 'Open your account',
+        title: 'Open account',
         body: 'Sign up and complete KYC on IND’s official page.',
         action: { kind: 'account', label: 'Open account' },
       },
       {
-        title: 'Explore your MBL benefits',
-        body: 'See what the MBL community gets and what applies.',
-        action: { kind: 'scroll', label: 'See benefits', target: 'benefits' },
-      },
-      {
-        title: 'Submit your details',
+        title: 'Claim your benefits',
         body: 'Fill in a short form. We reply within 48 hours.',
         action: { kind: 'scroll', label: 'Go to claim form', target: 'claim' },
+      },
+      {
+        title: 'Join the community',
+        body: 'Learn and discuss with the free MBL Telegram community.',
+        action: { kind: 'link', label: 'Join Telegram', link: 'telegram' },
       },
     ],
     offer: {
@@ -303,19 +303,19 @@ export const PARTNERS: Partner[] = [
     stepsHeading: 'Your next move in *gold & crypto.*',
     steps: [
       {
-        title: 'Open your account',
+        title: 'Open account',
         body: 'Register and verify on ELEFIN’s official page.',
         action: { kind: 'account', label: 'Open account' },
       },
       {
-        title: 'Complete the eligible deposit',
-        body: `Deposit at least ${ELEFIN_MIN_DEPOSIT}. Read the conditions first — a deposit alone may not qualify.`,
+        title: 'Make your deposit',
+        body: `Minimum deposit ${ELEFIN_MIN_DEPOSIT}. Read the conditions first — a deposit alone may not qualify.`,
         action: { kind: 'scroll', label: 'Read the conditions', target: 'conditions' },
       },
       {
-        title: 'Claim your MBL benefits',
+        title: 'Claim Gold & BTC VIP Club',
         body: 'Message MBL on Telegram to claim your gold, BTC and VIP benefits.',
-        action: { kind: 'link', label: 'Claim via Telegram', link: 'telegramClaims' },
+        action: { kind: 'link', label: 'Claim on Telegram', link: 'telegramClaims' },
       },
     ],
     offer: {
@@ -426,14 +426,14 @@ export const PARTNERS: Partner[] = [
     stepsHeading: 'Start your *exchange journey.*',
     steps: [
       {
-        title: 'Open your account',
+        title: 'Open account',
         body: 'Register and verify on the official page.',
         action: { kind: 'account', label: 'Open account' },
       },
       {
         title: 'Complete your first trade',
         body: 'Make a qualifying first trade. [[Minimum size and eligible pairs TBC.]]',
-        action: { kind: 'scroll', label: 'Read the terms', target: 'offer' },
+        action: { kind: 'scroll', label: 'See trade details', target: 'offer' },
       },
       {
         title: 'Claim your benefits',

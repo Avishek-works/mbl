@@ -1,0 +1,46 @@
+---
+/**
+ * Subtle trading motif: a rising-and-falling price line (optionally with candles).
+ * Decorative only (aria-hidden). Colour follows `currentColor`; keep opacity low.
+ */
+interface Props {
+  variant?: 'line' | 'candles' | 'divider';
+  class?: string;
+}
+const { variant = 'line', class: cls } = Astro.props;
+const line = '0,38 14,30 26,34 40,22 54,27 68,14 82,20 96,8 110,16 124,6 140,12 156,2';
+const candles = [
+  [8, 30, 40, 34, 'up'], [24, 26, 38, 30, 'down'], [40, 18, 32, 28, 'up'], [56, 20, 34, 24, 'down'],
+  [72, 12, 28, 16, 'up'], [88, 8, 22, 14, 'up'], [104, 10, 24, 20, 'down'], [120, 4, 18, 8, 'up'],
+] as const;
+---
+
+{
+  variant === 'divider' ? (
+    <svg class:list={['trend', 'trend--divider', cls]} viewBox="0 0 600 14" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <polyline points="0,8 60,8 90,3 120,11 160,6 200,6 240,2 280,10 320,7 380,7 410,3 440,10 480,6 600,6" fill="none" stroke="currentColor" stroke-width="1.2" vector-effect="non-scaling-stroke" />
+    </svg>
+  ) : variant === 'candles' ? (
+    <svg class:list={['trend', cls]} viewBox="0 0 130 44" aria-hidden="true" focusable="false">
+      {candles.map(([x, hi, lo, mid, d]) => (
+        <g class={`c c--${d}`}>
+          <line x1={x} x2={x} y1={hi - 4} y2={lo + 2} />
+          <rect x={x - 3.5} y={Math.min(hi + 4, mid)} width="7" height={Math.abs(lo - hi) / 2 + 2} rx="1" />
+        </g>
+      ))}
+    </svg>
+  ) : (
+    <svg class:list={['trend', cls]} viewBox="0 0 156 42" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <polyline points={line} fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+    </svg>
+  )
+}
+
+<style>
+  .trend { display: block; width: 100%; height: 100%; overflow: visible; color: inherit; }
+  .trend--divider { height: 14px; color: var(--line-2); }
+  .c line { stroke-width: 1.5; }
+  .c rect { stroke-width: 0; }
+  .c--up line { stroke: var(--c-green); } .c--up rect { fill: var(--c-green); }
+  .c--down line { stroke: var(--c-red); } .c--down rect { fill: var(--c-red); }
+</style>

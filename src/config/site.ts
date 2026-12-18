@@ -8,7 +8,7 @@ export const SITE = {
     'Market Breakout Live (MBL) — live Indian stock market sessions, market analysis, partner benefits and a free trading community led by Ankit Jain and Srujan.',
   locale: 'en_IN',
   lang: 'en-IN',
-  themeColor: '#101112',
+  themeColor: '#101010',
   /** Default social sharing image (1200×630) in /public. */
   ogImage: '/og/default.png',
   /**
@@ -24,29 +24,17 @@ export const SITE = {
 export type NavItem = {
   label: string;
   href: string;
-  children?: { label: string; href: string; note?: string }[];
+  /** Mark the item active for these path prefixes (in addition to an exact match). */
+  match?: string[];
 };
 
+/** Primary navigation — kept short on purpose. */
 export const NAV: NavItem[] = [
   { label: 'Home', href: '/' },
-  { label: 'Offers & Giveaways', href: '/#offers' },
-  {
-    label: 'Indian Markets',
-    href: '/#indian-markets',
-    children: [
-      { label: 'LEMONN', href: '/partners/lemonn', note: 'Account opening · Offers · VIP club' },
-      { label: 'IND', href: '/partners/ind', note: 'Account opening · Benefits claim' },
-    ],
-  },
-  {
-    label: 'Gold & Crypto',
-    href: '/#gold-crypto',
-    children: [
-      { label: 'ELEFIN', href: '/partners/elefin', note: 'Gold & BTC benefits' },
-      { label: 'SHARK EXCHANGE', href: '/partners/shark-exchange', note: 'First-trade benefits' },
-    ],
-  },
-  { label: 'Our Journey', href: '/our-journey' },
+  { label: 'Offers & Giveaways', href: '/offers' },
+  { label: 'Indian Markets', href: '/#indian-markets', match: ['/partners/lemonn', '/partners/ind'] },
+  { label: 'Gold & Crypto', href: '/#gold-crypto', match: ['/partners/elefin', '/partners/shark-exchange'] },
+  { label: 'Watch Live', href: '/#live' },
   { label: 'Contact', href: '/contact' },
 ];
 

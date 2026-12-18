@@ -1,0 +1,112 @@
+---
+/**
+ * Fixed bottom call-to-action, on every page.
+ *  • Home: scrolls to the partner selector.   • Partner pages: that partner's account action.
+ *  • Offers page: the active offer.            • Everything else: back to the partner selector.
+ * Mobile: full-width bar with room for the WhatsApp button. Desktop: compact floating pill.
+ */
+import Icon from './Icon.astro';
+
+interface CtaProps {
+  label: string;
+  href: string | null;
+  mode?: 'scroll' | 'link';
+  pendingLabel?: string;
+  track?: string;
+  trackData?: Record<string, string>;
+  external?: boolean;
+}
+interface Props {
+  cta?: CtaProps;
+}
+const cta: CtaProps = Astro.props.cta ?? { label: 'Avail offers', href: '/#partners', mode: 'scroll', track: 'bottom_cta_click', trackData: { location: 'bottom_bar', target: 'partners' } };
+const isHome = Astro.url.pathname.replace(/\/$/, '') === '';
+// "/#partners" on the homepage scrolls in place; elsewhere it navigates home.
+const href = cta.mode === 'scroll' && cta.href?.startsWith('/#') && isHome ? cta.href.slice(1) : cta.href;
+const external = cta.external ?? (typeof href === 'string' && /^https?:/.test(href));
+const data: Record<string, string> = {};
+if (cta.track) {
+  data['data-track'] = cta.track;
+  for (const [k, v] of Object.entries(cta.trackData ?? {})) data[`data-track-${k}`] = v;
+}
+---
+
+<div class="bottom-cta" data-bottom-cta>
+  <div class="bottom-cta__inner">
+    {
+      href ? (
+        <a
+          class="bottom-cta__btn"
+          href={href}
+          target={external ? '_blank' : undefined}
+          rel={external ? 'noopener noreferrer sponsored' : undefined}
+          data-bottom-cta-link
+          {...data}
+        >
+          <span>{cta.label}</span>
+          <Icon name="arrow-up-right" size={18} />
+          {external && <span class="sr-only">(opens in a new tab)</span>}
+        </a>
+      ) : (
+        <button class="bottom-cta__btn is-pending" type="button" data-pending={cta.pendingLabel ?? 'This link'} {...data}>
+          <span>{cta.label}</span>
+          <Icon name="arrow-up-right" size={18} />
+        </button>
+      )
+    }
+  </div>
+</div>
+
+<style>
+  .bottom-cta {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 85;
+    padding: 0.6rem var(--gutter) calc(0.6rem + env(safe-area-inset-bottom));
+    background: rgb(16 16 16 / 0.97);
+    border-top: 1px solid var(--line);
+    transition: transform 0.3s var(--ease), opacity 0.3s;
+  }
+  :global(body.is-typing) .bottom-cta { transform: translateY(110%); opacity: 0; pointer-events: none; }
+  .bottom-cta__inner {
+    display: flex;
+    max-width: var(--container);
+    margin-inline: auto;
+    /* leave room for the WhatsApp button that sits at the bar's right edge */
+    padding-right: 60px;
+  }
+  .bottom-cta__btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 48px;
+    padding: 0 1.25rem;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #fff;
+    background: var(--c-red);
+    border: 0;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  .bottom-cta__btn:hover { background: var(--c-red-fill-hover); }
+
+  @media (min-width: 900px) {
+    .bottom-cta {
+      inset: auto auto 1.25rem 50%;
+      transform: translateX(-50%);
+      padding: 0;
+      background: none;
+      border: 0;
+    }
+    :global(body.is-typing) .bottom-cta { transform: translate(-50%, 140%); }
+    .bottom-cta__inner { padding-right: 0; max-width: none; }
+    .bottom-cta__btn { flex: none; min-height: 52px; padding: 0 1.75rem; border-radius: 999px; font-size: 0.95rem; box-shadow: 0 8px 24px rgb(0 0 0 / 0.5); }
+  }
+</style>

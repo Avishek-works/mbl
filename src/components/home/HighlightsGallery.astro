@@ -12,8 +12,8 @@ const viewAllLabel = `View all (${items.length})`;
 <div class="highlights" data-gallery>
   <div class="highlights__head">
     <div class="highlights__title">
-      <p class="eyebrow eyebrow--plain">Highlights archive</p>
-      <h3 class="display-m">The moments. The winners. <em>The community.</em></h3>
+      <h2 id="highlights-title" class="display-s">Photos &amp; videos</h2>
+      <p class="body">Past giveaways, winners and community moments.</p>
     </div>
     <div class="highlights__controls">
       <button class="icon-btn" type="button" data-gallery-prev aria-label="Previous highlights"><Icon name="chevron-left" /></button>
@@ -87,9 +87,9 @@ const viewAllLabel = `View all (${items.length})`;
 </script>
 
 <style>
-  .highlights { margin-top: clamp(5rem, 10vw, 8rem); padding-top: clamp(3rem, 6vw, 4.5rem); border-top: 1px solid var(--line); scroll-margin-top: calc(var(--header-h) + 1rem); }
-  .highlights__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; margin-bottom: clamp(2rem, 4vw, 3rem); }
-  .highlights__title { display: grid; gap: 1rem; max-width: 760px; }
+  .highlights { scroll-margin-top: calc(var(--header-h) + 1rem); }
+  .highlights__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; margin-bottom: 1rem; }
+  .highlights__title { display: grid; gap: 0.35rem; max-width: 760px; }
   .highlights__controls { display: flex; align-items: center; gap: 0.6rem; flex: none; }
   .highlights__controls .icon-btn:disabled { opacity: 0.3; cursor: default; }
   .highlights__all { margin-left: 1rem; }
@@ -132,22 +132,21 @@ const viewAllLabel = `View all (${items.length})`;
     display: grid;
     place-items: center;
     background:
-      repeating-linear-gradient(135deg, rgb(185 154 107 / 0.045) 0 1px, transparent 1px 12px),
+      repeating-linear-gradient(135deg, rgb(245 245 245 / 0.04) 0 1px, transparent 1px 12px),
       linear-gradient(170deg, #262623, #191a19);
     transition: background-color 0.4s;
   }
-  .hl__frame { position: absolute; top: 0.8rem; right: 0.9rem; font-family: var(--f-mono); font-size: 0.58rem; letter-spacing: 0.18em; color: var(--text-3); }
+  .hl__frame { position: absolute; top: 0.8rem; right: 0.9rem; font-size: 0.8rem; letter-spacing: 0.03em; color: var(--text-3); }
   .hl__phtag {
     position: absolute;
     top: 0.75rem;
     left: 0.8rem;
     padding: 0.28rem 0.42rem;
-    font-family: var(--f-mono);
-    font-size: 0.54rem;
-    letter-spacing: 0.14em;
+    font-size: 0.8rem;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
-    color: var(--c-bronze);
-    border: 1px dashed rgb(185 154 107 / 0.55);
+    color: var(--text-3);
+    border: 1px dashed var(--line-2);
   }
   .hl__phicon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--line-2); color: var(--text-3); }
   .hl__play {
@@ -169,8 +168,8 @@ const viewAllLabel = `View all (${items.length})`;
   .hl__media:has(.hl__ph) .hl__play { background: transparent; color: var(--c-ivory); border: 1px solid var(--line-2); }
   .hl__media:has(.hl__ph):has(.hl__play) .hl__phicon { display: none; }
   .hl__caption { display: grid; gap: 0.35rem; max-width: 100%; width: 0; min-width: 100%; }
-  .hl__title { font-family: var(--f-display); font-size: 1.2rem; line-height: 1.2; text-wrap: balance; }
-  .hl__date { font-size: 0.78rem; color: var(--text-3); }
+  .hl__title { font-size: 1rem; font-weight: 650; line-height: 1.3; text-wrap: balance; }
+  .hl__date { font-size: 0.85rem; color: var(--text-3); }
 
   /* View-all grid mode */
   .highlights:global(.is-grid) .highlights__track {

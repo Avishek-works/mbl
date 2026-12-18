@@ -1,11 +1,10 @@
 ---
 import type { Partner } from '../../config/partners';
-import { SITE } from '../../config/site';
 import { CAMPAIGNS } from '../../data/campaigns';
 import { effectiveStatus } from '../../lib/campaigns';
 import { rich } from '../../lib/text';
 import { resolveAction } from './actions';
-import PartnerMotif from '../PartnerMotif.astro';
+import TrendMotif from '../TrendMotif.astro';
 import Cta from '../Cta.astro';
 import Icon from '../Icon.astro';
 
@@ -17,46 +16,42 @@ const open = resolveAction(p, { kind: 'account', label: p.hero.ctaLabel }, 'hero
 const live = CAMPAIGNS.some((c) => c.partner === p.slug && c.visible !== false && effectiveStatus(c) === 'live');
 ---
 
-<section class="phero grain" aria-labelledby="phero-title">
-  <div class="phero__bg" aria-hidden="true">
-    <div class="gridlines"></div>
-    <div class="phero__motif"><PartnerMotif kind={p.motif} /></div>
-  </div>
+<section class="phero" aria-labelledby="phero-title">
+  <div class="phero__trend" aria-hidden="true"><TrendMotif /></div>
 
   <div class="container phero__inner">
     <div class="phero__copy">
-      <p class="eyebrow" data-reveal>{p.hero.eyebrow}</p>
-      <h1 id="phero-title" class="display-l phero__title" data-reveal style="--d:120ms" set:html={rich(p.hero.headline)} />
-      <p class="lead" data-reveal style="--d:200ms">{p.hero.sub}</p>
-      <div class="phero__ctas" data-reveal style="--d:280ms">
+      <p class="phero__brand">
+        <span class="phero__name">{p.name}</span>
+        <span class="phero__cat">× MBL · {p.hero.eyebrow}</span>
+        {live && <span class="tag tag--live"><span class="dot" aria-hidden="true" />Live offer</span>}
+      </p>
+      <h1 id="phero-title" class="display-l phero__title" set:html={rich(p.hero.headline)} />
+      <p class="lead">{p.hero.sub}</p>
+      <div class="phero__ctas">
         <Cta href={open.href} variant="primary" size="lg" icon="arrow-up-right" sponsored pendingLabel={open.pendingLabel} track={open.track} trackData={open.trackData}>
           {p.hero.ctaLabel}
         </Cta>
         <Cta href="#how-it-works" variant="ghost" size="lg" icon="arrow-down">How it works</Cta>
       </div>
-      <p class="phero__disclose" data-reveal style="--d:340ms">
-        <Icon name="shield" size={15} />
+      <p class="phero__disclose">
+        <Icon name="shield" size={16} />
         <span>Opens {p.name}’s official page. MBL is an affiliate partner. <a href="#disclosures">Risks &amp; terms</a></span>
       </p>
     </div>
 
-    <aside class="pcard" aria-label={`${p.name} at a glance`} data-reveal="fade" style="--d:200ms">
-      {live && <span class="tag tag--live pcard__live"><span class="dot dot--pulse" aria-hidden="true" />Live offer</span>}
-      <p class="pcard__name">{p.name}</p>
-      {SITE.showDraftMarkers && <span class="pcard__logo">Partner logo · to be supplied</span>}
-      <div class="pcard__list">
-        <p class="pcard__lbl">What you get</p>
-        <ul role="list">
-          {
-            p.hero.included.map((i) => (
-              <li>
-                <Icon name="check" size={15} />
-                <span>{i}</span>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
+    <aside class="pcard" aria-label={`${p.name} at a glance`}>
+      <p class="pcard__lbl">What you get</p>
+      <ul role="list">
+        {
+          p.hero.included.map((i) => (
+            <li>
+              <Icon name="check" size={18} />
+              <span>{i}</span>
+            </li>
+          ))
+        }
+      </ul>
     </aside>
   </div>
 </section>
@@ -64,93 +59,32 @@ const live = CAMPAIGNS.some((c) => c.partner === p.slug && c.visible !== false &
 <style>
   .phero {
     position: relative;
-    padding-top: calc(var(--header-h) + clamp(2rem, 5vw, 4.5rem));
-    padding-bottom: clamp(3rem, 7vw, 6rem);
     overflow: hidden;
+    padding: calc(var(--header-h) + clamp(1.25rem, 3vw, 2.25rem)) 0 clamp(1.5rem, 4vw, 2.75rem);
+    background: var(--c-ink);
     border-bottom: 1px solid var(--line);
   }
-  .phero__bg { position: absolute; inset: 0; z-index: -1; }
-  .phero__bg::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(55% 70% at 85% 30%, var(--p-glow), transparent 70%);
-  }
-  .phero__motif {
-    position: absolute;
-    inset: 0 0 0 40%;
-    color: var(--p-accent);
-    opacity: 0.32;
-    -webkit-mask-image: linear-gradient(to left, #000 35%, transparent 95%);
-            mask-image: linear-gradient(to left, #000 35%, transparent 95%);
-  }
-  .phero__inner { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4.4fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: center; }
-  .phero__copy { display: grid; gap: 1.5rem; justify-items: start; }
-  .crumbs ol { display: flex; flex-wrap: wrap; gap: 0.5rem; font-family: var(--f-mono); font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-3); }
-  .crumbs li + li::before { content: '/'; margin-right: 0.5rem; opacity: 0.5; }
-  .crumbs a { text-decoration: none; display: inline-block; padding: 0.5rem 0; }
-  .crumbs a:hover { color: var(--c-ivory); }
-  .crumbs [aria-current] { color: var(--c-ivory); }
-  .phero__title { max-width: 12em; }
-  .phero__ctas { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 0.5rem; }
-  .phero__disclose { display: inline-flex; align-items: flex-start; gap: 0.55rem; font-size: 0.86rem; color: var(--text-3); line-height: 1.5; }
-  .phero__disclose :global(svg) { flex: none; margin-top: 0.1rem; color: var(--p-accent); }
+  .phero__trend { position: absolute; right: 0; bottom: 0; width: min(50%, 560px); height: 75%; color: var(--p-accent); opacity: 0.16; -webkit-mask-image: linear-gradient(to left, #000 25%, transparent); mask-image: linear-gradient(to left, #000 25%, transparent); }
+  .phero__inner { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: center; }
+  .phero__copy { display: grid; gap: 0.85rem; justify-items: start; }
+  .phero__brand { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.7rem; }
+  .phero__name { font-size: 1.15rem; font-weight: 850; letter-spacing: 0.06em; color: #fff; padding: 0.2rem 0.65rem; background: var(--c-ink-3); border: 1px solid var(--line-2); border-radius: 8px; }
+  .phero__cat { font-size: 0.9rem; font-weight: 600; color: var(--text-3); }
+  .phero__title { max-width: 14em; }
+  .phero__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.4rem; }
+  .phero__disclose { display: inline-flex; align-items: flex-start; gap: 0.5rem; font-size: 0.875rem; color: var(--text-3); line-height: 1.5; }
+  .phero__disclose :global(svg) { flex: none; margin-top: 0.15rem; }
   .phero__disclose a { color: var(--text-2); }
 
-  .pcard {
-    position: relative;
-    display: grid;
-    gap: 1.6rem;
-    padding: clamp(1.5rem, 3vw, 2.25rem);
-    background: rgb(23 24 23 / 0.86);
-    border: 1px solid var(--line-2);
-    border-top: 2px solid var(--p-accent);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-  }
-  .pcard__top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-  .pcard__brand { font-family: var(--f-mono); font-size: 0.64rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-3); }
-  .pcard__name {
-    font-family: var(--f-display);
-    font-weight: 600;
-    font-size: clamp(2.6rem, 2rem + 2.6vw, 4.2rem);
-    line-height: 0.92;
-    letter-spacing: 0.01em;
-    text-wrap: balance;
-  }
-  .pcard__logo {
-    justify-self: start;
-    margin-top: -0.75rem;
-    padding: 0.28rem 0.45rem;
-    font-family: var(--f-mono);
-    font-size: 0.55rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--c-bronze);
-    border: 1px dashed rgb(185 154 107 / 0.55);
-  }
-  .pcard__list { display: grid; gap: 0.85rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
-  .pcard__list ul { display: grid; gap: 0.7rem; }
-  .pcard__list li { display: grid; grid-template-columns: auto 1fr; gap: 0.7rem; font-size: 1rem; color: var(--text-2); }
-  .pcard__lbl { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-2); }
-  .pcard__live { justify-self: start; }
-  .pcard__list :global(svg) { margin-top: 0.25rem; color: var(--p-accent); }
-  .pcard__foot {
-    display: flex;
-    justify-content: space-between;
-    padding-top: 1rem;
-    border-top: 1px solid var(--line);
-    font-family: var(--f-mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--text-3);
-  }
-  .pcard__foot a { display: inline-flex; gap: 0.3rem; align-items: center; color: var(--text-2); text-decoration: none; }
+  .pcard { display: grid; gap: 0.75rem; padding: 1.25rem; background: var(--c-ink-3); border: 1px solid var(--line); border-top: 3px solid var(--p-accent); border-radius: 14px; }
+  .pcard__lbl { font-size: 0.95rem; font-weight: 750; color: var(--text); }
+  .pcard ul { display: grid; gap: 0.6rem; }
+  .pcard li { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; font-size: 1rem; color: var(--text-2); }
+  .pcard li :global(svg) { margin-top: 0.2rem; color: var(--c-green); }
 
-  @media (max-width: 960px) {
+  @media (max-width: 899px) {
     .phero__inner { grid-template-columns: 1fr; }
-    .phero__motif { inset: 0 0 40% 20%; opacity: 0.22; }
+    .pcard { display: none; }
   }
   @media (max-width: 520px) {
     .phero__ctas { display: grid; width: 100%; }

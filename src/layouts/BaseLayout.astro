@@ -1,6 +1,5 @@
 ---
 import '../styles/global.css';
-import displayFont from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2?url';
 import sansFont from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
 import { SITE } from '../config/site';
 import { absolute, organizationLd, websiteLd } from '../lib/seo';
@@ -8,6 +7,7 @@ import { plain } from '../lib/text';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppFab from '../components/WhatsAppFab.astro';
+import BottomCta from '../components/BottomCta.astro';
 import MediaModal from '../components/MediaModal.astro';
 import SuccessModal from '../components/SuccessModal.astro';
 import ConsentBanner from '../components/ConsentBanner.astro';
@@ -23,6 +23,8 @@ interface Props {
   jsonLd?: object[];
   bodyClass?: string;
   isHome?: boolean;
+  /** Fixed bottom CTA. Defaults to “Avail offers” → Partner section on the homepage. */
+  bottomCta?: { label: string; href: string | null; mode?: 'scroll' | 'link'; pendingLabel?: string; track?: string; trackData?: Record<string, string>; external?: boolean };
 }
 
 const {
@@ -35,6 +37,7 @@ const {
   jsonLd = [],
   bodyClass,
   isHome = false,
+  bottomCta,
 } = Astro.props;
 
 const pageTitle = plain(fullTitle ? title : `${title} | ${SITE.name}`);
@@ -57,7 +60,7 @@ const ga4 = import.meta.env.PUBLIC_GA4_ID as string | undefined;
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, follow" />}
     <meta name="theme-color" content={SITE.themeColor} />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="color-scheme" content="dark" />
     <meta name="format-detection" content="telephone=no" />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -66,7 +69,6 @@ const ga4 = import.meta.env.PUBLIC_GA4_ID as string | undefined;
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" href="/sitemap.xml" />
 
-    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
 
     <!-- Open Graph / social -->
@@ -115,6 +117,7 @@ const ga4 = import.meta.env.PUBLIC_GA4_ID as string | undefined;
     </main>
     <Footer />
     <slot name="after-footer" />
+    <BottomCta cta={bottomCta} />
     <WhatsAppFab />
     <MediaModal />
     <SuccessModal />

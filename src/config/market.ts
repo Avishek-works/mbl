@@ -21,7 +21,6 @@ export const MARKET_SYMBOLS: MarketSymbol[] = [
   { id: 'banknifty', label: 'BANK NIFTY', short: 'BANKNIFTY', exchange: 'NSE', session: 'nse', currency: 'INR', dp: 2 },
   { id: 'sensex', label: 'SENSEX', short: 'SENSEX', exchange: 'BSE', session: 'bse', currency: 'INR', dp: 2 },
   { id: 'finnifty', label: 'FINNIFTY', short: 'FINNIFTY', exchange: 'NSE', session: 'nse', currency: 'INR', dp: 2 },
-  { id: 'btc', label: 'BITCOIN', short: 'BTC', exchange: 'BTC/USD', session: '24x7', currency: 'USD', dp: 0 },
 ];
 
 /** Regular equity session (IST). Exchanges publish exact timings; confirm annually. */

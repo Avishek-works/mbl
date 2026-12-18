@@ -22,7 +22,6 @@ const DEMO_VALUES: Record<string, Omit<Quote, 'id'>> = {
   banknifty: { price: 53240.8, change: -118.45, changePct: -0.22 },
   sensex: { price: 81064.2, change: 301.55, changePct: 0.37 },
   finnifty: { price: 23915.6, change: 41.2, changePct: 0.17 },
-  btc: { price: 92400, change: 1023, changePct: 1.12 },
 };
 
 export const demoProvider: MarketProvider = {

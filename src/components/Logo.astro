@@ -15,9 +15,9 @@ const { size = 'md', showText = true, class: cls } = Astro.props;
 <span class:list={['logo', `logo--${size}`, cls]}>
   <svg class="logo__mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
     <rect x="0.75" y="0.75" width="38.5" height="38.5" fill="none" stroke="currentColor" stroke-opacity="0.32" stroke-width="1"></rect>
-    <line x1="5" y1="17" x2="35" y2="17" stroke="#B99A6B" stroke-width="1" stroke-dasharray="2 2.2"></line>
+    <line x1="5" y1="17" x2="35" y2="17" stroke="#A5A5A5" stroke-width="1" stroke-dasharray="2 2.2"></line>
     <polyline points="5,29 10,23.5 14,26.5 19,21 23,25 27.5,19.5 33.5,8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></polyline>
-    <circle cx="33.5" cy="8.5" r="2.3" fill="#C83B3B"></circle>
+    <circle cx="33.5" cy="8.5" r="2.3" fill="#DC3038"></circle>
   </svg>
   {
     showText && (
@@ -33,31 +33,23 @@ const { size = 'md', showText = true, class: cls } = Astro.props;
 </span>
 
 <style>
-  .logo { display: inline-flex; align-items: center; gap: 0.8rem; color: var(--c-ivory); line-height: 1; }
-  .logo__mark { width: 36px; height: 36px; flex: none; }
-  .logo__text { display: grid; gap: 0.32rem; }
-  .logo__name {
-    font-family: var(--f-display);
-    font-weight: 600;
-    font-size: 1.28rem;
-    letter-spacing: 0.005em;
-    white-space: nowrap;
-  }
+  .logo { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--c-ivory); line-height: 1; }
+  .logo__mark { width: 34px; height: 34px; flex: none; }
+  .logo__text { display: grid; gap: 0.25rem; }
+  .logo__name { font-weight: 800; font-size: 1.1rem; letter-spacing: -0.01em; white-space: nowrap; }
   .logo__live {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    font-family: var(--f-mono);
-    font-size: 0.6rem;
-    font-weight: 500;
-    letter-spacing: 0.32em;
+    gap: 0.35rem;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
     color: var(--c-muted);
   }
-  .logo__dot { width: 5px; height: 5px; border-radius: 50%; background: var(--c-red); }
+  .logo__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c-red); }
   .logo--sm .logo__mark { width: 30px; height: 30px; }
-  .logo--sm .logo__name { font-size: 1.1rem; }
-  .logo--lg .logo__mark { width: 52px; height: 52px; }
-  .logo--lg .logo__name { font-size: 1.75rem; }
-  .logo--lg .logo__live { font-size: 0.68rem; }
+  .logo--sm .logo__name { font-size: 1rem; }
+  .logo--lg .logo__mark { width: 44px; height: 44px; }
+  .logo--lg .logo__name { font-size: 1.4rem; }
 </style>

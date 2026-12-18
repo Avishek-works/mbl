@@ -28,32 +28,27 @@ const { faqs, name = 'faq' } = Astro.props;
 </div>
 
 <style>
-  .faq { border-top: 1px solid var(--line-2); }
-  .faq__item { border-bottom: 1px solid var(--line); interpolate-size: allow-keywords; }
-  .faq__item::details-content { height: 0; overflow: clip; transition: height 0.45s var(--ease), content-visibility 0.45s allow-discrete; }
+  .faq { display: grid; gap: 0.6rem; }
+  .faq__item { background: var(--c-ink-3); border: 1px solid var(--line); border-radius: 12px; interpolate-size: allow-keywords; }
+  .faq__item[open] { border-color: var(--line-2); }
+  .faq__item::details-content { height: 0; overflow: clip; transition: height 0.3s var(--ease), content-visibility 0.3s allow-discrete; }
   .faq__item[open]::details-content { height: auto; }
   .faq__q {
     display: grid;
-    grid-template-columns: 2.5rem 1fr auto;
+    grid-template-columns: 1fr auto;
     align-items: center;
     gap: 0.75rem;
-    min-height: 64px;
-    padding: 1.15rem 0;
+    min-height: 56px;
+    padding: 0.75rem 1rem;
     cursor: pointer;
     list-style: none;
   }
   .faq__q::-webkit-details-marker { display: none; }
-  .faq__n { font-family: var(--f-mono); font-size: 0.68rem; color: var(--accent); }
-  .faq__text { font-family: var(--f-display); font-weight: 600; font-size: clamp(1.2rem, 1.1rem + 0.4vw, 1.45rem); line-height: 1.2; transition: color 0.3s; }
-  .faq__q:hover .faq__text { color: var(--em); }
-  .faq__icon { position: relative; width: 30px; height: 30px; border: 1px solid var(--line-2); border-radius: 50%; transition: transform 0.45s var(--ease), border-color 0.3s; }
-  .faq__icon::before, .faq__icon::after { content: ''; position: absolute; left: 50%; top: 50%; width: 11px; height: 1px; background: currentColor; transform: translate(-50%, -50%); }
-  .faq__icon::after { transform: translate(-50%, -50%) rotate(90deg); transition: transform 0.45s var(--ease); }
-  .faq__item[open] .faq__icon { transform: rotate(180deg); border-color: var(--accent); }
+  .faq__n { display: none; }
+  .faq__text { font-weight: 700; font-size: 1.02rem; line-height: 1.35; }
+  .faq__icon { position: relative; width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--c-ink); transition: transform 0.3s var(--ease); }
+  .faq__icon::before, .faq__icon::after { content: ''; position: absolute; left: 50%; top: 50%; width: 11px; height: 2px; background: var(--c-ivory); transform: translate(-50%, -50%); }
+  .faq__icon::after { transform: translate(-50%, -50%) rotate(90deg); transition: transform 0.3s var(--ease); }
   .faq__item[open] .faq__icon::after { transform: translate(-50%, -50%) rotate(0deg); }
-  .faq__a { padding: 0 3rem 1.5rem 3.25rem; color: var(--text-2); font-size: 1rem; line-height: 1.7; max-width: 46em; }
-  @media (max-width: 560px) {
-    .faq__q { grid-template-columns: 1.9rem 1fr auto; }
-    .faq__a { padding: 0 0 1.4rem 2.65rem; }
-  }
+  .faq__a { padding: 0 1rem 1rem; color: var(--text-2); font-size: 1rem; line-height: 1.6; max-width: 46em; }
 </style>

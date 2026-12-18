@@ -18,7 +18,7 @@ const wa = whatsappHref();
       <div class="footer-brand">
         <a href="/" aria-label="Market Breakout Live — home" class="footer-logo"><Logo size="lg" /></a>
         <p class="footer-tagline">
-          Live Indian market sessions, partner benefits and a free community — led by Ankit Jain and Srujan.
+          Live Indian market sessions, partner offers and a free trading community.
         </p>
         <div class="footer-ctas">
           <Cta href={LINKS.youtubeSubscribe} variant="ghost" size="sm" iconLeft="youtube" icon={null} track="youtube_click" trackData={{ location: 'footer' }}>Subscribe</Cta>
@@ -105,9 +105,9 @@ const wa = whatsappHref();
 <style>
   .site-footer {
     position: relative;
-    background: #0c0d0e;
+    background: var(--c-ink-2);
     border-top: 1px solid var(--line);
-    padding-top: clamp(4rem, 8vw, 6.5rem);
+    padding-top: clamp(2rem, 5vw, 3.5rem);
     padding-bottom: calc(2rem + env(safe-area-inset-bottom));
     color: var(--text-2);
   }
@@ -115,21 +115,22 @@ const wa = whatsappHref();
     display: grid;
     grid-template-columns: minmax(0, 4.5fr) minmax(0, 7.5fr);
     gap: clamp(2.5rem, 6vw, 6rem);
-    padding-bottom: clamp(3rem, 6vw, 4.5rem);
+    padding-bottom: clamp(1.5rem, 4vw, 2.5rem);
   }
   .footer-logo { display: inline-block; text-decoration: none; }
-  .footer-tagline { margin-top: 1.5rem; max-width: 26em; font-size: 0.95rem; line-height: 1.65; }
+  .footer-tagline { margin-top: 1rem; max-width: 26em; font-size: 0.95rem; line-height: 1.65; }
   .footer-ctas { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.75rem; }
 
   .footer-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
-  .footer-col .label { margin-bottom: 1.1rem; color: var(--c-bronze); }
-  .footer-col ul { display: grid; gap: 0.7rem; }
+  .footer-col .label { margin-bottom: 0.4rem; color: var(--c-muted); }
+  .footer-col ul { display: grid; gap: 0; }
   .footer-col a, .footer-pending {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
+    min-height: 44px;
     padding: 0.1rem 0;
-    font-size: 0.9rem;
+    font-size: 1rem;
     color: var(--text-2);
     text-decoration: none;
     background: none;
@@ -144,10 +145,10 @@ const wa = whatsappHref();
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: clamp(1.5rem, 4vw, 4rem);
-    padding-block: 2rem;
+    padding-block: 1.5rem;
     border-top: 1px solid var(--line);
-    font-size: 0.78rem;
-    line-height: 1.7;
+    font-size: 0.875rem;
+    line-height: 1.65;
     color: var(--text-3);
   }
   .footer-disclaimers .label { margin-bottom: 0.6rem; color: var(--text-2); }
@@ -160,7 +161,7 @@ const wa = whatsappHref();
     gap: 0.75rem 2rem;
     padding-top: 1.5rem;
     border-top: 1px solid var(--line);
-    font-size: 0.76rem;
+    font-size: 0.875rem;
     color: var(--text-3);
   }
   .footer-base__note { display: inline-flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
