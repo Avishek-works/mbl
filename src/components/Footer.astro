@@ -1,6 +1,6 @@
 ---
 import { LEGAL_NAV, NAV, SITE, SUPPORT_HOURS } from '../config/site';
-import { LINKS, confirmedSocials, mailtoHref, whatsappHref } from '../config/links';
+import { LINKS, confirmedSocials, whatsappHref } from '../config/links';
 import { PARTNERS } from '../config/partners';
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
@@ -8,7 +8,6 @@ import Cta from './Cta.astro';
 import RiskDisclosure from './RiskDisclosure.astro';
 
 const socials = confirmedSocials();
-const email = mailtoHref();
 const wa = whatsappHref();
 ---
 
@@ -55,13 +54,6 @@ const wa = whatsappHref();
                 <a href={wa} target="_blank" rel="noopener noreferrer" data-track="whatsapp_click" data-track-location="footer">WhatsApp <Icon name="arrow-up-right" size={13} /></a>
               ) : (
                 <button type="button" class="is-pending footer-pending" data-pending="WhatsApp support" data-track="whatsapp_click" data-track-location="footer">WhatsApp</button>
-              )}
-            </li>
-            <li>
-              {email ? (
-                <a href={email}>{LINKS.email}</a>
-              ) : (
-                <span class="tbc" title="Placeholder — client to confirm">Email address</span>
               )}
             </li>
           </ul>

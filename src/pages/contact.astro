@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { LINKS, mailtoHref, whatsappHref } from '../config/links';
+import { LINKS, whatsappHref } from '../config/links';
 import { SUPPORT_HOURS } from '../config/site';
 import { breadcrumbLd, faqLd } from '../lib/seo';
 import Form from '../components/Form.astro';
@@ -8,7 +8,6 @@ import FaqAccordion from '../components/FaqAccordion.astro';
 import Cta from '../components/Cta.astro';
 import Icon from '../components/Icon.astro';
 
-const email = mailtoHref('Enquiry from the MBL website');
 const faqs = [
   { q: 'Is MBL a broker or an exchange?', a: 'No. MBL is a market media and community brand. Accounts are opened and managed directly with each platform, which is responsible for its own services and KYC.' },
   { q: 'Does MBL give investment advice?', a: 'No. MBL content is for education and information only and is not investment advice or a recommendation to buy or sell anything. [[Client to confirm MBL’s regulatory registration status, if any.]]' },
@@ -19,7 +18,7 @@ const ld = [breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Contact', path: 
 ---
 
 <BaseLayout
-  title="Contact MBL — WhatsApp, email & offer support"
+  title="Contact MBL — WhatsApp & offer support"
   description="Contact Market Breakout Live (MBL) for exclusive offers, account opening help, community access, collaborations and media enquiries. Fastest replies on WhatsApp."
   ogImage="/og/contact.png"
   jsonLd={ld}
@@ -49,15 +48,6 @@ const ld = [breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Contact', path: 
               <p>Exclusive offers, account help and claim status.</p>
             </div>
             <Cta href={whatsappHref()} variant="green" size="sm" icon="arrow-up-right" pendingLabel="WhatsApp support" track="whatsapp_click" trackData={{ location: 'contact_page' }}>Chat now</Cta>
-          </li>
-          <li class="way" data-reveal style="--d:80ms">
-            <span class="way__icon"><Icon name="mail" size={20} /></span>
-            <div class="way__text">
-              <p class="label">Email</p>
-              <h2 class="way__name">{email ? LINKS.email : <span class="tbc" title="Placeholder — client to confirm">support@…</span>}</h2>
-              <p>Collaborations, media and detailed queries.</p>
-            </div>
-            <Cta href={email} variant="ghost" size="sm" icon="arrow-up-right" pendingLabel="The support email address">Write</Cta>
           </li>
           <li class="way" data-reveal style="--d:140ms">
             <span class="way__icon"><Icon name="telegram" size={20} /></span>

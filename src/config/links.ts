@@ -28,9 +28,6 @@ export const LINKS = {
   /** TODO(client): Telegram handle or bot used to claim ELEFIN benefits (may equal `telegram`). */
   telegramClaims: 'https://t.me/MBLGoldBot' as LinkValue,
 
-  /** TODO(client): support email address. */
-  email: null as LinkValue,
-
   /** Other socials — shown only once a real URL is supplied. */
   instagram: null as LinkValue,
   x: null as LinkValue,
@@ -62,11 +59,6 @@ export function whatsappHref(message?: string): LinkValue {
   if (!WHATSAPP.number) return null;
   const text = encodeURIComponent(message ?? WHATSAPP.defaultMessage);
   return `https://wa.me/${WHATSAPP.number}?text=${text}`;
-}
-
-export function mailtoHref(subject?: string): LinkValue {
-  if (!LINKS.email) return null;
-  return `mailto:${LINKS.email}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
 }
 
 /** Social channels to display (only those with a real URL). */

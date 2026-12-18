@@ -53,6 +53,11 @@ const { partner: p } = Astro.props;
       }
     </ol>
 
+    <p class="steps__safe">
+      <Icon name="shield" size={16} />
+      MBL never asks for passwords, OTPs, PINs or recovery phrases.
+    </p>
+
   </div>
 </section>
 
@@ -76,11 +81,12 @@ const { partner: p } = Astro.props;
   .step__cta { padding-top: 0.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; }
   .step__cta :global(.btn) { white-space: normal; text-align: center; }
 
+  .steps__safe { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.8rem; font-size: 0.8125rem; color: var(--text-3); }
+  .steps__safe :global(svg) { flex: none; }
+
   @media (max-width: 900px) {
-    /* one compact list instead of three stacked cards */
-    .steps__list { grid-template-columns: minmax(0, 1fr); gap: 0; background: var(--c-ink-3); border: 1px solid var(--line); border-radius: 12px; }
-    .step { grid-template-columns: 1.6rem minmax(0, 1fr); padding: 0.8rem 0.9rem; background: none; border: 0; border-radius: 0; }
-    .step + .step { border-top: 1px solid var(--line); }
+    .steps__list { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+    .step { grid-template-columns: 1.8rem minmax(0, 1fr); padding: 0.8rem 0.9rem; }
     .step__num { font-size: 1.125rem; }
     .step__cta { padding-top: 0.35rem; }
     .step__text { font-size: 0.875rem; }

@@ -14,61 +14,49 @@ const { partner: p } = Astro.props;
 const terms = PARTNER_LINKS[p.slug]?.terms;
 const tone = p.category === 'gold-crypto' ? 'green' : 'red';
 const wide = p.offer.poster.ratio === '16/9';
-// Unconfirmed content is never shown as if it were an offer: pure placeholders are dropped
-// and replaced by a single quiet "coming soon" line.
-const pending = (v: string) => /^\s*\[\[.*\]\]\s*$/.test(v);
-const details = p.offer.details.filter((d) => !pending(d.value));
-const hasPendingDetails = details.length < p.offer.details.length;
-const benefits = (p.benefits?.items ?? []).filter((b) => !pending(b.title));
-const conditions = (p.conditions?.items ?? []).filter((c) => !pending(c));
-const hasPoster = !!p.offer.poster.src;
 ---
-<section id="offer" class:list={['section', 'section--tight', 'offer', hasPoster && 'offer--poster', wide && 'offer--wide']} aria-labelledby="offer-title">
+
+<section id="offer" class:list={['section', 'section--tight', 'offer', 'theme-ink-2', wide && 'offer--wide']} aria-labelledby="offer-title">
   <div class="container offer__grid">
-    {
-      hasPoster && (
-        <div class="offer__poster">
-          <PosterArt src={p.offer.poster.src} alt={p.offer.poster.alt} title="Campaign poster" partner={p.name} tone={tone} ratio={p.offer.poster.ratio} size="lg" seed={p.name.length + 3} />
-        </div>
-      )
-    }
+    <div class="offer__poster">
+      <PosterArt
+        src={p.offer.poster.src}
+        alt={p.offer.poster.alt}
+        title="Campaign poster"
+        partner={p.name}
+        tone={tone}
+        ratio={p.offer.poster.ratio}
+        size="lg"
+        seed={p.name.length + 3}
+      />
+    </div>
 
     <div class="offer__copy">
-      <div class="offer__head">
-        <h2 id="offer-title" class="display-m" set:html={rich(p.offer.heading)} />
-        <p class="offer__intro">{p.offer.intro}</p>
-      </div>
+      <h2 id="offer-title" class="display-m" set:html={rich(p.offer.heading)} />
+      <p class="body" >{p.offer.intro}</p>
+
+      <dl class="offer__details" >
+        {
+          p.offer.details.map((d) => (
+            <div>
+              <dt class="label">{d.label}</dt>
+              <dd set:html={rich(d.value)} />
+            </div>
+          ))
+        }
+      </dl>
 
       {
-        (details.length > 0 || hasPendingDetails) && (
-          <dl class="offer__details">
-            {details.map((d) => (
-              <div>
-                <dt>{d.label}</dt>
-                <dd set:html={rich(d.value)} />
-              </div>
-            ))}
-            {hasPendingDetails && (
-              <div class="offer__soon">
-                <dt>More</dt>
-                <dd>Eligibility and dates will be announced soon.</dd>
-              </div>
-            )}
-          </dl>
-        )
-      }
-
-      {
-        benefits.length > 0 && (
-          <div id="benefits" class="obenefits">
-            <p class="obenefits__lbl">Benefits</p>
+        p.benefits && (
+          <div id="benefits" class="obenefits" >
+            <p class="obenefits__lbl">Your MBL benefits</p>
             <ul role="list">
-              {benefits.map((b) => (
+              {p.benefits.items.map((b) => (
                 <li>
-                  <Icon name="check" size={14} />
+                  <Icon name="check" size={16} />
                   <span>
                     <strong set:html={rich(b.title)} />
-                    {!pending(b.body) && <span set:html={rich(b.body)} />}
+                    <span set:html={rich(b.body)} />
                   </span>
                 </li>
               ))}
@@ -79,15 +67,18 @@ const hasPoster = !!p.offer.poster.src;
 
       {
         p.conditions && (
-          <div id="conditions" class="conditions">
+          <div id="conditions" class="conditions" >
             <div class="conditions__head">
-              <h3 class="obenefits__lbl" set:html={rich(p.conditions.heading)} />
-              <p class="conditions__figure"><span class="conditions__value num-tab">{p.conditions.highlight.value}</span> <span>{p.conditions.highlight.label}</span></p>
+              <h3 class="display-xs" set:html={rich(p.conditions.heading)} />
+              <div class="conditions__figure">
+                <span class="conditions__value num-tab">{p.conditions.highlight.value}</span>
+                <span class="label">{p.conditions.highlight.label}</span>
+              </div>
             </div>
             <ul role="list" class="conditions__list">
-              {conditions.map((c) => (
+              {p.conditions.items.map((c) => (
                 <li>
-                  <Icon name="chevron-right" size={12} />
+                  <Icon name="chevron-right" size={14} />
                   <span set:html={rich(c)} />
                 </li>
               ))}
@@ -96,54 +87,55 @@ const hasPoster = !!p.offer.poster.src;
         )
       }
 
-      <p class="offer__foot">
+      <div class="offer__foot" >
         {terms && <Cta href={terms} variant="line" icon="arrow-up-right" sponsored>Read {p.name}’s terms</Cta>}
         <span class="micro">Benefits depend on verification and platform terms; they are not guaranteed.</span>
-      </p>
+      </div>
     </div>
   </div>
 </section>
 
 <style>
   .offer { background: var(--c-ink-2); scroll-margin-top: var(--header-h); }
-  .offer__grid { display: grid; gap: 1rem; }
-  .offer--poster .offer__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(1rem, 4vw, 2.5rem); align-items: start; }
-  .offer--poster.offer--wide .offer__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-  .offer__poster { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-  .offer__copy { display: grid; gap: 0.9rem; max-width: 46rem; }
-  .offer--poster .offer__copy { max-width: none; }
-  .offer__head { display: grid; gap: 0.2rem; }
-  .offer__intro { color: var(--text-2); font-size: 0.875rem; }
+  .offer__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
+  .offer--wide .offer__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .offer__poster { position: sticky; top: calc(var(--header-h) + 1rem); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .offer__copy { display: grid; gap: 0.85rem; }
+  .offer__copy .body { margin-top: -0.35rem; }
+  .offer__details { display: grid; border-top: 1px solid var(--line); }
+  .offer__details div { display: grid; grid-template-columns: minmax(6.5rem, 9rem) 1fr; gap: 0.9rem; padding: 0.65rem 0; border-bottom: 1px solid var(--line); }
+  .offer__details dt { font-weight: 600; color: var(--text-3); font-size: 0.8125rem; }
+  .offer__details dd { color: var(--c-ivory); font-size: 0.9375rem; line-height: 1.45; }
 
-  /* one compact block: OFFER / WHO CAN CLAIM / VALIDITY … as tight rows */
-  .offer__details { border: 1px solid var(--line); border-radius: 10px; background: var(--c-ink-3); }
-  .offer__details div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.75rem; padding: 0.6rem 0.85rem; }
-  .offer__details div + div { border-top: 1px solid var(--line); }
-  .offer__details dt { font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); padding-top: 0.2rem; }
-  .offer__details dd { font-size: 0.875rem; line-height: 1.45; color: var(--c-ivory); }
-  .offer__soon dd { color: var(--text-3); }
-
-  .obenefits, .conditions { display: grid; gap: 0.5rem; scroll-margin-top: calc(var(--header-h) + 1rem); }
-  .conditions { padding: 0.8rem 0.85rem; background: var(--c-ink-3); border: 1px solid var(--line); border-radius: 10px; }
+  .conditions, .obenefits { display: grid; gap: 0.7rem; padding: 0.9rem; background: var(--c-ink-3); border: 1px solid var(--line); border-radius: 12px; scroll-margin-top: calc(var(--header-h) + 1rem); }
+  .conditions { border-left: 3px solid var(--c-red); }
+  .obenefits { border-left: 3px solid var(--c-green); }
   .conditions:global(.is-flash), .obenefits:global(.is-flash) { animation: cflash 1.6s var(--ease); }
   @keyframes cflash { 0%, 40% { background: #2c2c2c; } }
-  .conditions__head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.2rem 1rem; }
-  .conditions__figure { font-size: 0.75rem; color: var(--text-3); }
-  .conditions__value { font-size: 1.125rem; font-weight: 600; color: var(--c-ivory); margin-right: 0.25rem; }
-  .obenefits__lbl { font-size: 0.9375rem; font-weight: 600; }
-  .conditions__list, .obenefits ul { display: grid; gap: 0.4rem; }
-  .conditions__list { font-size: 0.875rem; color: var(--text-2); }
-  .conditions__list li, .obenefits li { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem; line-height: 1.45; }
-  .conditions__list :global(svg) { margin-top: 0.3rem; color: var(--text-3); }
+  .conditions__head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--line); }
+  .conditions__figure { display: grid; justify-items: end; text-align: right; }
+  .conditions__value { font-weight: 600; font-size: clamp(1.5rem, 1.3rem + 1vw, 2.25rem); line-height: 1; color: var(--c-ivory); letter-spacing: -0.02em; }
+  .conditions__figure .label { font-size: 0.85rem; }
+  .conditions__list { display: grid; gap: 0.45rem; font-size: 0.9375rem; color: var(--text-2); }
+  .conditions__list li { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem; }
+  .conditions__list :global(svg) { margin-top: 0.3rem; color: var(--c-red-text); }
+
+  .obenefits__lbl, .conditions h3 { font-size: 0.9375rem; font-weight: 600; }
+  .obenefits ul { display: grid; gap: 0.75rem; }
+  .obenefits li { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; }
   .obenefits li :global(svg) { margin-top: 0.25rem; color: var(--c-green); }
-  .obenefits strong { font-size: 0.875rem; font-weight: 500; color: var(--c-ivory); }
-  .obenefits li > span > span { display: block; font-size: 0.8125rem; color: var(--text-3); }
-  .offer__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
+  .obenefits strong { display: block; font-size: 0.9375rem; color: var(--c-ivory); margin-bottom: 0.1rem; }
+  .obenefits li > span > span { font-size: 0.875rem; color: var(--text-2); line-height: 1.5; }
+  .offer__foot { display: grid; gap: 0.2rem; justify-items: start; }
 
   @media (max-width: 899px) {
-    .offer--poster .offer__grid, .offer--poster.offer--wide .offer__grid { grid-template-columns: 1fr; }
+    .offer__grid, .offer--wide .offer__grid { grid-template-columns: 1fr; gap: 1rem; }
+    .offer__poster { position: static; max-width: 420px; }
+    .offer--wide .offer__poster { max-width: none; }
   }
   @media (max-width: 560px) {
-    .offer__details div { grid-template-columns: 5.6rem 1fr; gap: 0.5rem; }
+    .offer__details div { grid-template-columns: 1fr; gap: 0.15rem; }
+    .conditions__head { flex-direction: column; align-items: flex-start; }
+    .conditions__figure { justify-items: start; text-align: left; }
   }
 </style>

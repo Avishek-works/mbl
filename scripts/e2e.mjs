@@ -247,6 +247,7 @@ for (const slug of ['lemonn', 'ind', 'elefin', 'shark-exchange']) {
   check('Risk disclosure: short line visible by default', /Returns are not guaranteed/.test(txt));
   await page.goto(`${base}/contact`, { waitUntil: 'networkidle' });
   check('Contact: Mon–Fri 9 AM–9 PM IST, no "Offer help"', /Monday – Friday: 9:00 AM – 9:00 PM IST/.test(await page.locator('body').innerText()) && !/offer help/i.test(await page.locator('body').innerText()));
+  check('No support-email entry on Contact/Footer', !/support@|mailto:/i.test(await page.content()) && !/email/i.test(await page.locator('.ways, footer').allInnerTexts().then((x) => x.join(' '))));
   check('Contact: WhatsApp link kept', (await page.locator('a[href^="https://wa.me/917620843618"]').count()) >= 1);
   for (const slug of ['lemonn', 'ind', 'elefin', 'shark-exchange']) {
     await page.goto(`${base}/partners/${slug}`, { waitUntil: 'networkidle' });
@@ -254,6 +255,8 @@ for (const slug of ['lemonn', 'ind', 'elefin', 'shark-exchange']) {
     check(`${slug}: no "Offer help"/"Need a hand" panel, FAQ kept`, !/offer help|need a (little|hand)/i.test(t) && (await page.locator('.faq__item').count()) >= 4);
     const prim = await page.locator('main .btn--primary, .phero .btn--primary').first().evaluate((e) => getComputedStyle(e).backgroundColor);
     check(`${slug}: in-page primary CTA red`, prim === 'rgb(220, 48, 56)', prim);
+    const lay = await page.locator('#offer').evaluate((e) => { const po = e.querySelector('.offer__poster'), co = e.querySelector('.offer__copy'); if (!po || !co) return null; const a = po.getBoundingClientRect(), b = co.getBoundingClientRect(); return { posterLeft: a.left < b.left, w: a.width, rows: e.querySelectorAll('.offer__details > div').length }; });
+    check(`${slug}: campaign poster restored, left of offer details (desktop)`, !!lay && lay.posterLeft && lay.w > 300 && lay.rows >= 3, JSON.stringify(lay));
     check(`${slug}: short risk + affiliate lines visible`, /Returns are not guaranteed/.test(t) && /affiliate links/.test(t));
     check(`${slug}: no unconfirmed [[ ]] placeholder shown as red TBC badge`, (await page.locator('.tbc').evaluateAll((els) => els.filter((e) => getComputedStyle(e, '::before').content !== 'none' && getComputedStyle(e, '::before').content !== 'normal').length)) === 0);
   }
