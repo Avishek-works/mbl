@@ -1,13 +1,13 @@
 ---
-import { LEGAL_NAV, NAV, SITE } from '../config/site';
-import { LINKS, confirmedSocials, mailtoHref, whatsappHref } from '../config/links';
+import { LEGAL_NAV, NAV, SITE, SUPPORT_HOURS } from '../config/site';
+import { LINKS, confirmedSocials, whatsappHref } from '../config/links';
 import { PARTNERS } from '../config/partners';
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import Cta from './Cta.astro';
+import RiskDisclosure from './RiskDisclosure.astro';
 
 const socials = confirmedSocials();
-const email = mailtoHref();
 const wa = whatsappHref();
 ---
 
@@ -16,9 +16,9 @@ const wa = whatsappHref();
   <div class="container">
     <div class="footer-top">
       <div class="footer-brand">
-        <a href="/" aria-label="Market Breakout Live — home" class="footer-logo"><Logo size="lg" /></a>
+        <a href="/" aria-label="Market Breakout Live — home" class="footer-logo"><Logo size="md" /></a>
         <p class="footer-tagline">
-          Live Indian market sessions, partner benefits and a free community — led by Ankit Jain and Srujan.
+          Live Indian market sessions, exclusive offers and a free trading community.
         </p>
         <div class="footer-ctas">
           <Cta href={LINKS.youtubeSubscribe} variant="ghost" size="sm" iconLeft="youtube" icon={null} track="youtube_click" trackData={{ location: 'footer' }}>Subscribe</Cta>
@@ -27,14 +27,14 @@ const wa = whatsappHref();
       </div>
 
       <nav class="footer-cols" aria-label="Footer">
-        <div class="footer-col">
+        <div class="footer-col footer-col--nav">
           <p class="label">Explore</p>
           <ul role="list">
             {NAV.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
           </ul>
         </div>
         <div class="footer-col">
-          <p class="label">Partners</p>
+          <p class="label">Explore brands</p>
           <ul role="list">
             {PARTNERS.map((p) => <li><a href={`/partners/${p.slug}`}>{p.name}</a></li>)}
           </ul>
@@ -56,13 +56,6 @@ const wa = whatsappHref();
                 <button type="button" class="is-pending footer-pending" data-pending="WhatsApp support" data-track="whatsapp_click" data-track-location="footer">WhatsApp</button>
               )}
             </li>
-            <li>
-              {email ? (
-                <a href={email}>{LINKS.email}</a>
-              ) : (
-                <span class="tbc" title="Placeholder — client to confirm">Email address</span>
-              )}
-            </li>
           </ul>
         </div>
         <div class="footer-col">
@@ -74,29 +67,10 @@ const wa = whatsappHref();
       </nav>
     </div>
 
-    <div class="footer-disclaimers">
-      <div>
-        <p class="label">Risk disclaimer</p>
-        <p>
-          Investments in the securities market are subject to market risks. Read all the related documents carefully
-          before investing. Trading in derivatives, commodities, gold and leveraged products carries a high risk of loss.
-          Crypto products and NFTs are unregulated and can be highly risky; there may be no regulatory recourse for any
-          loss from such transactions. Past performance is not indicative of future results.
-        </p>
-      </div>
-      <div>
-        <p class="label">Partner disclosure</p>
-        <p>
-          MBL content is for education and information only and is not investment advice. MBL partners with selected
-          platforms and may earn compensation when you open an account or transact through links on this site. Partner
-          offers are subject to each partner’s terms and are not guaranteed.
-          <a href="/disclosures">Read full disclosures</a>.
-        </p>
-      </div>
-    </div>
+    <div class="footer-disclaimers"><RiskDisclosure /></div>
 
     <div class="footer-base">
-      <p>© {SITE.year} {SITE.name}. All rights reserved.</p>
+      <p>© {SITE.year} {SITE.name}. All rights reserved. Support: {SUPPORT_HOURS}.</p>
       <p class="footer-base__note">Not a broker, exchange or investment adviser. <span class="tbc" title="Placeholder — client to confirm">Confirm regulatory status line</span></p>
     </div>
   </div>
@@ -105,31 +79,32 @@ const wa = whatsappHref();
 <style>
   .site-footer {
     position: relative;
-    background: #0c0d0e;
+    background: var(--c-ink-2);
     border-top: 1px solid var(--line);
-    padding-top: clamp(4rem, 8vw, 6.5rem);
-    padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+    padding-top: clamp(1.5rem, 4vw, 2.75rem);
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
     color: var(--text-2);
   }
   .footer-top {
     display: grid;
     grid-template-columns: minmax(0, 4.5fr) minmax(0, 7.5fr);
     gap: clamp(2.5rem, 6vw, 6rem);
-    padding-bottom: clamp(3rem, 6vw, 4.5rem);
+    padding-bottom: clamp(1.5rem, 4vw, 2.5rem);
   }
   .footer-logo { display: inline-block; text-decoration: none; }
-  .footer-tagline { margin-top: 1.5rem; max-width: 26em; font-size: 0.95rem; line-height: 1.65; }
+  .footer-tagline { margin-top: 1rem; max-width: 26em; font-size: 0.95rem; line-height: 1.65; }
   .footer-ctas { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.75rem; }
 
   .footer-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
-  .footer-col .label { margin-bottom: 1.1rem; color: var(--c-bronze); }
-  .footer-col ul { display: grid; gap: 0.7rem; }
+  .footer-col .label { margin-bottom: 0.4rem; color: var(--c-muted); }
+  .footer-col ul { display: grid; gap: 0; }
   .footer-col a, .footer-pending {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
+    min-height: 44px;
     padding: 0.1rem 0;
-    font-size: 0.9rem;
+    font-size: 1rem;
     color: var(--text-2);
     text-decoration: none;
     background: none;
@@ -140,27 +115,15 @@ const wa = whatsappHref();
   .footer-col a:hover, .footer-pending:hover { color: var(--c-ivory); }
   .footer-col .tbc { font-size: 0.85rem; }
 
-  .footer-disclaimers {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(1.5rem, 4vw, 4rem);
-    padding-block: 2rem;
-    border-top: 1px solid var(--line);
-    font-size: 0.78rem;
-    line-height: 1.7;
-    color: var(--text-3);
-  }
-  .footer-disclaimers .label { margin-bottom: 0.6rem; color: var(--text-2); }
-  .footer-disclaimers a { color: var(--text-2); }
-
+  .footer-disclaimers { padding-block: 1.25rem; border-top: 1px solid var(--line); }
   .footer-base {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0.75rem 2rem;
-    padding-top: 1.5rem;
+    gap: 0.5rem 2rem;
+    padding-top: 1.1rem;
     border-top: 1px solid var(--line);
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     color: var(--text-3);
   }
   .footer-base__note { display: inline-flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
@@ -169,7 +132,8 @@ const wa = whatsappHref();
     .footer-top { grid-template-columns: 1fr; }
   }
   @media (max-width: 680px) {
-    .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2.5rem; }
-    .footer-disclaimers { grid-template-columns: 1fr; }
+    .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1rem; }
+    .footer-col--nav, .footer-tagline { display: none; } /* already in the menu */
+    .footer-ctas { margin-top: 0.75rem; }
   }
 </style>

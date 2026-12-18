@@ -39,29 +39,29 @@ const path = Astro.url.pathname.replace(/\.html$/, '');
 </BaseLayout>
 
 <style>
-  .legal-hero { padding-top: calc(var(--header-h) + clamp(3rem, 7vw, 5rem)); padding-bottom: 2.5rem; border-bottom: 1px solid var(--line); }
-  .legal-hero .display-l { margin-top: 1.25rem; }
-  .legal-meta { margin-top: 1rem; font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.08em; color: var(--text-3); }
-  .legal-draft { margin-top: 1.75rem; max-width: 46em; padding: 0.9rem 1.1rem; font-size: 0.88rem; line-height: 1.55; color: var(--text-2); border-left: 2px solid var(--c-bronze); background: rgb(185 154 107 / 0.07); }
+  .legal-hero { padding-top: calc(var(--header-h) + clamp(1.25rem, 4vw, 2.5rem)); padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+  .legal-hero .display-l { margin-top: 0.5rem; }
+  .legal-meta { margin-top: 1rem; font-size: 0.875rem; color: var(--text-3); }
+  .legal-draft { margin-top: 1.75rem; max-width: 46em; padding: 0.9rem 1.1rem; font-size: 0.88rem; line-height: 1.55; color: var(--text-2); border-left: 2px solid var(--c-muted); background: rgb(165 165 165 / 0.07); }
   .legal-draft strong { color: var(--c-ivory); }
   .legal-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: clamp(2rem, 6vw, 6rem); }
   .legal-nav ul { position: sticky; top: calc(var(--header-h) + 2rem); display: grid; gap: 0.25rem; border-left: 1px solid var(--line); }
-  .legal-nav a { display: block; padding: 0.5rem 1rem; font-size: 0.88rem; color: var(--text-3); text-decoration: none; border-left: 1px solid transparent; margin-left: -1px; }
+  .legal-nav a { display: flex; align-items: center; min-height: 44px; padding: 0.5rem 1rem; font-size: 0.95rem; color: var(--text-3); text-decoration: none; border-left: 1px solid transparent; margin-left: -1px; }
   .legal-nav a:hover { color: var(--c-ivory); }
-  .legal-nav a[aria-current] { color: var(--c-ivory); border-left-color: var(--c-bronze); }
-  .prose { max-width: 46em; color: var(--text-2); line-height: 1.75; }
-  .prose :global(h2) { margin: 2.75rem 0 0.9rem; font-family: var(--f-display); font-size: 1.85rem; font-weight: 600; line-height: 1.15; color: var(--c-ivory); }
+  .legal-nav a[aria-current] { color: var(--c-ivory); border-left-color: var(--c-muted); }
+  .prose { max-width: 46em; color: var(--text-2); line-height: 1.7; font-size: 1rem; }
+  .prose :global(h2) { margin: 2.75rem 0 0.9rem; font-size: 1.5rem; font-weight: 600; line-height: 1.2; color: var(--c-ivory); }
   .prose :global(h2:first-child) { margin-top: 0; }
-  .prose :global(h3) { margin: 1.75rem 0 0.5rem; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-ivory); }
+  .prose :global(h3) { margin: 1.75rem 0 0.5rem; font-size: 1.05rem; font-weight: 600; color: var(--c-ivory); }
   .prose :global(p + p), .prose :global(p + ul), .prose :global(ul + p) { margin-top: 1em; }
   .prose :global(ul) { padding-left: 1.2rem; display: grid; gap: 0.45rem; }
-  .prose :global(li::marker) { color: var(--c-bronze); }
+  .prose :global(li::marker) { color: var(--c-muted); }
   .prose :global(a) { color: var(--c-ivory); }
   .prose :global(strong) { color: var(--c-ivory); }
   @media (max-width: 860px) {
     .legal-grid { grid-template-columns: 1fr; }
     .legal-nav ul { position: static; display: flex; flex-wrap: wrap; border-left: 0; gap: 0.5rem; }
     .legal-nav a { border: 1px solid var(--line); margin: 0; }
-    .legal-nav a[aria-current] { border-color: var(--c-bronze); }
+    .legal-nav a[aria-current] { border-color: var(--c-muted); }
   }
 </style>

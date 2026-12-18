@@ -1,6 +1,6 @@
-# Market Breakout Live: website (first draft)
+# Market Breakout Live: website
 
-This is a working prototype of the MBL website (round 2: usability refinement). It has 7 core pages and 3 legal pages.
+This is a working prototype of the MBL website (round 3: simplified, mobile-first, trading-inspired). It has 6 core pages and 3 legal pages.
 The forms, campaign status, market strip and analytics events all work.
 Every placeholder is visible on screen and listed below.
 
@@ -47,7 +47,7 @@ The only runtime dependencies are Astro and the self-hosted fonts.
 | Market strip symbols, market hours, exchange holidays | `src/config/market.ts` |
 | Form fields and validation (shared by browser and server) | `src/lib/forms/definitions.ts` |
 
-**Formatting in content strings:** `*word*` sets the word as an italic accent.
+**Formatting in content strings:** `*word*` sets the word in red (use sparingly).
 `[[text]]` marks a placeholder and shows a visible **TBC** tag.
 Set `showDraftMarkers: false` in `src/config/site.ts` once all content is final.
 
@@ -55,16 +55,14 @@ Set `showDraftMarkers: false` in `src/config/site.ts` once all content is final.
 
 | Image | Size |
 |---|---|
-| Founder portraits | 1600×2000 (4:5) |
-| Founders together (Our Journey hero) | 2400×1030 (21:9) |
 | Campaign posters | 1080×1350 (4:5), or 16:9 for IND |
 
 ### Campaign rules
 Status is worked out automatically from `status`, `startDate` and `endDate`.
 The visitor's browser checks it again, so an expired campaign disappears without a rebuild.
-When nothing is live, the homepage shows **"No live giveaways at the moment"** and a Join Telegram button.
+The homepage shows **one** featured item: a live offer first, then an upcoming one, then the latest ended one. With none at all it shows an empty state and a Join Telegram button. The `/offers` page lists current, upcoming and previous campaigns plus the photo/video highlights. Every card carries a LIVE / UPCOMING / ENDED label that the browser re-checks against the dates.
 
-To preview the empty state, add `?offers=empty` to the homepage URL.
+To preview the empty state, add `?offers=empty` to `/` or `/offers`.
 
 ---
 
@@ -72,24 +70,24 @@ To preview the empty state, add `?offers=empty` to the homepage URL.
 
 | Page | URL | Highlights |
 |---|---|---|
-| Home | `/` | In order: hero + market strip → **Partner Desk** (two category cards with large partner rows) → offers and giveaways (simple cards, empty state, swipeable highlights gallery) → On Air live section (Watch live / Watch latest videos) → community banner → channels and contact. The Long Game and Our Journey teaser were removed in round 2 (recoverable from git history). |
-| Our Journey | `/our-journey` | Editorial hero with the founders photo slot, 3 chapters (Investographer → MBL → community), How it started, Meet Ankit Jain, Meet Srujan, pillars, vision, YouTube and Telegram call to action |
-| Contact | `/contact` | Contact options (WhatsApp, email, Telegram, YouTube), support hours, partner help links, full contact form, compliance FAQ |
-| All partner pages | | Round 2: shorter hero, compact 3-step cards, poster + offer details + benefits + conditions grouped in one section, form-first claim layout on mobile, WhatsApp-led help with collapsed FAQs, full disclosures kept |
+| Home | `/` | Compact offer strip with one button → NIFTY market strip → **choose your market** (two tabs: Indian Markets → LEMONN, IND · Gold & Crypto → ELEFIN, SHARK EXCHANGE) → one featured offer + "View all offers" → Watch Live → community → help channels. About / Our Journey / The Long Game / Highlights archive are removed. |
+| Offers & Giveaways | `/offers` | Current offers, upcoming, previous giveaways (status re-checked in the browser), photos and videos gallery, empty state |
+| Contact | `/contact` | Contact options (WhatsApp, email, Telegram, YouTube), partner help links, full contact form |
+| All partner pages | | One dark theme; compact hero; 3 short steps; poster + offer details + benefits + conditions grouped; claim form; WhatsApp-led help with collapsed FAQs; full disclosures |
 | LEMONN | `/partners/lemonn` | 3 steps: account → offers → VIP club; poster area; help and FAQ |
-| IND | `/partners/ind` | 3 steps: account → benefits → **claim form** (server-validated, success modal) |
-| ELEFIN | `/partners/elefin` | Bronze Gold & Crypto styling; **campaign conditions with the US$50 figure**; benefits; guided **Telegram claim** |
+| IND | `/partners/ind` | 3 steps: account → claim benefits (**claim form**, server-validated, success modal) → join the community |
+| ELEFIN | `/partners/elefin` | **Campaign conditions with the US$50 minimum deposit**; benefits; guided **Telegram claim** |
 | SHARK EXCHANGE | `/partners/shark-exchange` | First-trade journey; **manual claim form** that blocks seed and recovery phrases |
 | Legal | `/privacy-policy`, `/terms-and-conditions`, `/disclosures` | Draft templates, clearly marked for legal review |
 | 404 | any unknown URL | Branded page |
 
 Every page also has:
-- the header with desktop dropdowns and a mobile menu drawer
+- a compact header (Home · Offers & Giveaways · Indian Markets · Gold & Crypto · Watch Live · Contact) and a simple mobile drawer
 - the LIVE / YouTube pill
-- the WhatsApp floating button, which moves clear of the market strip and the mobile bar
+- a **fixed bottom CTA** ("AVAIL OFFERS ↗" on the homepage and Offers page, "Open <brand> account ↗" on partner pages) — a full-width bar on mobile, a small pill on desktop; it hides while a form field is focused
+- the WhatsApp floating button, which sits at the right end of the bottom bar
 - the footer, with the risk disclaimer and partner disclosure
 
-Partner pages add a sticky "Open account" bar on mobile.
 
 ---
 
@@ -123,7 +121,7 @@ Partner pages add a sticky "Open account" bar on mobile.
 | `PUBLIC_SITE_URL` | **Required before launch.** Canonical URLs, sitemap and social image URLs currently use a placeholder domain. |
 | `FORM_SECRET` | A long random string. Signs the anti-spam tokens. |
 | `SUBMISSIONS_DRIVER`, `SUBMISSIONS_WEBHOOK_URL`, `SUBMISSIONS_WEBHOOK_SECRET` | Where form submissions go in production. |
-| `MARKET_PROVIDER=http`, `MARKET_FEED_URL`, `MARKET_FEED_TOKEN` | A licensed market feed. Until set, the strip shows **demo values clearly labelled "Demo values — not live data"**. Index data usually needs an exchange or vendor licence. |
+| `INDIA_PROVIDER`, `MARKET_FEED_URL`, `MARKET_FEED_TOKEN`, `TWELVEDATA_API_KEY` | Live ticker: crypto is connected (Binance, no key); gold needs a Twelve Data key; Indian indices need a licensed vendor. No demo data — unconfigured tiles say so. See `MARKET-DATA.md`. |
 | `PUBLIC_GA4_ID` | Google Analytics 4. |
 | `PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile spam check. Optional but recommended. |
 | `YOUTUBE_API_KEY`, `YOUTUBE_CHANNEL_ID` | Optional. Makes the header pill show "Live now" while the channel is live. |

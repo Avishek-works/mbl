@@ -24,6 +24,8 @@ export interface PartnerStep {
   body: string;
   note?: string;
   action: StepAction;
+  /** Optional secondary text link under the step button. */
+  extra?: { label: string; link: 'proCourse' };
 }
 
 export interface Faq {
@@ -69,14 +71,14 @@ export interface Partner {
 /** ELEFIN campaign condition — change here and it updates everywhere. */
 export const ELEFIN_MIN_DEPOSIT = 'US$50';
 
-const INDIA_RISK =
+export const INDIA_RISK =
   'Investments in the securities market are subject to market risks. Read all the related documents carefully before investing.';
-const CRYPTO_RISK =
+export const CRYPTO_RISK =
   'Crypto products and NFTs are unregulated and can be highly risky. There may be no regulatory recourse for any loss from such transactions.';
 const NOT_ADVICE =
   'MBL content is for education and information only and is not investment advice or a recommendation to buy or sell any product. [[Client to confirm MBL’s regulatory registration status, if any.]]';
 const OFFER_TERMS =
-  'Offers and benefits are subject to the partner’s terms, eligibility checks and availability, are not guaranteed, and may be changed or withdrawn without notice.';
+  'Offers and benefits are subject to the platform’s terms, eligibility checks and availability, are not guaranteed, and may be changed or withdrawn without notice.';
 const OVERSEAS =
   'Residents of India should make sure any transfer to an overseas platform complies with applicable law, including FEMA and the RBI’s Liberalised Remittance Scheme, and may refer to the RBI’s Alert List of unauthorised forex trading platforms.';
 
@@ -89,43 +91,44 @@ export const PARTNERS: Partner[] = [
     category: 'indian-markets',
     motif: 'arcs',
     seo: {
-      title: 'LEMONN × MBL — Open your account & unlock partner offers',
+      title: 'LEMONN × MBL — Open your account & unlock exclusive offers',
       description:
-        'Open your LEMONN account through Market Breakout Live, unlock current MBL partner offers and join the MBL VIP Trading Club. Terms apply.',
+        'Open your LEMONN account through Market Breakout Live, unlock current MBL exclusive offers and join the MBL VIP Trading Club. Terms apply.',
     },
     directory: {
-      summary: 'Partner offers + VIP Trading Club',
+      summary: 'Exclusive offers + VIP Trading Club',
       journey: ['Open account', 'Unlock offers', 'VIP club'],
     },
     hero: {
-      eyebrow: 'Indian Markets Partner',
+      eyebrow: 'Indian Markets',
       headline: 'Make your next market move *count.*',
-      sub: 'Open your LEMONN account through MBL to unlock partner offers and VIP Trading Club access.',
+      sub: 'Open your LEMONN account through MBL to unlock exclusive offers and VIP Trading Club access.',
       ctaLabel: 'Open LEMONN account',
-      included: ['Account opening on LEMONN’s official page', 'Current MBL partner offers', 'MBL VIP Trading Club access'],
+      included: ['Account opening on LEMONN’s official page', 'Current MBL exclusive offers', 'MBL VIP Trading Club access'],
     },
     stepsHeading: 'Three steps. *No guesswork.*',
     steps: [
       {
-        title: 'Open your account',
+        title: 'Open account',
         body: 'Sign up and complete KYC on LEMONN’s official page.',
         action: { kind: 'account', label: 'Open account' },
       },
       {
-        title: 'Unlock exclusive offers',
-        body: 'Your MBL partner offer applies once your account is active.',
-        action: { kind: 'scroll', label: 'View current offer', target: 'offer' },
+        title: 'Avail offers',
+        body: 'Your MBL offer applies once your account is active.',
+        action: { kind: 'scroll', label: 'View offer', target: 'offer' },
       },
       {
-        title: 'Join the VIP Trading Club',
+        title: 'Join VIP Trading Club',
         body: 'Get live discussion and session updates with the MBL community.',
         note: '[[Client to confirm VIP club eligibility rules.]]',
         action: { kind: 'link', label: 'Join the VIP club', link: 'vipClub' },
+        extra: { label: 'Pro Intraday Course', link: 'proCourse' },
       },
     ],
     offer: {
       heading: 'The current *LEMONN × MBL* campaign',
-      intro: 'Read the terms before you sign up.',
+      intro: 'Offer details and eligibility for LEMONN accounts opened through MBL.',
       poster: { src: null, alt: 'LEMONN × MBL campaign poster', ratio: '4/5' },
       details: [
         { label: 'Offer', value: '[[Offer details — to be confirmed by LEMONN / MBL]]' },
@@ -162,8 +165,8 @@ export const PARTNERS: Partner[] = [
       },
     ],
     disclosures: [
-      'MBL partners with LEMONN and may receive compensation when you open an account using links on this page.',
-      'LEMONN is solely responsible for its products, services, account opening and KYC. [[LEMONN’s regulatory registration details — to be provided by the partner.]]',
+      'MBL has an affiliate arrangement with LEMONN and may receive compensation when you open an account using links on this page.',
+      'LEMONN is solely responsible for its products, services, account opening and KYC. [[LEMONN’s regulatory registration details — to be provided by the platform.]]',
       INDIA_RISK,
       OFFER_TERMS,
       NOT_ADVICE,
@@ -187,7 +190,7 @@ export const PARTNERS: Partner[] = [
       journey: ['Open account', 'Explore benefits', 'Submit details'],
     },
     hero: {
-      eyebrow: 'Indian Markets Partner',
+      eyebrow: 'Indian Markets',
       headline: 'Open. Participate. *Unlock.*',
       sub: 'Open your IND account, check your MBL benefits and claim them with one short form.',
       ctaLabel: 'Open IND account',
@@ -196,19 +199,19 @@ export const PARTNERS: Partner[] = [
     stepsHeading: 'Your next market move *starts here.*',
     steps: [
       {
-        title: 'Open your account',
+        title: 'Open account',
         body: 'Sign up and complete KYC on IND’s official page.',
         action: { kind: 'account', label: 'Open account' },
       },
       {
-        title: 'Explore your MBL benefits',
-        body: 'See what the MBL community gets and what applies.',
-        action: { kind: 'scroll', label: 'See benefits', target: 'benefits' },
-      },
-      {
-        title: 'Submit your details',
+        title: 'Claim your benefits',
         body: 'Fill in a short form. We reply within 48 hours.',
         action: { kind: 'scroll', label: 'Go to claim form', target: 'claim' },
+      },
+      {
+        title: 'Join the community',
+        body: 'Learn and discuss with the free MBL Telegram community.',
+        action: { kind: 'link', label: 'Join Telegram', link: 'telegram' },
       },
     ],
     offer: {
@@ -268,8 +271,8 @@ export const PARTNERS: Partner[] = [
       },
     ],
     disclosures: [
-      'MBL partners with IND and may receive compensation when you open an account using links on this page.',
-      'IND is solely responsible for its products, services, account opening and KYC. [[IND’s regulatory registration details — to be provided by the partner.]]',
+      'MBL has an affiliate arrangement with IND and may receive compensation when you open an account using links on this page.',
+      'IND is solely responsible for its products, services, account opening and KYC. [[IND’s regulatory registration details — to be provided by the platform.]]',
       INDIA_RISK,
       OFFER_TERMS,
       'Details submitted through this page are used only to verify and process your benefit request. See our Privacy Policy.',
@@ -285,16 +288,16 @@ export const PARTNERS: Partner[] = [
     category: 'gold-crypto',
     motif: 'facets',
     seo: {
-      title: 'ELEFIN × MBL — Gold & crypto partner benefits',
+      title: 'ELEFIN × MBL — Gold & crypto MBL benefits',
       description:
-        'Open your ELEFIN account through Market Breakout Live, complete the eligible deposit and claim MBL partner benefits via Telegram. Eligibility and risk disclosures apply.',
+        'Open your ELEFIN account through Market Breakout Live, complete the eligible deposit and claim MBL MBL benefits via Telegram. Eligibility and risk disclosures apply.',
     },
     directory: {
       summary: 'Gold & BTC benefits + VIP club',
       journey: ['Open account', 'Eligible deposit', 'Claim on Telegram'],
     },
     hero: {
-      eyebrow: 'Gold & Crypto Partner',
+      eyebrow: 'Gold & Crypto',
       headline: 'Explore a world *beyond the markets.*',
       sub: 'Open an ELEFIN account for gold and crypto, make the eligible deposit and claim your MBL benefits.',
       ctaLabel: 'Open ELEFIN account',
@@ -303,19 +306,19 @@ export const PARTNERS: Partner[] = [
     stepsHeading: 'Your next move in *gold & crypto.*',
     steps: [
       {
-        title: 'Open your account',
+        title: 'Open account',
         body: 'Register and verify on ELEFIN’s official page.',
         action: { kind: 'account', label: 'Open account' },
       },
       {
-        title: 'Complete the eligible deposit',
-        body: `Deposit at least ${ELEFIN_MIN_DEPOSIT}. Read the conditions first — a deposit alone may not qualify.`,
+        title: 'Make your deposit',
+        body: `Minimum deposit ${ELEFIN_MIN_DEPOSIT}. Read the conditions first — a deposit alone may not qualify.`,
         action: { kind: 'scroll', label: 'Read the conditions', target: 'conditions' },
       },
       {
-        title: 'Claim your MBL benefits',
+        title: 'Claim Gold & BTC VIP Club',
         body: 'Message MBL on Telegram to claim your gold, BTC and VIP benefits.',
-        action: { kind: 'link', label: 'Claim via Telegram', link: 'telegramClaims' },
+        action: { kind: 'link', label: 'Claim on Telegram', link: 'telegramClaims' },
       },
     ],
     offer: {
@@ -390,8 +393,8 @@ export const PARTNERS: Partner[] = [
       },
     ],
     disclosures: [
-      'MBL partners with ELEFIN and may receive compensation when you register or deposit using links on this page.',
-      'ELEFIN is an international platform. [[ELEFIN’s regulatory status and jurisdiction — to be provided by the partner.]] It may not be regulated by Indian authorities, and Indian investor-protection mechanisms may not apply.',
+      'MBL has an affiliate arrangement with ELEFIN and may receive compensation when you register or deposit using links on this page.',
+      'ELEFIN is an international platform. [[ELEFIN’s regulatory status and jurisdiction — to be provided by the platform.]] It may not be regulated by Indian authorities, and Indian investor-protection mechanisms may not apply.',
       OVERSEAS,
       CRYPTO_RISK,
       'Trading gold, crypto and leveraged products carries a high risk of loss. Never trade with money you cannot afford to lose.',
@@ -408,7 +411,7 @@ export const PARTNERS: Partner[] = [
     category: 'gold-crypto',
     motif: 'fins',
     seo: {
-      title: 'SHARK EXCHANGE × MBL — First-trade partner benefits',
+      title: 'SHARK EXCHANGE × MBL — First-trade MBL benefits',
       description:
         'Open your SHARK EXCHANGE account through Market Breakout Live, complete your first qualifying trade and claim your MBL benefits with a short form. Risk disclosures apply.',
     },
@@ -417,7 +420,7 @@ export const PARTNERS: Partner[] = [
       journey: ['Open account', 'First trade', 'Claim benefits'],
     },
     hero: {
-      eyebrow: 'Gold & Crypto Partner',
+      eyebrow: 'Gold & Crypto',
       headline: 'Make your *first move.*',
       sub: 'Open your SHARK EXCHANGE account, complete your first trade and claim your MBL benefits.',
       ctaLabel: 'Open SHARK EXCHANGE account',
@@ -426,14 +429,14 @@ export const PARTNERS: Partner[] = [
     stepsHeading: 'Start your *exchange journey.*',
     steps: [
       {
-        title: 'Open your account',
+        title: 'Open account',
         body: 'Register and verify on the official page.',
         action: { kind: 'account', label: 'Open account' },
       },
       {
         title: 'Complete your first trade',
         body: 'Make a qualifying first trade. [[Minimum size and eligible pairs TBC.]]',
-        action: { kind: 'scroll', label: 'Read the terms', target: 'offer' },
+        action: { kind: 'scroll', label: 'See trade details', target: 'offer' },
       },
       {
         title: 'Claim your benefits',
@@ -493,8 +496,8 @@ export const PARTNERS: Partner[] = [
       },
     ],
     disclosures: [
-      'MBL partners with SHARK EXCHANGE and may receive compensation when you register or trade using links on this page.',
-      'SHARK EXCHANGE is an international platform. [[Regulatory status, registrations and jurisdiction — to be provided by the partner.]] It may not be regulated by Indian authorities, and Indian investor-protection mechanisms may not apply.',
+      'MBL has an affiliate arrangement with SHARK EXCHANGE and may receive compensation when you register or trade using links on this page.',
+      'SHARK EXCHANGE is an international platform. [[Regulatory status, registrations and jurisdiction — to be provided by the platform.]] It may not be regulated by Indian authorities, and Indian investor-protection mechanisms may not apply.',
       CRYPTO_RISK,
       'Gains on virtual digital assets may be subject to tax in India. Consult a qualified tax adviser.',
       OVERSEAS,
@@ -510,7 +513,7 @@ export const CATEGORIES: Record<CategoryId, { id: CategoryId; index: string; nam
     id: 'indian-markets',
     index: '01',
     name: 'Indian Markets',
-    description: 'Explore our Indian market partners and their exclusive benefits.',
+    description: 'Explore brands for the Indian stock market and their exclusive offers.',
     cta: 'Explore Indian Markets',
     tag: 'NSE · BSE',
   },
@@ -518,7 +521,7 @@ export const CATEGORIES: Record<CategoryId, { id: CategoryId; index: string; nam
     id: 'gold-crypto',
     index: '02',
     name: 'Gold & Crypto',
-    description: 'Discover international platforms and MBL partner benefits.',
+    description: 'Discover international platforms and MBL MBL benefits.',
     cta: 'Explore Gold & Crypto',
     tag: 'International',
   },

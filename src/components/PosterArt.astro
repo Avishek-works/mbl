@@ -10,7 +10,7 @@ interface Props {
   alt: string;
   title: string;
   partner?: string | null;
-  tone?: 'red' | 'bronze' | 'neutral';
+  tone?: 'red' | 'green' | 'neutral';
   ratio?: '4/5' | '1/1' | '16/9';
   size?: 'sm' | 'lg';
   seed?: number;
@@ -57,48 +57,44 @@ const { src, alt, title, partner, tone = 'neutral', ratio = '4/5', size = 'sm', 
     padding: clamp(1rem, 2.2vw, 1.6rem);
     background:
       radial-gradient(90% 60% at 85% 10%, var(--glow), transparent 65%),
-      repeating-linear-gradient(90deg, rgb(241 240 236 / 0.03) 0 1px, transparent 1px 48px),
-      linear-gradient(165deg, #252522 0%, #191a19 60%, #141515 100%);
+      repeating-linear-gradient(90deg, rgb(245 245 245 / 0.035) 0 1px, transparent 1px 48px),
+      linear-gradient(165deg, #262626 0%, #1a1a1a 60%, #141414 100%);
     outline: 1px solid var(--line-2);
     outline-offset: -1px;
   }
-  .poster--neutral { --glow: rgb(241 240 236 / 0.06); --acc: var(--c-beige); }
-  .poster--red { --glow: rgb(200 59 59 / 0.16); --acc: #e08b8b; }
-  .poster--bronze { --glow: rgb(185 154 107 / 0.2); --acc: var(--c-bronze); }
+  .poster--neutral { --glow: rgb(245 245 245 / 0.06); --acc: var(--c-ivory); }
+  .poster--red { --glow: rgb(220 48 56 / 0.16); --acc: #e08b8b; }
+  .poster--green { --glow: rgb(22 163 106 / 0.18); --acc: #2fcf8f; }
   .poster__chart { position: absolute; left: 0; right: 0; bottom: 22%; height: 40%; opacity: 0.9; z-index: -1; }
   .poster__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
-  .poster__brand { font-family: var(--f-mono); font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--acc); }
+  .poster__brand { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; color: var(--acc); }
   .poster__tag {
-    padding: 0.3rem 0.45rem;
-    font-family: var(--f-mono);
-    font-size: 0.55rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: rgb(185 154 107 / 0.95);
-    border: 1px dashed rgb(185 154 107 / 0.6);
+    padding: 0.25rem 0.5rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-3);
+    border: 1px dashed var(--line-2);
+    border-radius: 999px;
     white-space: nowrap;
   }
   .poster__body { align-self: end; padding-bottom: 1rem; }
   .poster__title {
-    font-family: var(--f-display);
     font-weight: 600;
-    font-size: clamp(1.5rem, 14cqi, 3.2rem);
-    line-height: 0.95;
-    letter-spacing: 0.01em;
+    font-size: clamp(1.5rem, 12cqi, 2.8rem);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
-  .poster__sub { margin-top: 0.5rem; font-family: var(--f-display); font-style: italic; font-size: 1.1rem; line-height: 1.25; color: var(--text-2); max-width: 16em; }
+  .poster__sub { margin-top: 0.4rem; font-size: 1rem; line-height: 1.3; color: var(--text-2); max-width: 16em; }
   .poster__foot {
     display: flex;
     justify-content: space-between;
-    padding-top: 0.7rem;
+    padding-top: 0.6rem;
     border-top: 1px solid var(--line-2);
-    font-family: var(--f-mono);
-    font-size: 0.55rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    font-size: 0.82rem;
+    font-weight: 600;
     color: var(--text-3);
   }
-  .poster--lg .poster__title { font-size: clamp(2.4rem, 13cqi, 5.5rem); }
-  .poster--lg .poster__sub { font-size: clamp(1.15rem, 1.6vw, 1.5rem); }
+  .poster--lg .poster__title { font-size: clamp(2rem, 11cqi, 3.8rem); }
+  .poster--lg .poster__sub { font-size: 1.15rem; }
 </style>

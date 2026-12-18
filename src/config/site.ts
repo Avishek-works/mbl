@@ -5,10 +5,10 @@ export const SITE = {
   shortName: 'MBL',
   /** Default meta description (≈150 chars). */
   description:
-    'Market Breakout Live (MBL) — live Indian stock market sessions, market analysis, partner benefits and a free trading community led by Ankit Jain and Srujan.',
+    'Market Breakout Live (MBL) — live Indian stock market sessions, market analysis, MBL benefits and a free trading community led by Ankit Jain and Srujan.',
   locale: 'en_IN',
   lang: 'en-IN',
-  themeColor: '#101112',
+  themeColor: '#101010',
   /** Default social sharing image (1200×630) in /public. */
   ogImage: '/og/default.png',
   /**
@@ -21,32 +21,25 @@ export const SITE = {
   year: new Date().getFullYear(),
 };
 
+/** Single source for support hours — used on Contact, Footer and brand FAQs. */
+export const SUPPORT_HOURS = 'Monday – Friday: 9:00 AM – 9:00 PM IST';
+
 export type NavItem = {
   label: string;
   href: string;
-  children?: { label: string; href: string; note?: string }[];
+  /** Mark the item active for these path prefixes (in addition to an exact match). */
+  match?: string[];
+  /** Brand pages shown in a dropdown / submenu under this item (partner slugs). */
+  brands?: ('lemonn' | 'ind' | 'elefin' | 'shark-exchange')[];
 };
 
+/** Primary navigation — kept short on purpose. */
 export const NAV: NavItem[] = [
   { label: 'Home', href: '/' },
-  { label: 'Offers & Giveaways', href: '/#offers' },
-  {
-    label: 'Indian Markets',
-    href: '/#indian-markets',
-    children: [
-      { label: 'LEMONN', href: '/partners/lemonn', note: 'Account opening · Offers · VIP club' },
-      { label: 'IND', href: '/partners/ind', note: 'Account opening · Benefits claim' },
-    ],
-  },
-  {
-    label: 'Gold & Crypto',
-    href: '/#gold-crypto',
-    children: [
-      { label: 'ELEFIN', href: '/partners/elefin', note: 'Gold & BTC benefits' },
-      { label: 'SHARK EXCHANGE', href: '/partners/shark-exchange', note: 'First-trade benefits' },
-    ],
-  },
-  { label: 'Our Journey', href: '/our-journey' },
+  { label: 'Offers & Giveaways', href: '/offers' },
+  { label: 'Indian Markets', href: '/#indian-markets', match: ['/partners/lemonn', '/partners/ind'], brands: ['lemonn', 'ind'] },
+  { label: 'Gold & Crypto', href: '/#gold-crypto', match: ['/partners/elefin', '/partners/shark-exchange'], brands: ['elefin', 'shark-exchange'] },
+  { label: 'Watch Live', href: '/#live' },
   { label: 'Contact', href: '/contact' },
 ];
 

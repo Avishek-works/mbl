@@ -1,62 +1,39 @@
 ---
 /**
- * SECTION 02 — slim Indian market strip.
- * Server-renders the configured provider's snapshot (demo by default, clearly
- * labelled), then the browser refreshes from /api/market.
+ * Live market strip: NIFTY 50 · BANK NIFTY · SENSEX · GOLD (XAU/USD) · BTC · ETH.
+ * Nothing is server-rendered from data (so no stale values get baked into the static page):
+ * the browser fills it from /api/market, upgrades crypto to a WebSocket, and flags
+ * closed / delayed / stale per asset. See MARKET-DATA.md.
  */
-import { MARKET_HOLIDAYS, MARKET_HOURS, MARKET_SYMBOLS } from '../config/market';
-import { getMarketSnapshot } from '../lib/market';
-import { direction, formatPct, formatPrice } from '../lib/market/format';
-import { formatIST, indianSession } from '../lib/market/session';
+import { MARKET_SYMBOLS } from '../config/market';
 
 interface Props {
   class?: string;
 }
 const { class: cls } = Astro.props;
-
-const snap = await getMarketSnapshot();
-const session = indianSession(new Date(), MARKET_HOURS, MARKET_HOLIDAYS);
-const byId = new Map(snap.quotes.map((q) => [q.id, q]));
-const mode = snap.unavailable ? 'unavailable' : snap.isDemo ? 'demo' : 'live';
-const stamp = snap.unavailable
-  ? 'Data temporarily unavailable'
-  : snap.isDemo
-    ? 'Demo values — not live data'
-    : `As of ${formatIST(snap.asOf ?? Date.now())}`;
 ---
 
-<div class:list={['ticker', cls]} data-ticker data-mode={mode} data-session={session.state} role="region" aria-label="Indian market snapshot">
-  <div class="container ticker__inner">
-    <div class="ticker__status">
-      <span class="ticker__state"><span class="ticker__dot" aria-hidden="true"></span><span data-session-label>{session.label}</span></span>
-      <span class="ticker__detail" data-session-detail>{session.detail}</span>
-    </div>
-
+<div class:list={['ticker', cls]} data-ticker data-state="loading" role="region" aria-label="Live market prices">
+  <div class="container">
     <ul class="ticker__list" role="list">
       {
-        MARKET_SYMBOLS.map((s) => {
-          const q = byId.get(s.id);
-          const dir = direction(q?.changePct ?? null);
-          return (
-            <li class="ticker__item" data-quote={s.id} data-dir={dir}>
-              <span class="ticker__label">{s.label}</span>
-              <span class="ticker__values">
-                <span class="ticker__price num-tab" data-price>{formatPrice(q?.price ?? null, s.dp, s.currency)}</span>
-                <span class="ticker__chg num-tab">
-                  <svg class="ticker__arrow" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.5 9 8.5H1z" /></svg>
-                  <span data-pct>{formatPct(q?.changePct ?? null)}</span>
-                </span>
-              </span>
-            </li>
-          );
-        })
+        MARKET_SYMBOLS.map((s) => (
+          <li class="tk" data-quote={s.id} data-group={s.group} data-dir="none" data-note-kind="loading">
+            <span class="tk__label">{s.label}{s.id === 'xauusd' && <span class="tk__sub"> XAU/USD</span>}</span>
+            <span class="tk__price num-tab" data-price>—</span>
+            <span class="tk__chg num-tab">
+              <svg class="tk__arrow" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.5 9 8.5H1z" /></svg>
+              <span data-pct>—</span>
+            </span>
+            <span class="tk__note" data-note>Loading…</span>
+          </li>
+        ))
       }
     </ul>
-
-    <div class="ticker__meta">
-      <span class="ticker__demo">Demo</span>
-      <span class="ticker__stamp" data-stamp>{stamp}</span>
-    </div>
+    <p class="ticker__foot" aria-live="polite">
+      <span class="ticker__market" data-market>&nbsp;</span>
+      <span class="ticker__conn"><span class="ticker__dot" aria-hidden="true"></span><span data-conn>Connecting…</span></span>
+    </p>
   </div>
 </div>
 
@@ -65,102 +42,55 @@ const stamp = snap.unavailable
 </script>
 
 <style>
-  .ticker {
-    position: relative;
-    z-index: 2;
-    background: rgb(23 24 23 / 0.92);
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-  }
-  .ticker__inner {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: clamp(1rem, 1.6vw, 1.75rem);
-    min-height: 76px;
-    padding-right: 4.5rem;
-  }
-  .ticker__status { display: grid; gap: 0.25rem; padding-right: 1.75rem; border-right: 1px solid var(--line); }
-  .ticker__state { display: inline-flex; align-items: center; gap: 0.55rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; }
-  .ticker__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c-muted); }
-  [data-session='open'] .ticker__dot { background: var(--c-up); box-shadow: 0 0 0 3px rgb(147 176 152 / 0.18); }
-  [data-session='pre-open'] .ticker__dot { background: var(--c-bronze); }
-  .ticker__detail { font-family: var(--f-mono); font-size: 0.62rem; letter-spacing: 0.08em; color: var(--text-3); white-space: nowrap; }
-
+  .ticker { background: var(--c-ink-2); border-block: 1px solid var(--line); }
   .ticker__list {
     display: flex;
-    gap: 0;
     overflow-x: auto;
-    scroll-snap-type: x mandatory;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--gutter);
     scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(to right, #000 92%, transparent);
-            mask-image: linear-gradient(to right, #000 92%, transparent);
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
   }
   .ticker__list::-webkit-scrollbar { display: none; }
-  @media (min-width: 1181px) { .ticker__list { -webkit-mask-image: none; mask-image: none; } }
-  .ticker__item {
+
+  .tk {
     flex: 1 0 auto;
     display: grid;
-    gap: 0.3rem;
-    padding: 0.2rem clamp(0.9rem, 1.4vw, 1.4rem);
+    grid-template-columns: auto auto;
+    grid-template-areas: 'label label' 'price chg' 'note note';
+    column-gap: 0.55rem;
+    align-content: center;
+    justify-content: start;
+    min-width: 152px;
+    height: 76px;
+    padding: 0 clamp(0.8rem, 1.4vw, 1.3rem);
     border-left: 1px solid var(--line);
     scroll-snap-align: start;
   }
-  .ticker__item:first-child { border-left: 0; padding-left: 0; }
-  .ticker__label { font-family: var(--f-mono); font-size: 0.62rem; letter-spacing: 0.16em; color: var(--text-3); white-space: nowrap; }
-  .ticker__values { display: flex; align-items: baseline; gap: 0.7rem; white-space: nowrap; }
-  .ticker__price { font-size: 1rem; font-weight: 650; letter-spacing: 0.01em; color: var(--c-ivory); }
-  .ticker__chg { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.76rem; font-weight: 600; color: var(--text-3); }
-  .ticker__arrow { width: 8px; height: 8px; fill: currentColor; }
-  [data-dir='up'] .ticker__chg { color: var(--c-up); }
-  [data-dir='down'] .ticker__chg { color: var(--c-down); }
-  [data-dir='down'] .ticker__arrow { transform: rotate(180deg); }
-  [data-dir='flat'] .ticker__arrow { display: none; }
+  .tk:first-child { border-left: 0; padding-left: 0; }
+  .tk__label { grid-area: label; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; color: var(--text-3); white-space: nowrap; }
+  .tk__sub { font-weight: 500; opacity: 0.8; }
+  .tk__price { grid-area: price; font-size: 1.05rem; font-weight: 600; color: var(--c-ivory); white-space: nowrap; }
+  .tk__chg { grid-area: chg; align-self: end; display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.82rem; font-weight: 600; color: var(--text-3); white-space: nowrap; padding-bottom: 1px; }
+  .tk__arrow { width: 8px; height: 8px; fill: currentColor; }
+  .tk[data-dir='up'] .tk__chg { color: #2fcf8f; }
+  .tk[data-dir='down'] .tk__chg { color: var(--c-red-text); }
+  .tk[data-dir='down'] .tk__arrow { transform: rotate(180deg); }
+  .tk[data-dir='flat'] .tk__arrow, .tk[data-dir='none'] .tk__arrow { display: none; }
+  .tk__note { grid-area: note; font-size: 0.7rem; color: var(--text-3); white-space: nowrap; line-height: 1.5; }
+  .tk[data-note-kind='live'] .tk__note::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 0.35rem; vertical-align: 1px; border-radius: 50%; background: var(--c-green); }
+  .tk[data-note-kind='stale'] .tk__note { color: var(--c-ivory); }
+  .tk[data-note-kind='stale'] .tk__price { color: var(--text-2); }
+  .tk[data-note-kind='stale'] .tk__note::before { content: '!'; display: inline-grid; place-items: center; width: 12px; height: 12px; margin-right: 0.35rem; font-size: 0.6rem; font-weight: 600; color: var(--c-ink); background: var(--c-ivory); border-radius: 50%; vertical-align: 1px; }
 
-  .ticker__meta { display: flex; align-items: center; gap: 0.7rem; padding-left: 1.75rem; border-left: 1px solid var(--line); }
-  .ticker__demo {
-    display: none;
-    padding: 0.3rem 0.45rem;
-    font-family: var(--f-mono);
-    font-size: 0.58rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--c-bronze);
-    border: 1px dashed rgb(185 154 107 / 0.65);
-  }
-  [data-mode='demo'] .ticker__demo { display: inline-block; }
-  .ticker__stamp { font-family: var(--f-mono); font-size: 0.62rem; letter-spacing: 0.06em; color: var(--text-3); max-width: 11em; line-height: 1.45; }
-  [data-mode='demo'] .ticker__price { color: var(--text-2); }
+  .ticker__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; padding: 0.45rem 0 0.6rem; border-top: 1px solid var(--line); font-size: 0.72rem; color: var(--text-3); }
+  .ticker__market { font-weight: 600; letter-spacing: 0.02em; color: var(--c-ivory); }
+  .ticker__conn { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .ticker__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c-muted); }
+  .ticker[data-state='live'] .ticker__dot { background: var(--c-green); }
+  .ticker[data-state='polling'] .ticker__dot { background: var(--c-ivory); }
+  .ticker[data-state='offline'] .ticker__dot { background: var(--c-red); }
 
-  @media (min-width: 721px) and (max-width: 1480px) {
-    [data-quote='finnifty'] { display: none; }
-  }
-  @media (max-width: 1180px) {
-    .ticker__inner { grid-template-columns: auto minmax(0, 1fr); row-gap: 0; padding-right: 0; }
-    .ticker__meta { grid-column: 1 / -1; padding: 0.55rem 0 0.7rem; border-left: 0; border-top: 1px solid var(--line); }
-    .ticker__stamp { max-width: none; }
-  }
-  @media (max-width: 720px) {
-    .ticker__inner { grid-template-columns: 1fr; gap: 0; }
-    .ticker__status {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0.75rem 0 0.6rem;
-      border-right: 0;
-      border-bottom: 1px solid var(--line);
-    }
-    .ticker__list { padding-block: 0.85rem; scroll-padding-inline: 0; }
-    .ticker__item { min-width: 152px; padding: 0 1.1rem; gap: 0.35rem; }
-    .ticker__label { font-size: 0.72rem; letter-spacing: 0.1em; color: var(--text-2); }
-    .ticker__values { flex-direction: column; align-items: flex-start; gap: 0.15rem; }
-    .ticker__price { font-size: 1.2rem; }
-    .ticker__chg { font-size: 0.85rem; }
-    .ticker__state { font-size: 0.78rem; }
-    .ticker__detail { font-size: 0.72rem; }
-    .ticker__stamp { font-size: 0.72rem; }
-    .ticker__meta { padding: 0.55rem 0 0.75rem; }
-  }
+  @media (max-width: 899px) { .tk { min-width: 140px; } }
 </style>

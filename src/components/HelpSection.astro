@@ -1,62 +1,27 @@
 ---
-/** Reusable help section for all partner pages: short intro, prominent WhatsApp CTA, compact FAQs. */
+/** Brand-page FAQ: compact, collapsed by default. (The old "help" intro panel was removed in round 5.) */
 import type { Faq } from '../config/partners';
-import { whatsappHref } from '../config/links';
-import { rich } from '../lib/text';
+import { SUPPORT_HOURS } from '../config/site';
 import FaqAccordion from './FaqAccordion.astro';
-import Cta from './Cta.astro';
 
 interface Props {
-  heading?: string;
-  intro?: string;
   faqs: Faq[];
-  partnerName?: string;
   partnerSlug?: string;
-  ctaLabel?: string;
 }
-const {
-  heading = 'Need a little *assistance?*',
-  intro = 'We help with account opening, benefits and community access.',
-  faqs,
-  partnerName,
-  partnerSlug,
-  ctaLabel = 'Chat with us on WhatsApp',
-} = Astro.props;
-
-const wa = whatsappHref(partnerName ? `Hi MBL team, I need help with ${partnerName}.` : undefined);
+const { faqs, partnerSlug } = Astro.props;
 ---
 
-<section id="help" class="section section--tight help theme-ink-2" aria-labelledby="help-title">
-  <div class="container help__grid">
-    <div class="help__intro">
-      <p class="eyebrow" data-reveal>Help &amp; support</p>
-      <h2 id="help-title" class="display-m" data-reveal style="--d:80ms" set:html={rich(heading)} />
-      <p class="body" data-reveal style="--d:140ms">{intro}</p>
-      <div class="help__cta" data-reveal style="--d:200ms">
-        <Cta href={wa} variant="primary" size="lg" iconLeft="whatsapp" icon="arrow-up-right" pendingLabel="WhatsApp support" track="whatsapp_click" trackData={{ location: 'help_section', partner: partnerSlug ?? '' }}>
-          {ctaLabel}
-        </Cta>
-        <p class="micro">Real people from the MBL team.</p>
-      </div>
-    </div>
-    <div class="help__faq" data-reveal style="--d:120ms">
-      <h3 class="help__faq-label">Common questions</h3>
-      <FaqAccordion faqs={faqs} name={`faq-${partnerSlug ?? 'general'}`} />
-    </div>
+<section id="help" class="section section--tight faq-sec" aria-labelledby="faq-title">
+  <div class="container container--narrow">
+    <h2 id="faq-title" class="display-s">Common questions</h2>
+    <FaqAccordion faqs={faqs} name={`faq-${partnerSlug ?? 'general'}`} />
+    <p class="micro faq-sec__hours">Support: {SUPPORT_HOURS}. <a href="/contact">Contact us</a></p>
   </div>
 </section>
 
 <style>
-  .help__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 7vw, 7rem); align-items: start; }
-  .help__intro { display: grid; gap: 1.2rem; justify-items: start; }
-  .help__cta { display: grid; gap: 0.6rem; justify-items: start; margin-top: 0.4rem; }
-  .help__cta :global(.btn) { min-height: 60px; padding-inline: 2rem; }
-  .help__faq-label { margin-bottom: 0.75rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-2); }
-  @media (max-width: 960px) {
-    .help__grid { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 520px) {
-    .help__cta { justify-items: stretch; }
-    .help__cta :global(.btn) { width: 100%; white-space: normal; }
-  }
+  .faq-sec { scroll-margin-top: var(--header-h); }
+  .faq-sec h2 { margin-bottom: 0.7rem; }
+  .faq-sec__hours { margin-top: 0.8rem; }
+  .faq-sec__hours a { color: var(--text-2); }
 </style>

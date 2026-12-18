@@ -1,0 +1,90 @@
+---
+/** Offers & Giveaways: current offers, upcoming, previous giveaways, and photo/video highlights. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CAMPAIGNS } from '../data/campaigns';
+import { LINKS } from '../config/links';
+import { effectiveStatus, type CampaignStatus } from '../lib/campaigns';
+import { breadcrumbLd } from '../lib/seo';
+import CampaignCard from '../components/home/CampaignCard.astro';
+import HighlightsGallery from '../components/home/HighlightsGallery.astro';
+import Cta from '../components/Cta.astro';
+import TrendMotif from '../components/TrendMotif.astro';
+
+const now = Date.now();
+const items = CAMPAIGNS.filter((c) => c.visible !== false).map((c) => ({ c, status: effectiveStatus(c, now) }));
+const groups: { status: CampaignStatus; id: string; title: string }[] = [
+  { status: 'live', id: 'current-offers', title: 'Current offers' },
+  { status: 'upcoming', id: 'upcoming-offers', title: 'Coming up' },
+  { status: 'completed', id: 'past-giveaways', title: 'Previous giveaways' },
+];
+const firstLive = items.find((x) => x.status === 'live');
+---
+
+<BaseLayout
+  title="Offers & Giveaways"
+  description="Current Market Breakout Live exclusive offers, upcoming campaigns and previous giveaways — with photos, videos and campaign highlights."
+  jsonLd={[breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Offers & Giveaways', path: '/offers' }], Astro.site)]}
+  bottomCta={{ label: 'Avail offers', href: firstLive ? `#offer-${firstLive.c.id}` : '#current-offers', mode: 'link', track: 'bottom_cta_click', trackData: { location: 'bottom_bar', target: 'active_offer' } }}
+>
+  <section class="ohead">
+    <div class="ohead__trend" aria-hidden="true"><TrendMotif /></div>
+    <div class="container ohead__inner">
+      <h1 class="display-l">Offers &amp; Giveaways</h1>
+      <p class="lead">Current exclusive offers, upcoming campaigns and past giveaways. Full terms are on each brand page.</p>
+    </div>
+  </section>
+
+  <div class="container offers-page" data-campaigns data-mode="list">
+    {
+      groups.map((g) => {
+        const list = items.filter((x) => x.status === g.status);
+        return (
+          <section id={g.id} class="ogroup" data-group={g.status} data-count={list.length} aria-labelledby={`${g.id}-title`} hidden={g.status !== 'live' && list.length === 0}>
+            <h2 id={`${g.id}-title`} class="display-s">{g.title}</h2>
+            <div class="ogroup__list" data-group-list>
+              {list.map(({ c, status }, i) => <CampaignCard campaign={c} status={status} index={i} />)}
+            </div>
+            {g.status === 'live' && (
+              <div class="oempty" data-group-empty hidden={list.length > 0}>
+                <h3 class="display-xs">No live offers right now</h3>
+                <p class="body">New offers and giveaways are coming soon. Join Telegram to hear first.</p>
+                <div class="oempty__cta">
+                  <Cta href={LINKS.telegram} variant="primary" iconLeft="telegram" icon={null} pendingLabel="The Telegram community link" track="telegram_join_click" trackData={{ location: 'offers_page_empty' }}>
+                    Join free Telegram
+                  </Cta>
+                  <Cta href="/#partners" variant="ghost">Browse exclusive offers</Cta>
+                </div>
+              </div>
+            )}
+          </section>
+        );
+      })
+    }
+  </div>
+
+  <section id="highlights" class="section section--tight" aria-labelledby="highlights-title">
+    <div class="container">
+      <HighlightsGallery />
+    </div>
+  </section>
+
+  <script>
+    import '../scripts/campaigns';
+  </script>
+</BaseLayout>
+
+<style>
+  .ohead { position: relative; overflow: hidden; padding: calc(var(--header-h) + clamp(1.5rem, 4vw, 2.75rem)) 0 clamp(1.25rem, 3vw, 2rem); border-bottom: 1px solid var(--line); background: var(--c-ink-2); }
+  .ohead__trend { position: absolute; right: 0; bottom: 0; width: min(50%, 520px); height: 80%; color: var(--c-green); opacity: 0.16; -webkit-mask-image: linear-gradient(to left, #000 25%, transparent); mask-image: linear-gradient(to left, #000 25%, transparent); }
+  .ohead__inner { position: relative; display: grid; gap: 0.6rem; }
+  .offers-page { display: grid; gap: clamp(1.75rem, 4vw, 2.5rem); padding-block: clamp(1.5rem, 4vw, 2.5rem); }
+  .ogroup { display: grid; gap: 0.9rem; scroll-margin-top: calc(var(--header-h) + 0.75rem); }
+  .ogroup__list { display: grid; gap: 1rem; }
+  .ogroup__list :global(.campaign) { scroll-margin-top: calc(var(--header-h) + 0.75rem); }
+  .oempty { display: grid; gap: 0.75rem; justify-items: start; padding: clamp(1.25rem, 3vw, 2rem); background: var(--c-ink-3); border: 1px solid var(--line); border-radius: 14px; }
+  .oempty__cta { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  @media (max-width: 520px) {
+    .oempty__cta { display: grid; width: 100%; }
+    .oempty__cta :global(.btn) { width: 100%; }
+  }
+</style>

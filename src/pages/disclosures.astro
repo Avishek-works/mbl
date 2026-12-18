@@ -1,17 +1,19 @@
 ---
 import LegalLayout from '../layouts/LegalLayout.astro';
 import { PARTNERS, CATEGORIES } from '../config/partners';
+import { AFFILIATE_SHORT, RISK_SHORT } from '../config/legal';
 ---
 
-<LegalLayout title="Disclosures" description="Partner and affiliate disclosures, risk disclaimers and important information about Market Breakout Live (MBL)." updated="[Date of approval]">
-  <h2>Partner & affiliate relationships</h2>
+<LegalLayout title="Disclosures" description="Affiliate disclosures, risk disclaimers and important information about Market Breakout Live (MBL)." updated="[Date of approval]">
+  <h2 id="affiliate">Affiliate relationships</h2>
+  <p>{AFFILIATE_SHORT}</p>
   <p>
-    MBL partners with the platforms below. When you open an account, deposit or transact through links on this website,
-    MBL may receive compensation from the partner. This does not change the price you pay. Our partner relationships do
-    not mean MBL endorses every product a partner offers.
+    MBL has an affiliate arrangement with the platforms below. When you open an account, deposit or transact through links on this website,
+    MBL may receive compensation from the platform. This does not change the price you pay. Our affiliate relationships do
+    not mean MBL endorses every product a platform offers.
   </p>
   <ul>
-    {PARTNERS.map((p) => <li><strong>{p.name}</strong> — {CATEGORIES[p.category].name} partner</li>)}
+    {PARTNERS.map((p) => <li><strong>{p.name}</strong> — {CATEGORIES[p.category].name}</li>)}
   </ul>
 
   <h2>MBL’s role</h2>
@@ -22,7 +24,8 @@ import { PARTNERS, CATEGORIES } from '../config/partners';
     Content is for education and information only and is not investment advice.
   </p>
 
-  <h2>Market risk</h2>
+  <h2 id="risk">Market risk</h2>
+  <p><strong>{RISK_SHORT}</strong></p>
   <p>
     Investments in the securities market are subject to market risks. Read all the related documents carefully before
     investing. Trading in equity derivatives, commodities, gold and leveraged products carries a high risk of loss and is
@@ -37,7 +40,7 @@ import { PARTNERS, CATEGORIES } from '../config/partners';
 
   <h2>International platforms</h2>
   <p>
-    Some partners (Gold &amp; Crypto category) are international platforms that may not be regulated by Indian authorities;
+    Some platforms (Gold &amp; Crypto category) are international platforms that may not be regulated by Indian authorities;
     Indian investor-protection mechanisms may not apply. Residents of India should ensure any transfer to an overseas
     platform complies with applicable law, including FEMA and the RBI’s Liberalised Remittance Scheme, and may refer to
     the RBI’s Alert List of unauthorised forex trading platforms. Availability may vary by jurisdiction.
@@ -45,8 +48,8 @@ import { PARTNERS, CATEGORIES } from '../config/partners';
 
   <h2>Offers & giveaways</h2>
   <p>
-    Offers are subject to each partner’s terms, eligibility checks and availability and are not guaranteed entitlements.
-    Campaign timings on this website are informational; the partner’s terms prevail.
+    Offers are subject to each brand’s terms, eligibility checks and availability and are not guaranteed entitlements.
+    Campaign timings on this website are informational; the platform’s terms prevail.
   </p>
 
   <h2>Testimonials & results</h2>
@@ -57,7 +60,6 @@ import { PARTNERS, CATEGORIES } from '../config/partners';
 
   <h2>Market data</h2>
   <p>
-    Market figures shown on this website may be delayed, indicative or demonstration values, as labelled. Do not use them
-    for trading decisions.
+    Market prices shown in the strip at the top of the home page come from third-party data providers. They may be delayed, may occasionally be unavailable, and are labelled as live, delayed, closed or stale. They are for general information only — do not use them for trading decisions.
   </p>
 </LegalLayout>

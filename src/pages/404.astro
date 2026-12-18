@@ -5,7 +5,7 @@ import Cta from '../components/Cta.astro';
 ---
 
 <BaseLayout title="Page not found" description="This page could not be found." noindex>
-  <section class="nf grain">
+  <section class="nf">
     <div class="nf__chart" aria-hidden="true"><BreakoutChart variant="flat" seed={404} level={0.4} labels={false} /></div>
     <div class="container nf__inner">
       <p class="eyebrow">Error 404</p>
@@ -13,7 +13,7 @@ import Cta from '../components/Cta.astro';
       <p class="lead">The page you were looking for has moved or never existed. Let’s get you back to the desk.</p>
       <div class="nf__ctas">
         <Cta href="/" variant="ivory">Back to home</Cta>
-        <Cta href="/#partners" variant="ghost" icon="arrow-right">Partner benefits</Cta>
+        <Cta href="/#partners" variant="ghost" icon="arrow-right">MBL benefits</Cta>
       </div>
     </div>
   </section>

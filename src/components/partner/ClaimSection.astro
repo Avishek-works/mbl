@@ -16,20 +16,19 @@ const c = p.claim;
 
 {
   c.kind !== 'none' && (
-    <section id="claim" class="section section--tight claim theme-paper" aria-labelledby="claim-title">
+    <section id="claim" class="section section--tight claim" aria-labelledby="claim-title">
       <div class="container claim__grid">
         <header class="claim__head">
-          <p class="eyebrow" data-reveal>Step 03 · Claim</p>
-          <h2 id="claim-title" class="display-m" data-reveal style="--d:80ms" set:html={rich(c.heading)} />
-          <p class="body" data-reveal style="--d:140ms">{c.intro}</p>
+          <h2 id="claim-title" class="display-m" set:html={rich(c.heading)} />
+          <p class="body">{c.intro}</p>
         </header>
 
         {c.kind === 'form' ? (
-          <div class="claim__card" data-reveal="fade" style="--d:120ms">
-            <Form id={c.formId} tone="paper" note="Used only to verify your request. Never shared publicly." />
+          <div class="claim__card">
+            <Form id={c.formId} note="Used only to verify your request. Never shared publicly." />
           </div>
         ) : (
-          <div class="claim__card" data-reveal="fade" style="--d:120ms">
+          <div class="claim__card">
             <ol class="claim__steps" role="list">
               {c.steps.map((s, i) => (
                 <li>
@@ -39,7 +38,7 @@ const c = p.claim;
               ))}
             </ol>
             <div class="claim__ctas">
-              <Cta href={LINKS.telegramClaims ?? LINKS.telegram} variant="ink" size="lg" iconLeft="telegram" icon="arrow-up-right" pendingLabel="The Telegram claims link" track="telegram_join_click" trackData={{ location: `claim_${p.slug}`, partner: p.slug }}>
+              <Cta href={LINKS.telegramClaims ?? LINKS.telegram} variant="primary" iconLeft="telegram" icon="arrow-up-right" pendingLabel="The Telegram claims link" track="telegram_join_click" trackData={{ location: `claim_${p.slug}`, partner: p.slug }}>
                 Claim via Telegram
               </Cta>
               <Cta href={whatsappHref(`Hi MBL team, I need help claiming my ${p.name} benefits.`)} variant="line" iconLeft="whatsapp" icon={null} pendingLabel="WhatsApp support" track="whatsapp_click" trackData={{ location: `claim_${p.slug}` }}>
@@ -49,7 +48,7 @@ const c = p.claim;
           </div>
         )}
 
-        <aside class="claim__aside" data-reveal style="--d:200ms">
+        <aside class="claim__aside">
           {c.kind === 'form' && (
             <div class="claim__next">
               <p class="claim__lbl">What happens next</p>
@@ -76,46 +75,28 @@ const c = p.claim;
 }
 
 <style>
-  .claim { scroll-margin-top: var(--header-h); }
+  .claim { scroll-margin-top: var(--header-h); background: var(--c-ink-2); }
   .claim__grid {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     grid-template-areas: 'head card' 'aside card';
     grid-template-rows: auto 1fr;
-    gap: 1.75rem clamp(2.5rem, 6vw, 6rem);
+    gap: 1.25rem clamp(1.5rem, 5vw, 4rem);
     align-items: start;
   }
-  .claim__head { grid-area: head; display: grid; gap: 1.1rem; }
-  .claim__card {
-    grid-area: card;
-    display: grid;
-    gap: 1.5rem;
-    padding: clamp(1.25rem, 3.5vw, 2.5rem);
-    background: #f8f7f3;
-    border: 1px solid var(--line-2);
-    border-top: 2px solid var(--p-ink-accent, var(--c-red));
-  }
-  .claim__aside { grid-area: aside; display: grid; gap: 1.5rem; }
-  .claim__lbl { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-2); margin-bottom: 0.6rem; }
-  .claim__next ol, .claim__steps { display: grid; border-top: 1px solid var(--line-2); }
-  .claim__next li, .claim__steps li { display: grid; grid-template-columns: 2.25rem 1fr; gap: 0.6rem; padding: 0.85rem 0; border-bottom: 1px solid var(--line); font-size: 0.98rem; color: var(--text-2); line-height: 1.5; }
-  .claim__n { font-family: var(--f-mono); font-size: 0.76rem; color: var(--accent); padding-top: 0.2rem; }
-  .claim__safe {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.75rem;
-    padding: 1rem 1.1rem;
-    font-size: 0.92rem;
-    line-height: 1.5;
-    color: var(--text-2);
-    background: rgb(122 95 56 / 0.07);
-    border-left: 2px solid var(--c-bronze-ink);
-  }
-  .claim__safe :global(svg) { color: var(--c-bronze-ink); margin-top: 0.1rem; }
+  .claim__head { grid-area: head; display: grid; gap: 0.6rem; }
+  .claim__card { grid-area: card; display: grid; gap: 1.25rem; padding: clamp(1rem, 3vw, 1.75rem); background: var(--c-ink-3); border: 1px solid var(--line); border-radius: 12px; }
+  .claim__aside { grid-area: aside; display: grid; gap: 1rem; }
+  .claim__lbl { font-size: 0.9375rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .claim__next ol, .claim__steps { display: grid; }
+  .claim__next li, .claim__steps li { display: grid; grid-template-columns: 2rem 1fr; gap: 0.5rem; padding: 0.45rem 0; border-bottom: 1px solid var(--line); font-size: 0.875rem; color: var(--text-2); line-height: 1.45; }
+  .claim__n { font-weight: 600; color: var(--p-accent); font-variant-numeric: tabular-nums; }
+  .claim__safe { display: grid; grid-template-columns: auto 1fr; gap: 0.7rem; padding: 0.9rem 1rem; font-size: 0.8125rem; line-height: 1.5; color: var(--text-2); background: var(--c-ink-3); border: 1px solid var(--line); border-radius: 10px; }
+  .claim__safe :global(svg) { color: var(--c-red-text); margin-top: 0.1rem; }
   .claim__safe strong { color: var(--text); }
-  .claim__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
-  @media (max-width: 960px) {
-    .claim__grid { grid-template-columns: 1fr; grid-template-areas: 'head' 'card' 'aside'; grid-template-rows: none; gap: 1.5rem; }
+  .claim__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+  @media (max-width: 899px) {
+    .claim__grid { grid-template-columns: 1fr; grid-template-areas: 'head' 'card' 'aside'; grid-template-rows: none; gap: 1rem; }
   }
   @media (max-width: 520px) {
     .claim__ctas { display: grid; justify-items: center; }

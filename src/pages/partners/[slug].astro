@@ -12,7 +12,7 @@ import StepJourney from '../../components/partner/StepJourney.astro';
 import OfferSection from '../../components/partner/OfferSection.astro';
 import ClaimSection from '../../components/partner/ClaimSection.astro';
 import Disclosures from '../../components/partner/Disclosures.astro';
-import MobileCtaBar from '../../components/partner/MobileCtaBar.astro';
+import { resolveAction } from '../../components/partner/actions';
 import HelpSection from '../../components/HelpSection.astro';
 
 export function getStaticPaths() {
@@ -35,34 +35,27 @@ const ld = [
   ),
   faqLd(p.faqs.map((f) => ({ q: plain(f.q), a: plain(f.a) }))),
 ];
+const bar = resolveAction(p, { kind: 'account', label: 'Open account' }, 'bottom_bar');
 ---
 
-<BaseLayout title={p.seo.title} fullTitle description={p.seo.description} ogImage={`/og/${p.slug}.png`} jsonLd={ld} bodyClass={`partner partner--${p.category}`}>
+<BaseLayout
+  title={p.seo.title}
+  fullTitle
+  description={p.seo.description}
+  ogImage={`/og/${p.slug}.png`}
+  jsonLd={ld}
+  bodyClass={`partner partner--${p.category}`}
+  bottomCta={{ label: 'Open account', href: bar.href, mode: 'link', external: true, pendingLabel: bar.pendingLabel, track: bar.track, trackData: bar.trackData }}
+>
   <PartnerHero partner={p} />
   <StepJourney partner={p} />
   <OfferSection partner={p} />
   <ClaimSection partner={p} />
-  <HelpSection
-    heading={p.help.heading}
-    intro={p.help.intro}
-    faqs={p.faqs}
-    partnerName={p.name}
-    partnerSlug={p.slug}
-    ctaLabel={p.slug === 'lemonn' ? 'Chat with MBL support' : 'Chat with us on WhatsApp'}
-  />
+  <HelpSection faqs={p.faqs} partnerSlug={p.slug} />
   <Disclosures partner={p} />
-  <MobileCtaBar partner={p} slot="after-footer" />
 </BaseLayout>
 
 <style is:global>
-  .partner--indian-markets {
-    --p-accent: var(--c-red);
-    --p-glow: rgb(200 59 59 / 0.1);
-    --p-ink-accent: var(--c-red);
-  }
-  .partner--gold-crypto {
-    --p-accent: var(--c-bronze);
-    --p-glow: rgb(185 154 107 / 0.14);
-    --p-ink-accent: var(--c-bronze-ink);
-  }
+  .partner--indian-markets { --p-accent: var(--c-red); }
+  .partner--gold-crypto { --p-accent: var(--c-green); }
 </style>

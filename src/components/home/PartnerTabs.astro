@@ -1,0 +1,137 @@
+---
+/**
+ * The most important section: a two-tab market selector.
+ * Indian Markets → LEMONN, IND   ·   Gold & Crypto → ELEFIN, SHARK EXCHANGE.
+ * Without JavaScript both panels are simply stacked (progressive enhancement).
+ */
+import { CATEGORIES, partnersIn, type CategoryId } from '../../config/partners';
+import { CAMPAIGNS } from '../../data/campaigns';
+import { effectiveStatus } from '../../lib/campaigns';
+import BrandLogo from '../BrandLogo.astro';
+import { BRAND_LOGOS } from '../../config/brands';
+import Icon from '../Icon.astro';
+
+const cats: CategoryId[] = ['indian-markets', 'gold-crypto'];
+const now = Date.now();
+const liveFor = (slug: string) => CAMPAIGNS.some((c) => c.partner === slug && c.visible !== false && effectiveStatus(c, now) === 'live');
+---
+
+<section id="partners" class="section partners" aria-labelledby="partners-title" data-tabs>
+  <div class="container">
+    <header class="partners__head">
+      <h2 id="partners-title" class="display-m">Explore brands</h2>
+      <p class="lead">Choose a market, then a brand to open an account and avail your MBL offer.</p>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Market category">
+      {
+        cats.map((id, i) => (
+          <button class="tab" role="tab" type="button" id={`tab-${id}`} aria-controls={`panel-${id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={id} data-track="partner_tab_click" data-track-category={id}>
+            <span class="tab__name">{CATEGORIES[id].name}</span>
+            <span class="tab__sub">{partnersIn(id).map((p) => p.name).join(' · ')}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    {
+      cats.map((id, i) => (
+        <div class="panel" role="tabpanel" id={`panel-${id}`} aria-labelledby={`tab-${id}`} data-panel={id} tabindex="0" hidden={i !== 0 ? true : undefined}>
+          <span id={id} class="panel__anchor" aria-hidden="true"></span>
+          <ul class="brands" role="list">
+            {partnersIn(id).map((p) => (
+              <li class="brand-card">
+                <div class="brand-card__id">
+                  <BrandLogo slug={p.slug} h={48} />
+                  <div class="brand-card__text">
+                    <h3 class:list={['brand-card__name', BRAND_LOGOS[p.slug].kind === 'wordmark' && 'sr-only']}>{p.name}</h3>
+                    {liveFor(p.slug) && (
+                      <span class="tag tag--live"><span class="dot" aria-hidden="true" />Live offer</span>
+                    )}
+                  </div>
+                </div>
+                <p class="brand-card__sum">{p.directory.summary}</p>
+                <a class="btn btn--primary btn--sm brand-card__btn" href={`/partners/${p.slug}`} data-track="partner_card_click" data-track-partner={p.slug}>
+                  <span>Avail offer</span>
+                  <Icon name="arrow-right" size={16} />
+                  <span class="sr-only"> — {p.name}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+
+    <p class="micro partners__note">
+      Links may be affiliate links — MBL may earn a commission. Offers follow each brand’s terms.
+      <a href="/disclosures">Disclosures</a>
+    </p>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/tabs';
+</script>
+
+<style>
+  .partners { scroll-margin-top: var(--header-h); }
+  .partners__head { display: grid; gap: 0.4rem; margin-bottom: 1.1rem; }
+
+  .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem; padding: 0.3rem; background: var(--c-ink-2); border: 1px solid var(--line); border-radius: 12px; }
+  .tab {
+    display: grid;
+    gap: 0.1rem;
+    align-content: center;
+    min-height: 52px;
+    padding: 0.45rem 0.75rem;
+    text-align: center;
+    color: var(--text-3);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .tab:hover { background: var(--c-ink-3); color: #fff; }
+  .tab[aria-selected='true'] { background: var(--c-ink-4); color: #fff; box-shadow: inset 0 -2px 0 var(--c-red); }
+  .tab__name { font-size: 0.95rem; font-weight: 600; line-height: 1.2; }
+  .tab__sub { font-size: 0.75rem; font-weight: 400; opacity: 0.85; }
+  @media (max-width: 600px) { .tab__sub { display: none; } .tab { min-height: 48px; } }
+
+  .panel { position: relative; margin-top: 0.85rem; }
+  .panel__anchor { position: absolute; top: -5rem; }
+  .js .panel:not([hidden]) { animation: panel-in 0.28s var(--ease); }
+  @keyframes panel-in { from { opacity: 0; transform: translateY(6px); } }
+
+  .brands { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+  .brand-card {
+    position: relative;
+    display: grid;
+    gap: 0.7rem;
+    align-content: start;
+    padding: 1rem 1.1rem;
+    background: var(--c-ink-3);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+  .brand-card:hover { border-color: var(--line-2); background: #242424; }
+  .brand-card__id { display: flex; align-items: center; gap: 0.85rem; min-height: 44px; }
+  .brand-card__text { display: grid; gap: 0.3rem; justify-items: start; min-width: 0; }
+  .brand-card__name { font-size: clamp(1.5rem, 1.35rem + 0.6vw, 1.75rem); font-weight: 600; letter-spacing: 0.01em; line-height: 1.1; }
+  .brand-card__sum { color: var(--text-2); font-size: 0.9375rem; }
+  .brand-card__btn { justify-self: start; }
+  /* the whole card is clickable; the visible button is the clear call to action */
+  .brand-card__btn::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 12px; }
+  .brand-card__btn:focus-visible::after { outline: 2px solid var(--c-ivory); outline-offset: 2px; }
+
+  .partners__note { margin-top: 1rem; }
+  .partners__note a { color: var(--text-2); }
+
+  @media (max-width: 700px) {
+    .brands { grid-template-columns: 1fr; gap: 0.65rem; }
+  }
+  /* no JS: show both panels stacked */
+  :global(html:not(.js)) .panel[hidden] { display: block !important; }
+</style>

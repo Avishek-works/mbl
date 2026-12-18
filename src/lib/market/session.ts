@@ -49,17 +49,50 @@ export function indianSession(
   return { state: 'closed', label: 'Market closed', detail: `Closed ${hours.regular.end} IST` };
 }
 
-const tsFmt = new Intl.DateTimeFormat('en-IN', {
-  timeZone: 'Asia/Kolkata',
-  day: 'numeric',
-  month: 'short',
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-});
+const timeFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true });
+const dayFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' });
 
-export function formatIST(iso: string | number | Date): string {
+/** "3:30 PM IST" for today (IST), "18 Dec, 3:30 PM IST" otherwise. */
+export function formatIST(iso: string | number | Date, now: Date = new Date()): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
-  return `${tsFmt.format(d)} IST`;
+  const t = timeFmt.format(d).toUpperCase();
+  const sameDay = dayFmt.format(d) === dayFmt.format(now);
+  return sameDay ? `${t} IST` : `${dayFmt.format(d)}, ${t} IST`;
+}
+
+/** Spot gold trades Sun ~22:00 UTC → Fri ~22:00 UTC (24h, with a short daily break). */
+export function goldOpen(now: Date = new Date()): boolean {
+  const d = now.getUTCDay(), h = now.getUTCHours();
+  if (d === 6) return false;
+  if (d === 5 && h >= 22) return false;
+  if (d === 0 && h < 22) return false;
+  return true;
+}
+
+const wdFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short' });
+
+/**
+ * Next time the Indian equity session opens (accounts for weekends and the holiday list).
+ * `when` is a human label: "today", "tomorrow" or e.g. "Mon, 21 Dec".
+ */
+export function nextIndianSession(
+  now: Date,
+  hours: { regular: { start: string } },
+  holidays: string[],
+): { at: Date; time: string; when: string } {
+  const open = toMinutes(hours.regular.start);
+  const today = istParts(now);
+  for (let i = 0; i < 15; i++) {
+    const day = new Date(now.getTime() + i * 86_400_000);
+    const p = istParts(day);
+    if (p.dow === 0 || p.dow === 6 || holidays.includes(p.ymd)) continue;
+    if (i === 0 && today.minutes >= open) continue; // today's session already started/finished
+    const [y, m, d] = p.ymd.split('-').map(Number);
+    const at = new Date(Date.UTC(y, m - 1, d, 0, open - IST_OFFSET_MIN));
+    const when = i === 0 ? 'today' : i === 1 ? 'tomorrow' : wdFmt.format(at);
+    const h = Math.floor(open / 60), mm = String(open % 60).padStart(2, '0');
+    return { at, time: `${h > 12 ? h - 12 : h}:${mm} ${h >= 12 ? 'PM' : 'AM'} IST`, when };
+  }
+  return { at: now, time: hours.regular.start, when: '' };
 }

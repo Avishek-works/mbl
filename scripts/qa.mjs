@@ -18,7 +18,7 @@ const full = args.includes('--full');
 
 const ALL_PAGES = [
   '/',
-  '/our-journey',
+  '/offers',
   '/contact',
   '/partners/lemonn',
   '/partners/ind',
@@ -34,6 +34,7 @@ const VIEWPORTS = {
   laptop: { width: 1280, height: 800 },
   tablet: { width: 820, height: 1180 },
   phone430: { width: 430, height: 932 },
+  phone375: { width: 375, height: 812 },
   mobile: { width: 390, height: 844 },
   small: { width: 360, height: 740 },
 };

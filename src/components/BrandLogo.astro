@@ -1,0 +1,27 @@
+---
+/** Official brand logo at a fixed box height, original proportions preserved. */
+import { BRAND_LOGOS } from '../config/brands';
+import type { PartnerSlug } from '../config/partners';
+
+interface Props {
+  slug: PartnerSlug;
+  /** Box height in px. */
+  h?: number;
+  class?: string;
+}
+const { slug, h = 40, class: cls } = Astro.props;
+const l = BRAND_LOGOS[slug];
+const ih = Math.round(h * (l.scale ?? 1));
+const iw = Math.round((ih * l.width) / l.height);
+---
+
+<span class:list={['blogo', `blogo--${l.kind}`, l.tile && 'blogo--tile', cls]} style={`--bl-h:${h}px`}>
+  <img src={l.src} alt={l.alt} width={iw} height={ih} loading="lazy" decoding="async" style={`height:${ih}px;width:${iw}px`} />
+</span>
+
+<style>
+  .blogo { display: inline-flex; align-items: center; justify-content: flex-start; flex: none; height: var(--bl-h); }
+  .blogo img { display: block; max-width: none; object-fit: contain; }
+  .blogo--tile img { border-radius: 8px; }
+  .blogo--mark img { border-radius: 0; }
+</style>

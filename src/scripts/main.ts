@@ -4,39 +4,9 @@ import { openDialog, toast } from './ui';
 
 /* ── Header state ── */
 const header = document.querySelector<HTMLElement>('[data-header]');
-const onScroll = () => header?.setAttribute('data-state', window.scrollY > 24 ? 'scrolled' : 'top');
+const onScroll = () => header?.setAttribute('data-state', window.scrollY > 8 ? 'scrolled' : 'top');
 window.addEventListener('scroll', onScroll, { passive: true });
 onScroll();
-
-/* ── Desktop dropdown menus ── */
-const menus = Array.from(document.querySelectorAll<HTMLElement>('[data-menu]'));
-const closeMenus = (except?: HTMLElement) =>
-  menus.forEach((m) => {
-    if (m === except) return;
-    m.classList.remove('is-open');
-    m.querySelector('[data-menu-toggle]')?.setAttribute('aria-expanded', 'false');
-  });
-menus.forEach((item) => {
-  const btn = item.querySelector<HTMLButtonElement>('[data-menu-toggle]');
-  btn?.addEventListener('click', () => {
-    const open = !item.classList.contains('is-open');
-    closeMenus(item);
-    item.classList.toggle('is-open', open);
-    btn.setAttribute('aria-expanded', String(open));
-  });
-  item.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && item.classList.contains('is-open')) {
-      closeMenus();
-      btn?.focus();
-    }
-  });
-  item.addEventListener('focusout', (e) => {
-    if (!item.contains(e.relatedTarget as Node)) closeMenus();
-  });
-});
-document.addEventListener('click', (e) => {
-  if (!(e.target as HTMLElement).closest('[data-menu]')) closeMenus();
-});
 
 /* ── Mobile drawer ── */
 const drawer = document.querySelector<HTMLDialogElement>('[data-drawer]');
@@ -126,20 +96,79 @@ if (pill) {
     .catch(() => {});
 }
 
-/* ── WhatsApp FAB: step aside while typing on small screens ── */
-const fab = document.querySelector<HTMLElement>('[data-wa-fab]');
-if (fab) {
-  const small = matchMedia('(max-width: 720px)');
-  document.addEventListener('focusin', (e) => {
-    if (small.matches && (e.target as HTMLElement).matches('input, textarea, select')) fab.classList.add('is-hidden');
-  });
-  document.addEventListener('focusout', () => fab.classList.remove('is-hidden'));
-
-  // Lift the button above the market strip / sticky bars while they are on screen.
-  const ticker = document.querySelector('[data-ticker]');
-  if (ticker && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([en]) => fab.classList.toggle('is-lifted', en.isIntersecting), { threshold: 0.4 }).observe(ticker);
+/* ── Typing on a small screen: tuck the bottom bar and WhatsApp button away ── */
+const small = matchMedia('(max-width: 899px)');
+document.addEventListener('focusin', (e) => {
+  if (small.matches && (e.target as HTMLElement).matches('input, textarea, select')) {
+    document.body.classList.add('is-typing');
   }
-}
+});
+document.addEventListener('focusout', () => {
+  document.body.classList.remove('is-typing');
+});
+
+/* ── Bottom CTA: in-page targets scroll smoothly ── */
+document.querySelector<HTMLAnchorElement>('[data-bottom-cta-link]')?.addEventListener('click', (e) => {
+  const href = (e.currentTarget as HTMLAnchorElement).getAttribute('href') ?? '';
+  if (!href.startsWith('#')) return;
+  const el = document.getElementById(href.slice(1));
+  if (!el) return;
+  e.preventDefault();
+  el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  history.replaceState(null, '', href);
+});
 
 initConsent();
+
+/* ── Brand menus: desktop dropdown + drawer accordion (click / tap, keyboard friendly) ── */
+const menus = document.querySelectorAll<HTMLElement>('[data-menu]');
+function closeMenu(m: HTMLElement) {
+  const t = m.querySelector<HTMLElement>('[data-menu-toggle]');
+  t?.setAttribute('aria-expanded', 'false');
+  m.querySelector<HTMLElement>('.menu')?.setAttribute('hidden', '');
+  m.querySelector<HTMLElement>('.dmenu')?.classList.remove('is-open');
+}
+function openMenu(m: HTMLElement) {
+  menus.forEach((o) => o !== m && closeMenu(o));
+  m.querySelector<HTMLElement>('[data-menu-toggle]')?.setAttribute('aria-expanded', 'true');
+  m.querySelector<HTMLElement>('.menu')?.removeAttribute('hidden');
+  m.querySelector<HTMLElement>('.dmenu')?.classList.add('is-open');
+}
+menus.forEach((m) => {
+  m.querySelector<HTMLElement>('[data-menu-toggle]')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    const open = (e.currentTarget as HTMLElement).getAttribute('aria-expanded') === 'true';
+    open ? closeMenu(m) : openMenu(m);
+  });
+});
+document.addEventListener('click', (e) => {
+  const t = e.target as HTMLElement;
+  menus.forEach((m) => {
+    if (!m.contains(t) || t.closest('.menu__item')) closeMenu(m);
+  });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  menus.forEach((m) => {
+    if (m.querySelector('[data-menu-toggle][aria-expanded="true"]') && !m.closest('dialog')) {
+      closeMenu(m);
+      m.querySelector<HTMLElement>('[data-menu-toggle]')?.focus();
+    }
+  });
+});
+
+/* ── Live IST clock (Asia/Kolkata, updates on the minute) ── */
+const clockEl = document.querySelector<HTMLElement>('[data-clock-time]');
+if (clockEl) {
+  const fmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true });
+  let timer: number | undefined;
+  const tick = () => {
+    window.clearTimeout(timer);
+    const now = new Date();
+    clockEl.textContent = fmt.format(now).toUpperCase();
+    clockEl.setAttribute('datetime', now.toISOString());
+    timer = window.setTimeout(tick, 60_000 - (now.getSeconds() * 1000 + now.getMilliseconds()) + 50);
+  };
+  tick();
+  document.addEventListener('visibilitychange', () => !document.hidden && tick());
+}

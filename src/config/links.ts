@@ -18,14 +18,15 @@ export const LINKS = {
   youtubeVideos: 'https://www.youtube.com/@MarketBreakoutLive/videos',
 
   /** TODO(client): free Telegram community invite link, e.g. https://t.me/<handle>. */
-  telegram: null as LinkValue,
+  telegram: 'https://t.me/addlist/P5KUfoiTKA44MDI9' as LinkValue,
+  /** MBL public Telegram channel. */
+  telegramChannel: 'https://t.me/marketbreakoutlive' as LinkValue,
+  /** Pro Intraday Course (LEMONN clients). */
+  proCourse: 'https://mbl-trading-course.vercel.app/' as LinkValue,
   /** TODO(client): VIP Trading Club destination (Telegram group / bot / form). */
-  vipClub: null as LinkValue,
+  vipClub: 'https://mbl-trading-club.vercel.app/' as LinkValue,
   /** TODO(client): Telegram handle or bot used to claim ELEFIN benefits (may equal `telegram`). */
-  telegramClaims: null as LinkValue,
-
-  /** TODO(client): support email address. */
-  email: null as LinkValue,
+  telegramClaims: 'https://t.me/MBLGoldBot' as LinkValue,
 
   /** Other socials — shown only once a real URL is supplied. */
   instagram: null as LinkValue,
@@ -39,30 +40,25 @@ export const LINKS = {
  * TODO(client): supply the WhatsApp Business number.
  */
 export const WHATSAPP = {
-  number: null as string | null,
+  number: '917620843618' as string | null,
   defaultMessage: 'Hi MBL team, I have a question.',
 };
 
 /**
- * Partner destinations. Use the exact tracked/affiliate URLs supplied by each partner.
+ * Partner destinations. Use the exact tracked/affiliate URLs supplied by each brand.
  * TODO(client): supply every value below.
  */
 export const PARTNER_LINKS: Record<string, { accountOpen: LinkValue; terms: LinkValue; website: LinkValue }> = {
-  lemonn: { accountOpen: null, terms: null, website: null },
-  ind: { accountOpen: null, terms: null, website: null },
-  elefin: { accountOpen: null, terms: null, website: null },
-  'shark-exchange': { accountOpen: null, terms: null, website: null },
+  lemonn: { accountOpen: 'https://lemonn.co.in/affiliate-deeplink?data=um2yb4', terms: null, website: null },
+  ind: { accountOpen: 'https://indmoney.onelink.me/RmHC/8hntpyma', terms: null, website: null },
+  elefin: { accountOpen: 'https://partners.elefin.com/go/mbl', terms: null, website: null },
+  'shark-exchange': { accountOpen: 'https://sharkexchange.in/referral?code=MBL', terms: null, website: null },
 };
 
 export function whatsappHref(message?: string): LinkValue {
   if (!WHATSAPP.number) return null;
   const text = encodeURIComponent(message ?? WHATSAPP.defaultMessage);
   return `https://wa.me/${WHATSAPP.number}?text=${text}`;
-}
-
-export function mailtoHref(subject?: string): LinkValue {
-  if (!LINKS.email) return null;
-  return `mailto:${LINKS.email}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
 }
 
 /** Social channels to display (only those with a real URL). */

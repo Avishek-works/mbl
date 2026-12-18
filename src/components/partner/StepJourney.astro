@@ -1,8 +1,8 @@
 ---
-/** Three-step journey — clear numbers, short titles, one line of help, one action per step. */
+/** Three-step journey — big numbers, a short title, one line, one action each. */
 import type { Partner } from '../../config/partners';
-import { rich } from '../../lib/text';
 import { resolveAction } from './actions';
+import { LINKS } from '../../config/links';
 import Cta from '../Cta.astro';
 import Icon from '../Icon.astro';
 
@@ -12,27 +12,23 @@ interface Props {
 const { partner: p } = Astro.props;
 ---
 
-<section id="how-it-works" class="section section--tight steps theme-paper" aria-labelledby="steps-title">
+<section id="how-it-works" class="section section--tight steps" aria-labelledby="steps-title">
   <div class="container">
-    <header class="steps__head">
-      <p class="eyebrow" data-reveal>How it works</p>
-      <h2 id="steps-title" class="display-m" data-reveal style="--d:80ms" set:html={rich(p.stepsHeading)} />
-    </header>
+    <h2 id="steps-title" class="display-m steps__title">How it works</h2>
 
     <ol class="steps__list" role="list">
       {
         p.steps.map((s, i) => {
           const a = resolveAction(p, s.action, `step_${i + 1}`);
           return (
-            <li class="step" data-reveal style={`--d:${i * 120}ms`}>
+            <li class="step">
               <span class="step__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
               <div class="step__body">
                 <h3 class="step__title">
                   <span class="sr-only">Step {i + 1}: </span>
                   {s.title}
                 </h3>
-                <p class="step__text" set:html={rich(s.body)} />
-                {s.note && <p class="step__note" set:html={rich(s.note)} />}
+                <p class="step__text" set:html={s.body.replace(/\[\[(.+?)\]\]/g, '<span class="tbc">$1</span>')} />
                 <div class="step__cta">
                   {a.scrollTo ? (
                     <a class="btn btn--ghost btn--sm" href={a.href!} data-scroll-to={a.scrollTo}>
@@ -40,18 +36,13 @@ const { partner: p } = Astro.props;
                       <Icon name="arrow-down" />
                     </a>
                   ) : (
-                    <Cta
-                      href={a.href}
-                      variant={a.variant}
-                      size="sm"
-                      icon={a.icon}
-                      iconLeft={a.iconLeft}
-                      sponsored={a.sponsored}
-                      pendingLabel={a.pendingLabel}
-                      track={a.track}
-                      trackData={a.trackData}
-                    >
+                    <Cta href={a.href} variant={i === 0 ? 'primary' : 'ghost'} size="sm" icon={a.icon} iconLeft={a.iconLeft} sponsored={a.sponsored} pendingLabel={a.pendingLabel} track={a.track} trackData={a.trackData}>
                       {a.label}
+                    </Cta>
+                  )}
+                  {s.extra && (
+                    <Cta href={LINKS[s.extra.link]} variant="line" icon="arrow-up-right" pendingLabel={s.extra.label} track="partner_extra_click" trackData={{ partner: p.slug, location: `step_${i + 1}` }}>
+                      {s.extra.label}
                     </Cta>
                   )}
                 </div>
@@ -62,46 +53,43 @@ const { partner: p } = Astro.props;
       }
     </ol>
 
-    <p class="steps__safe" data-reveal>
+    <p class="steps__safe">
       <Icon name="shield" size={16} />
       MBL never asks for passwords, OTPs, PINs or recovery phrases.
     </p>
+
   </div>
 </section>
 
 <style>
-  .steps__head { display: grid; gap: 1rem; margin-bottom: clamp(2rem, 4vw, 3rem); }
-  .steps__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); }
+  .steps__title { margin-bottom: 1rem; }
+  .steps__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; counter-reset: s; }
   .step {
     display: grid;
-    grid-template-rows: auto 1fr;
-    gap: 1.25rem;
-    padding: clamp(1.4rem, 2.5vw, 2rem);
-    background: #f8f7f3;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.85rem;
+    align-items: start;
+    padding: 1rem 1.1rem;
+    background: var(--c-ink-3);
     border: 1px solid var(--line);
-    border-top: 2px solid var(--p-ink-accent, var(--c-red));
+    border-radius: 12px;
   }
-  .step__num {
-    font-family: var(--f-display);
-    font-weight: 500;
-    font-size: clamp(3.4rem, 2.6rem + 2.4vw, 5rem);
-    line-height: 0.8;
-    letter-spacing: -0.02em;
-    color: var(--p-ink-accent, var(--c-red));
-  }
-  .step__body { display: flex; flex-direction: column; gap: 0.6rem; }
-  .step__title { font-family: var(--f-display); font-weight: 600; font-size: clamp(1.55rem, 1.3rem + 0.8vw, 2rem); line-height: 1.08; }
-  .step__text { color: var(--text-2); font-size: 1rem; line-height: 1.55; }
-  .step__note { font-size: 0.86rem; color: var(--text-3); }
-  .step__cta { margin-top: auto; padding-top: 0.9rem; }
-  .steps__safe { display: flex; align-items: center; gap: 0.55rem; margin-top: 1.5rem; font-size: 0.92rem; color: var(--text-2); }
-  .steps__safe :global(svg) { flex: none; color: var(--c-bronze-ink); }
+  .step__num { font-size: 1.5rem; font-weight: 600; line-height: 1.1; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .step__body { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+  .step__title { font-size: 1.0625rem; font-weight: 600; line-height: 1.25; }
+  .step__text { color: var(--text-2); font-size: 0.9375rem; line-height: 1.5; }
+  .step__cta { padding-top: 0.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; }
+  .step__cta :global(.btn) { white-space: normal; text-align: center; }
+
+  .steps__safe { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.8rem; font-size: 0.8125rem; color: var(--text-3); }
+  .steps__safe :global(svg) { flex: none; }
 
   @media (max-width: 900px) {
-    .steps__list { grid-template-columns: 1fr; gap: 0.75rem; }
-    .step { grid-template-columns: 3rem minmax(0, 1fr); grid-template-rows: none; gap: 0.9rem; padding: 1.25rem 1.1rem; }
-    .step__num { font-size: 2.8rem; }
-    .step__cta { padding-top: 0.5rem; }
-    .step__cta :global(.btn) { width: 100%; white-space: normal; text-align: center; }
+    .steps__list { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+    .step { grid-template-columns: 1.8rem minmax(0, 1fr); padding: 0.8rem 0.9rem; }
+    .step__num { font-size: 1.125rem; }
+    .step__cta { padding-top: 0.35rem; }
+    .step__text { font-size: 0.875rem; }
+    .step__title { font-size: 1rem; }
   }
 </style>
