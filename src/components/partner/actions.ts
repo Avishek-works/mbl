@@ -38,6 +38,7 @@ export function resolveAction(p: Partner, a: StepAction, location: string): Reso
     vipClub: { track: 'vip_club_click', pending: 'The MBL VIP Trading Club link', icon: 'key' },
     telegram: { track: 'telegram_join_click', pending: 'The Telegram community link', icon: 'telegram' },
     telegramClaims: { track: 'telegram_join_click', pending: 'The Telegram claims link', icon: 'telegram' },
+    proCourse: { track: 'pro_course_click', pending: 'The Pro Intraday Course link', icon: undefined },
   }[a.link];
   return {
     ...base,

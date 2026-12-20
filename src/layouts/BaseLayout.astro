@@ -10,6 +10,7 @@ import BottomCta from '../components/BottomCta.astro';
 import MediaModal from '../components/MediaModal.astro';
 import SuccessModal from '../components/SuccessModal.astro';
 import ConsentBanner from '../components/ConsentBanner.astro';
+import MarketField from '../components/MarketField.astro';
 
 interface Props {
   title: string;
@@ -22,6 +23,8 @@ interface Props {
   jsonLd?: object[];
   bodyClass?: string;
   isHome?: boolean;
+  /** Animated market-chart backdrop. Defaults to 'home' on the homepage, off elsewhere. */
+  marketField?: 'home' | 'subtle' | false;
   /** Fixed bottom CTA. Defaults to “Avail offers” → Partner section on the homepage. */
   bottomCta?: { label: string; href: string | null; mode?: 'scroll' | 'link'; pendingLabel?: string; track?: string; trackData?: Record<string, string>; external?: boolean };
 }
@@ -37,6 +40,7 @@ const {
   bodyClass,
   isHome = false,
   bottomCta,
+  marketField = isHome ? 'home' : false,
 } = Astro.props;
 
 const pageTitle = plain(fullTitle ? title : `${title} | ${SITE.name}`);
@@ -110,6 +114,7 @@ const ga4 = import.meta.env.PUBLIC_GA4_ID as string | undefined;
   </head>
   <body class={bodyClass}>
     <a href="#main" class="skip-link">Skip to content</a>
+    {marketField && <MarketField level={marketField} />}
     <Header />
     <main id="main" tabindex="-1">
       <slot />

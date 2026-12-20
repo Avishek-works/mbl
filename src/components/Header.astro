@@ -53,7 +53,7 @@ const idOf = (item: (typeof NAV)[number]) => item.href.replace('/#', '');
               </li>
             ) : (
               <li class="nav-item">
-                <a href={item.href} class="nav-link" aria-current={isActive(item) ? (item.href === path ? 'page' : 'true') : undefined}>
+                <a href={item.href} class="nav-link" target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener noreferrer' : undefined} data-track={item.external ? 'youtube_click' : undefined} data-track-location={item.external ? 'nav' : undefined} aria-current={isActive(item) ? (item.href === path ? 'page' : 'true') : undefined}>
                   {item.label}
                 </a>
               </li>
@@ -70,7 +70,7 @@ const idOf = (item: (typeof NAV)[number]) => item.href.replace('/#', '');
       </div>
       <a
         class="live-pill"
-        href={LINKS.youtubeLive}
+        href={LINKS.youtube}
         target="_blank"
         rel="noopener noreferrer"
         data-live-pill
@@ -121,7 +121,7 @@ const idOf = (item: (typeof NAV)[number]) => item.href.replace('/#', '');
               </li>
             ) : (
               <li>
-                <a href={item.href} class="drawer__link" aria-current={isActive(item) ? (item.href === path ? 'page' : 'true') : undefined}>
+                <a href={item.href} class="drawer__link" target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener noreferrer' : undefined} data-track={item.external ? 'youtube_click' : undefined} data-track-location={item.external ? 'drawer_nav' : undefined} aria-current={isActive(item) ? (item.href === path ? 'page' : 'true') : undefined}>
                   {item.label}
                   <Icon name="arrow-right" size={18} />
                 </a>
@@ -132,7 +132,7 @@ const idOf = (item: (typeof NAV)[number]) => item.href.replace('/#', '');
       </ul>
     </nav>
     <div class="drawer__actions">
-      <Cta href={LINKS.youtubeLive} variant="primary" iconLeft="youtube" icon={null} block track="youtube_click" trackData={{ location: 'drawer' }}>Watch live on YouTube</Cta>
+      <Cta href={LINKS.youtube} variant="primary" iconLeft="youtube" icon={null} block track="youtube_click" trackData={{ location: 'drawer' }}>Watch live on YouTube</Cta>
       <Cta href={LINKS.telegram} variant="ghost" iconLeft="telegram" icon={null} block pendingLabel="The Telegram community link" track="telegram_join_click" trackData={{ location: 'drawer' }}>Join free Telegram</Cta>
       <Cta href={whatsappHref()} variant="ghost" iconLeft="whatsapp" icon={null} block pendingLabel="WhatsApp support" track="whatsapp_click" trackData={{ location: 'drawer' }}>Chat on WhatsApp</Cta>
     </div>

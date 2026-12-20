@@ -33,7 +33,7 @@ const chart = `<svg class="chart" viewBox="0 0 1200 170" preserveAspectRatio="no
 const pages = [
   { file: 'default', eyebrow: 'Live Indian market sessions · Free community', title: 'Exclusive trading <em>offers</em> for you.', g: 'rgba(22,163,106,.16)', foot: ['marketbreakoutlive', 'Offers · Live · Community'] },
   { file: 'lemonn', eyebrow: 'Indian Markets Partner · LEMONN × MBL', title: 'Make your next market move <em>count.</em>', g: 'rgba(220,48,56,.18)', foot: ['Offers · VIP Trading Club', 'Terms apply'] },
-  { file: 'ind', eyebrow: 'Indian Markets Partner · IND × MBL', title: 'Open your account. <em>Claim your benefits.</em>', g: 'rgba(220,48,56,.18)', foot: ['MBL community benefits', 'Terms apply'] },
+  { file: 'ind', eyebrow: 'Indian Markets Partner · IND Money × MBL', title: 'Open your account. <em>Claim your benefits.</em>', g: 'rgba(220,48,56,.18)', foot: ['MBL community benefits', 'Terms apply'] },
   { file: 'elefin', eyebrow: 'Gold & Crypto Partner · ELEFIN × MBL', title: 'Explore a world <em>beyond the markets.</em>', g: 'rgba(22,163,106,.16)', foot: ['Gold · BTC · VIP Club', 'Risk & terms apply'] },
   { file: 'shark-exchange', eyebrow: 'Gold & Crypto Partner · SHARK EXCHANGE × MBL', title: 'Make your <em>first move.</em>', g: 'rgba(22,163,106,.16)', foot: ['First-trade benefits', 'Risk & terms apply'] },
   { file: 'offers', eyebrow: 'Offers & Giveaways', title: 'Exclusive offers for <em>Indian traders.</em>', g: 'rgba(22,163,106,.16)', foot: ['Current offers · Past giveaways', 'marketbreakoutlive'] },

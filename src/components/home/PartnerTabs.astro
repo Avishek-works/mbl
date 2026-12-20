@@ -1,25 +1,21 @@
 ---
 /**
  * The most important section: a two-tab market selector.
- * Indian Markets → LEMONN, IND   ·   Gold & Crypto → ELEFIN, SHARK EXCHANGE.
+ * Indian Markets → LEMONN, IND Money   ·   Gold & Crypto → ELEFIN, SHARK EXCHANGE.
  * Without JavaScript both panels are simply stacked (progressive enhancement).
  */
 import { CATEGORIES, partnersIn, type CategoryId } from '../../config/partners';
-import { CAMPAIGNS } from '../../data/campaigns';
-import { effectiveStatus } from '../../lib/campaigns';
 import BrandLogo from '../BrandLogo.astro';
 import { BRAND_LOGOS } from '../../config/brands';
 import Icon from '../Icon.astro';
 
 const cats: CategoryId[] = ['indian-markets', 'gold-crypto'];
-const now = Date.now();
-const liveFor = (slug: string) => CAMPAIGNS.some((c) => c.partner === slug && c.visible !== false && effectiveStatus(c, now) === 'live');
 ---
 
 <section id="partners" class="section partners" aria-labelledby="partners-title" data-tabs>
   <div class="container">
     <header class="partners__head">
-      <h2 id="partners-title" class="display-m">Explore brands</h2>
+      <h2 id="partners-title" class="display-m">Explore Benefits</h2>
       <p class="lead">Choose a market, then a brand to open an account and avail your MBL offer.</p>
     </header>
 
@@ -45,9 +41,6 @@ const liveFor = (slug: string) => CAMPAIGNS.some((c) => c.partner === slug && c.
                   <BrandLogo slug={p.slug} h={48} />
                   <div class="brand-card__text">
                     <h3 class:list={['brand-card__name', BRAND_LOGOS[p.slug].kind === 'wordmark' && 'sr-only']}>{p.name}</h3>
-                    {liveFor(p.slug) && (
-                      <span class="tag tag--live"><span class="dot" aria-hidden="true" />Live offer</span>
-                    )}
                   </div>
                 </div>
                 <p class="brand-card__sum">{p.directory.summary}</p>
@@ -62,11 +55,6 @@ const liveFor = (slug: string) => CAMPAIGNS.some((c) => c.partner === slug && c.
         </div>
       ))
     }
-
-    <p class="micro partners__note">
-      Links may be affiliate links — MBL may earn a commission. Offers follow each brand’s terms.
-      <a href="/disclosures">Disclosures</a>
-    </p>
   </div>
 </section>
 
@@ -126,8 +114,6 @@ const liveFor = (slug: string) => CAMPAIGNS.some((c) => c.partner === slug && c.
   .brand-card__btn::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 12px; }
   .brand-card__btn:focus-visible::after { outline: 2px solid var(--c-ivory); outline-offset: 2px; }
 
-  .partners__note { margin-top: 1rem; }
-  .partners__note a { color: var(--text-2); }
 
   @media (max-width: 700px) {
     .brands { grid-template-columns: 1fr; gap: 0.65rem; }

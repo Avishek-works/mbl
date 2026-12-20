@@ -15,7 +15,7 @@ const channels = [
 <section id="channels" class="section section--tight channels" aria-labelledby="channels-title">
   <div class="container">
     <header class="channels__head">
-      <h2 id="channels-title" class="display-m">Need help? Talk to MBL</h2>
+      <h2 id="channels-title" class="display-s">Need help? Talk to MBL</h2>
       <a class="link-line" href="/contact">Contact page <span aria-hidden="true">→</span></a>
     </header>
     <ul class="channels__list" role="list">
@@ -48,16 +48,16 @@ const channels = [
 </section>
 
 <style>
-  .channels__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
-  .channels__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.75rem; }
+  .channels__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.6rem; }
+  .channels__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.5rem; }
   .ch {
     display: grid;
     grid-template-columns: auto 1fr auto;
     align-items: center;
-    gap: 0.85rem;
+    gap: 0.7rem;
     width: 100%;
-    min-height: 68px;
-    padding: 0.75rem 1rem;
+    min-height: 56px;
+    padding: 0.5rem 0.85rem;
     text-align: left;
     text-decoration: none;
     color: inherit;
@@ -68,9 +68,9 @@ const channels = [
     transition: border-color 0.2s, background-color 0.2s;
   }
   .ch:hover { border-color: var(--line-2); background: #262626; }
-  .ch__icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--c-ink); color: var(--c-ivory); }
+  .ch__icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--c-ink); color: var(--c-ivory); }
   .ch__text { display: grid; }
-  .ch__name { font-weight: 600; font-size: 1.05rem; line-height: 1.2; }
-  .ch__desc { font-size: 0.9rem; color: var(--text-3); }
+  .ch__name { font-weight: 600; font-size: 0.9375rem; line-height: 1.2; }
+  .ch__desc { font-size: 0.8125rem; color: var(--text-3); }
   .ch > :global(svg:last-child) { color: var(--text-3); }
 </style>

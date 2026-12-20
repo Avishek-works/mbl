@@ -31,8 +31,10 @@ then set `INDIA_PROVIDER=http`, `MARKET_FEED_URL`, `MARKET_FEED_TOKEN` (server-s
 
 ## How the ticker behaves
 - Each asset is handled independently: NIFTY/BANK NIFTY/SENSEX (IST session), GOLD (24h Mon–Fri), BTC/ETH (24×7).
-- **Market closed:** last value and last % change stay on screen with "Market closed · <last update time IST>" — never zeros, never hidden.
-- **Delayed / stale:** a feed that should be updating but is older than its limit (India 25 min, gold 15 min, crypto 3 min) is labelled **Stale · <time>**. If the browser cannot reach the site API twice in a row, the footer says "Connection lost — showing last values from <time>. Retrying…".
+- **Market closed:** the last value the feed returned (for NIFTY/BANK NIFTY/SENSEX this is the last session's close) and its % change stay on screen, tagged **CLOSE · <date>**. Live values are tagged **LIVE** (green dot), delayed feeds **DELAYED**.
+- **No data:** an asset with no real value (e.g. Indian indices while `INDIA_PROVIDER=off`) is hidden from the strip — no dashes, no placeholders, no sample numbers.
+- **Motion (round 6):** the strip scrolls right → left continuously and loops seamlessly. Hover, keyboard focus or touch-and-hold pauses it; the ❚❚ button at the right stops/starts it (WCAG 2.2.2); with reduced motion it is static and swipeable.
+- **Delayed / stale:** a feed that should be updating but is older than its limit (India 25 min, gold 15 min, crypto 3 min) is labelled **STALE**.
 - **Reconnect:** crypto WebSocket reconnects with back-off (1 s → 30 s) and polling continues meanwhile; polling backs off up to 60 s on errors.
 - The last good snapshot is kept server-side in memory and in the visitor's `localStorage`, so a failed refresh never blanks the strip.
 - Keys stay on the server (`/api/market`). The only browser-side connection is Binance's public, keyless crypto stream.
@@ -45,8 +47,8 @@ then set `INDIA_PROVIDER=http`, `MARKET_FEED_URL`, `MARKET_FEED_TOKEN` (server-s
 | `INDIA_PROVIDER` | `off` (default), `http` (licensed proxy) or `yahoo` (interim, unlicensed) |
 | `MARKET_FEED_URL`, `MARKET_FEED_TOKEN` | For `INDIA_PROVIDER=http` |
 
-## Visitor-facing wording (round 5)
-Visitors never see provider or connection errors. Closed Indian market → `MARKET CLOSED FOR TODAY · Next session: <day> 9:15 AM IST` (weekend/holiday aware once `MARKET_HOLIDAYS` is filled); open market with no data → "Live data temporarily unavailable"; gold closed → "Market closed"; stale → "Stale · <time>".
+## Visitor-facing wording (round 6)
+Visitors never see provider or connection errors, and there is no separate market-status line any more — each tile carries its own tag: LIVE · DELAYED · CLOSE <date> · STALE.
 
 ## Needed from the client
 1. Choose the NSE/BSE data vendor and obtain a licence covering public website display (real-time vs 15-min delayed).

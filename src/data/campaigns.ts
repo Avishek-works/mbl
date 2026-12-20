@@ -51,7 +51,7 @@ export const CAMPAIGNS: Campaign[] = [
     endDate: null,
     poster: { src: null, alt: 'ELEFIN × MBL gold and BTC benefits campaign poster' },
     cta: { label: 'View offer', href: '/partners/elefin' },
-    eligibility: ['Minimum deposit US$50 [[subject to campaign terms]]', 'Account opened via MBL link', 'Verification required'],
+    eligibility: ['Minimum deposit 50$ [[subject to campaign terms]]', 'Account opened via MBL link', 'Verification required'],
     termsHref: '/partners/elefin#conditions',
     sample: true,
   },

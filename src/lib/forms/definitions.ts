@@ -74,11 +74,11 @@ export const FORMS: Record<FormId, FormDef> = {
     partner: 'ind',
     submitLabel: 'Submit request',
     fields: [
-      { name: 'fullName', label: 'Full name', type: 'text', required: true, rule: 'name', autocomplete: 'name', maxLength: 80, hint: 'As per your IND account.', span: 'full' },
+      { name: 'fullName', label: 'Full name', type: 'text', required: true, rule: 'name', autocomplete: 'name', maxLength: 80, hint: 'As per your IND Money account.', span: 'full' },
       { name: 'mobile', label: 'Mobile number', type: 'tel', required: true, rule: 'indianMobile', autocomplete: 'tel-national', inputmode: 'tel', placeholder: '10-digit mobile', maxLength: 16, span: 'half' },
       {
         name: 'registeredMobile',
-        label: 'Registered mobile (IND)',
+        label: 'Registered mobile (IND Money)',
         type: 'tel',
         required: true,
         rule: 'indianMobile',
@@ -88,8 +88,8 @@ export const FORMS: Record<FormId, FormDef> = {
         span: 'half',
         copyFrom: { field: 'mobile', label: 'Same as above' },
       },
-      { name: 'accountId', label: 'IND client / account ID', type: 'text', rule: 'accountId', maxLength: 40, hint: 'Optional — in your IND app profile. [[Client to confirm if required.]]', span: 'full' },
-      { name: 'consent', label: CONSENT_CLAIM('IND'), type: 'checkbox', required: true, span: 'full' },
+      { name: 'accountId', label: 'IND Money client / account ID', type: 'text', rule: 'accountId', maxLength: 40, hint: 'Optional — in your IND Money app profile. [[Client to confirm if required.]]', span: 'full' },
+      { name: 'consent', label: CONSENT_CLAIM('IND Money'), type: 'checkbox', required: true, span: 'full' },
     ],
     success: {
       title: 'Request received!',

@@ -21,13 +21,13 @@ const rest = p.disclosures.filter((d) => !isKey(d));
   <div class="container container--narrow">
     <h2 id="disc-title" class="disc__title">Risk &amp; affiliate disclosure</h2>
     <ul role="list" class="disc__key">
-      <li>{RISK_SHORT}</li>
       {key.map((d) => <li set:html={rich(d)} />)}
       <li>{AFFILIATE_SHORT}</li>
     </ul>
     <details class="disc__more">
       <summary>Full disclosures for {p.name} <Icon name="chevron-down" size={16} /></summary>
       <ul role="list">
+        <li>{RISK_SHORT}</li>
         {rest.map((d) => <li set:html={rich(d)} />)}
       </ul>
     </details>

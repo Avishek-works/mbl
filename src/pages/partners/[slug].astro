@@ -45,6 +45,7 @@ const bar = resolveAction(p, { kind: 'account', label: 'Open account' }, 'bottom
   ogImage={`/og/${p.slug}.png`}
   jsonLd={ld}
   bodyClass={`partner partner--${p.category}`}
+  marketField="subtle"
   bottomCta={{ label: 'Open account', href: bar.href, mode: 'link', external: true, pendingLabel: bar.pendingLabel, track: bar.track, trackData: bar.trackData }}
 >
   <PartnerHero partner={p} />
