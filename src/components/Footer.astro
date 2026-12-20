@@ -1,10 +1,9 @@
 ---
 import { LEGAL_NAV, NAV, SITE, SUPPORT_HOURS } from '../config/site';
-import { LINKS, confirmedSocials, whatsappHref } from '../config/links';
+import { confirmedSocials, whatsappHref } from '../config/links';
 import { PARTNERS } from '../config/partners';
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import Cta from './Cta.astro';
 import RiskDisclosure from './RiskDisclosure.astro';
 
 const socials = confirmedSocials();
@@ -20,21 +19,17 @@ const wa = whatsappHref();
         <p class="footer-tagline">
           Live Indian market sessions, exclusive offers and a free trading community.
         </p>
-        <div class="footer-ctas">
-          <Cta href={LINKS.youtubeSubscribe} variant="ghost" size="sm" iconLeft="youtube" icon={null} track="youtube_click" trackData={{ location: 'footer' }}>Subscribe</Cta>
-          <Cta href={LINKS.telegram} variant="ghost" size="sm" iconLeft="telegram" icon={null} pendingLabel="The Telegram community link" track="telegram_join_click" trackData={{ location: 'footer' }}>Join Telegram</Cta>
-        </div>
       </div>
 
       <nav class="footer-cols" aria-label="Footer">
         <div class="footer-col footer-col--nav">
           <p class="label">Explore</p>
           <ul role="list">
-            {NAV.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+            {NAV.map((n) => <li><a href={n.href} target={n.external ? '_blank' : undefined} rel={n.external ? 'noopener noreferrer' : undefined}>{n.label}</a></li>)}
           </ul>
         </div>
         <div class="footer-col">
-          <p class="label">Explore brands</p>
+          <p class="label">Explore Benefits</p>
           <ul role="list">
             {PARTNERS.map((p) => <li><a href={`/partners/${p.slug}`}>{p.name}</a></li>)}
           </ul>
@@ -81,30 +76,29 @@ const wa = whatsappHref();
     position: relative;
     background: var(--c-ink-2);
     border-top: 1px solid var(--line);
-    padding-top: clamp(1.5rem, 4vw, 2.75rem);
+    padding-top: clamp(1.25rem, 3vw, 2rem);
     padding-bottom: calc(1rem + env(safe-area-inset-bottom));
     color: var(--text-2);
   }
   .footer-top {
     display: grid;
-    grid-template-columns: minmax(0, 4.5fr) minmax(0, 7.5fr);
-    gap: clamp(2.5rem, 6vw, 6rem);
-    padding-bottom: clamp(1.5rem, 4vw, 2.5rem);
+    grid-template-columns: minmax(0, 3.5fr) minmax(0, 8.5fr);
+    gap: clamp(1.25rem, 4vw, 4rem);
+    padding-bottom: clamp(1rem, 2.5vw, 1.5rem);
   }
   .footer-logo { display: inline-block; text-decoration: none; }
-  .footer-tagline { margin-top: 1rem; max-width: 26em; font-size: 0.95rem; line-height: 1.65; }
-  .footer-ctas { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.75rem; }
+  .footer-tagline { margin-top: 0.6rem; max-width: 24em; font-size: 0.8125rem; line-height: 1.55; color: var(--text-3); }
 
-  .footer-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
-  .footer-col .label { margin-bottom: 0.4rem; color: var(--c-muted); }
+  .footer-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem 1.5rem; }
+  .footer-col .label { margin-bottom: 0.15rem; font-size: 0.75rem; color: var(--c-muted); }
   .footer-col ul { display: grid; gap: 0; }
   .footer-col a, .footer-pending {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    min-height: 44px;
-    padding: 0.1rem 0;
-    font-size: 1rem;
+    min-height: 40px;
+    padding: 0;
+    font-size: 0.875rem;
     color: var(--text-2);
     text-decoration: none;
     background: none;
@@ -113,15 +107,16 @@ const wa = whatsappHref();
     transition: color 0.25s;
   }
   .footer-col a:hover, .footer-pending:hover { color: var(--c-ivory); }
+  @media (hover: hover) and (min-width: 981px) { .footer-col a, .footer-pending { min-height: 32px; } }
   .footer-col .tbc { font-size: 0.85rem; }
 
-  .footer-disclaimers { padding-block: 1.25rem; border-top: 1px solid var(--line); }
+  .footer-disclaimers { padding-block: 0.9rem; border-top: 1px solid var(--line); }
   .footer-base {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.5rem 2rem;
-    padding-top: 1.1rem;
+    padding-top: 0.8rem;
     border-top: 1px solid var(--line);
     font-size: 0.75rem;
     color: var(--text-3);
@@ -132,8 +127,7 @@ const wa = whatsappHref();
     .footer-top { grid-template-columns: 1fr; }
   }
   @media (max-width: 680px) {
-    .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1rem; }
+    .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 0.75rem; }
     .footer-col--nav, .footer-tagline { display: none; } /* already in the menu */
-    .footer-ctas { margin-top: 0.75rem; }
   }
 </style>

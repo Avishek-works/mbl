@@ -25,7 +25,7 @@ import TrendMotif from '../TrendMotif.astro';
           <img class="player__thumb" data-thumb alt="" loading="lazy" decoding="async" hidden />
           <span class="player__icon" aria-hidden="true"><Icon name="play" size={28} /></span>
         </button>
-        <a class="player__card" href={LINKS.youtubeLive} target="_blank" rel="noopener noreferrer" data-fallback data-track="youtube_click" data-track-location="on_air_card">
+        <a class="player__card" href={LINKS.youtube} target="_blank" rel="noopener noreferrer" data-fallback data-track="youtube_click" data-track-location="on_air_card">
           <span class="player__trend" aria-hidden="true"><TrendMotif /></span>
           <span class="player__icon" aria-hidden="true"><Icon name="play" size={28} /></span>
           <span class="player__title">Market Breakout Live on YouTube</span>
@@ -37,7 +37,7 @@ import TrendMotif from '../TrendMotif.astro';
         <h3 class="display-xs" data-video-title>Join the live market sessions</h3>
         <p class="body" data-video-sub>Live Indian market sessions with Ankit Jain and Srujan, for learning — never as tips.</p>
         <div class="onair__ctas">
-          <Cta href={LINKS.youtubeLive} variant="primary" iconLeft="youtube" icon="arrow-up-right" track="youtube_click" trackData={{ location: 'on_air' }}>
+          <Cta href={LINKS.youtube} variant="primary" iconLeft="youtube" icon="arrow-up-right" track="youtube_click" trackData={{ location: 'on_air' }}>
             <span data-watch-label>Watch live</span>
           </Cta>
           <Cta href={LINKS.youtubeVideos} variant="ghost" icon="arrow-up-right" track="youtube_click" trackData={{ location: 'on_air_latest' }}>Latest videos</Cta>

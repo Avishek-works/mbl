@@ -2,8 +2,11 @@
 /**
  * Live market strip: NIFTY 50 · BANK NIFTY · SENSEX · GOLD (XAU/USD) · BTC · ETH.
  * Nothing is server-rendered from data (so no stale values get baked into the static page):
- * the browser fills it from /api/market, upgrades crypto to a WebSocket, and flags
- * closed / delayed / stale per asset. See MARKET-DATA.md.
+ * the browser fills it from /api/market, upgrades crypto to a WebSocket and labels each
+ * asset Live / Delayed / Close / Stale. A tile with no real value is hidden, never faked.
+ * The strip scrolls right → left continuously (src/scripts/ticker.ts); hover, focus or touch
+ * pauses it, the button stops it, and reduced-motion users get a static, swipeable strip.
+ * See MARKET-DATA.md.
  */
 import { MARKET_SYMBOLS } from '../config/market';
 
@@ -13,28 +16,31 @@ interface Props {
 const { class: cls } = Astro.props;
 ---
 
-<div class:list={['ticker', cls]} data-ticker data-state="loading" role="region" aria-label="Live market prices">
-  <div class="container">
-    <ul class="ticker__list" role="list">
-      {
-        MARKET_SYMBOLS.map((s) => (
-          <li class="tk" data-quote={s.id} data-group={s.group} data-dir="none" data-note-kind="loading">
-            <span class="tk__label">{s.label}{s.id === 'xauusd' && <span class="tk__sub"> XAU/USD</span>}</span>
-            <span class="tk__price num-tab" data-price>—</span>
-            <span class="tk__chg num-tab">
-              <svg class="tk__arrow" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.5 9 8.5H1z" /></svg>
-              <span data-pct>—</span>
-            </span>
-            <span class="tk__note" data-note>Loading…</span>
-          </li>
-        ))
-      }
-    </ul>
-    <p class="ticker__foot" aria-live="polite">
-      <span class="ticker__market" data-market>&nbsp;</span>
-      <span class="ticker__conn"><span class="ticker__dot" aria-hidden="true"></span><span data-conn>Connecting…</span></span>
-    </p>
+<div class:list={['ticker', cls]} data-ticker data-state="loading" role="region" aria-label="Market prices">
+  <div class="ticker__viewport" data-ticker-viewport>
+    <div class="ticker__track" data-ticker-track>
+      <ul class="ticker__list" role="list" data-ticker-list>
+        {
+          MARKET_SYMBOLS.map((s) => (
+            <li class="tk" data-quote={s.id} data-group={s.group} data-dir="none" data-note-kind="loading">
+              <span class="tk__label">{s.label}</span>
+              <span class="tk__price num-tab" data-price>…</span>
+              <span class="tk__chg num-tab" data-chg hidden>
+                <svg class="tk__arrow" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.5 9 8.5H1z" /></svg>
+                <span data-pct></span>
+              </span>
+              <span class="tk__note" data-note></span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
   </div>
+  <button class="ticker__toggle" type="button" data-ticker-toggle aria-pressed="false" hidden>
+    <svg class="ticker__ico ticker__ico--pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2h2v8H3zM7 2h2v8H7z" /></svg>
+    <svg class="ticker__ico ticker__ico--play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2l7 4-7 4z" /></svg>
+    <span class="sr-only" data-ticker-toggle-label>Pause price ticker</span>
+  </button>
 </div>
 
 <script>
@@ -42,55 +48,73 @@ const { class: cls } = Astro.props;
 </script>
 
 <style>
-  .ticker { background: var(--c-ink-2); border-block: 1px solid var(--line); }
-  .ticker__list {
+  .ticker {
+    position: relative;
     display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scroll-padding-inline: var(--gutter);
-    scrollbar-width: none;
-    margin-inline: calc(var(--gutter) * -1);
-    padding-inline: var(--gutter);
+    align-items: stretch;
+    height: 42px;
+    background: var(--c-ink-2);
+    border-block: 1px solid var(--line);
+    overflow: hidden;
   }
-  .ticker__list::-webkit-scrollbar { display: none; }
+  .ticker__viewport {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto; /* no-JS / reduced-motion: swipe to see more */
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 2.5%, #000 97.5%, transparent);
+            mask-image: linear-gradient(to right, transparent, #000 2.5%, #000 97.5%, transparent);
+  }
+  .ticker__viewport::-webkit-scrollbar { display: none; }
+  :global(.js) .ticker[data-motion='on'] .ticker__viewport { overflow: hidden; }
+  .ticker__track { display: flex; width: max-content; height: 100%; will-change: transform; }
+  .ticker__list { display: flex; flex: none; height: 100%; }
 
   .tk {
-    flex: 1 0 auto;
-    display: grid;
-    grid-template-columns: auto auto;
-    grid-template-areas: 'label label' 'price chg' 'note note';
-    column-gap: 0.55rem;
-    align-content: center;
-    justify-content: start;
-    min-width: 152px;
-    height: 76px;
-    padding: 0 clamp(0.8rem, 1.4vw, 1.3rem);
-    border-left: 1px solid var(--line);
-    scroll-snap-align: start;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 100%;
+    padding: 0 1.1rem;
+    border-right: 1px solid var(--line);
+    white-space: nowrap;
   }
-  .tk:first-child { border-left: 0; padding-left: 0; }
-  .tk__label { grid-area: label; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; color: var(--text-3); white-space: nowrap; }
-  .tk__sub { font-weight: 500; opacity: 0.8; }
-  .tk__price { grid-area: price; font-size: 1.05rem; font-weight: 600; color: var(--c-ivory); white-space: nowrap; }
-  .tk__chg { grid-area: chg; align-self: end; display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.82rem; font-weight: 600; color: var(--text-3); white-space: nowrap; padding-bottom: 1px; }
-  .tk__arrow { width: 8px; height: 8px; fill: currentColor; }
+  .tk[hidden] { display: none; }
+  .tk__label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; color: var(--text-3); }
+  .tk__price { font-size: 0.875rem; font-weight: 600; color: var(--c-ivory); }
+  .tk__chg { display: inline-flex; align-items: center; gap: 0.2rem; font-size: 0.78rem; font-weight: 600; color: var(--text-3); }
+  .tk__chg[hidden] { display: none; }
+  .tk__arrow { width: 7px; height: 7px; fill: currentColor; }
   .tk[data-dir='up'] .tk__chg { color: #2fcf8f; }
   .tk[data-dir='down'] .tk__chg { color: var(--c-red-text); }
   .tk[data-dir='down'] .tk__arrow { transform: rotate(180deg); }
   .tk[data-dir='flat'] .tk__arrow, .tk[data-dir='none'] .tk__arrow { display: none; }
-  .tk__note { grid-area: note; font-size: 0.7rem; color: var(--text-3); white-space: nowrap; line-height: 1.5; }
-  .tk[data-note-kind='live'] .tk__note::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 0.35rem; vertical-align: 1px; border-radius: 50%; background: var(--c-green); }
+
+  /* Status chip: LIVE (green dot) · DELAYED · CLOSE <date> · STALE */
+  .tk__note { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-3); }
+  .tk__note:empty { display: none; }
+  .tk[data-note-kind='live'] .tk__note { color: #2fcf8f; }
+  .tk[data-note-kind='live'] .tk__note::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--c-green); }
+  .tk[data-note-kind='closed'] .tk__note { padding: 0.12rem 0.4rem; border: 1px solid var(--line-2); border-radius: 4px; }
   .tk[data-note-kind='stale'] .tk__note { color: var(--c-ivory); }
   .tk[data-note-kind='stale'] .tk__price { color: var(--text-2); }
-  .tk[data-note-kind='stale'] .tk__note::before { content: '!'; display: inline-grid; place-items: center; width: 12px; height: 12px; margin-right: 0.35rem; font-size: 0.6rem; font-weight: 600; color: var(--c-ink); background: var(--c-ivory); border-radius: 50%; vertical-align: 1px; }
 
-  .ticker__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; padding: 0.45rem 0 0.6rem; border-top: 1px solid var(--line); font-size: 0.72rem; color: var(--text-3); }
-  .ticker__market { font-weight: 600; letter-spacing: 0.02em; color: var(--c-ivory); }
-  .ticker__conn { display: inline-flex; align-items: center; gap: 0.4rem; }
-  .ticker__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c-muted); }
-  .ticker[data-state='live'] .ticker__dot { background: var(--c-green); }
-  .ticker[data-state='polling'] .ticker__dot { background: var(--c-ivory); }
-  .ticker[data-state='offline'] .ticker__dot { background: var(--c-red); }
-
-  @media (max-width: 899px) { .tk { min-width: 140px; } }
+  .ticker__toggle {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    padding: 0;
+    color: var(--text-3);
+    background: var(--c-ink-2);
+    border: 0;
+    border-left: 1px solid var(--line);
+    cursor: pointer;
+  }
+  .ticker__toggle:hover { color: var(--c-ivory); }
+  .ticker__toggle:focus-visible { outline-offset: -3px; }
+  .ticker__ico { width: 11px; height: 11px; fill: currentColor; }
+  .ticker__toggle[aria-pressed='false'] .ticker__ico--play,
+  .ticker__toggle[aria-pressed='true'] .ticker__ico--pause { display: none; }
 </style>

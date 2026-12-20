@@ -17,11 +17,12 @@ export type CategoryId = 'indian-markets' | 'gold-crypto';
 export type StepAction =
   | { kind: 'account'; label: string }
   | { kind: 'scroll'; label: string; target: string }
-  | { kind: 'link'; label: string; link: 'vipClub' | 'telegram' | 'telegramClaims' };
+  | { kind: 'link'; label: string; link: 'vipClub' | 'telegram' | 'telegramClaims' | 'proCourse' };
 
 export interface PartnerStep {
   title: string;
-  body: string;
+  /** Optional one-liner under the title. */
+  body?: string;
   note?: string;
   action: StepAction;
   /** Optional secondary text link under the step button. */
@@ -46,7 +47,6 @@ export interface Partner {
     headline: string;
     sub: string;
     ctaLabel: string;
-    included: string[];
   };
   stepsHeading: string;
   steps: [PartnerStep, PartnerStep, PartnerStep];
@@ -69,7 +69,7 @@ export interface Partner {
 }
 
 /** ELEFIN campaign condition — change here and it updates everywhere. */
-export const ELEFIN_MIN_DEPOSIT = 'US$50';
+export const ELEFIN_MIN_DEPOSIT = '50$';
 
 export const INDIA_RISK =
   'Investments in the securities market are subject to market risks. Read all the related documents carefully before investing.';
@@ -104,26 +104,22 @@ export const PARTNERS: Partner[] = [
       headline: 'Make your next market move *count.*',
       sub: 'Open your LEMONN account through MBL to unlock exclusive offers and VIP Trading Club access.',
       ctaLabel: 'Open LEMONN account',
-      included: ['Account opening on LEMONN’s official page', 'Current MBL exclusive offers', 'MBL VIP Trading Club access'],
     },
     stepsHeading: 'Three steps. *No guesswork.*',
     steps: [
       {
-        title: 'Open account',
+        title: 'Open Account',
         body: 'Sign up and complete KYC on LEMONN’s official page.',
         action: { kind: 'account', label: 'Open account' },
       },
       {
-        title: 'Avail offers',
-        body: 'Your MBL offer applies once your account is active.',
-        action: { kind: 'scroll', label: 'View offer', target: 'offer' },
-      },
-      {
         title: 'Join VIP Trading Club',
         body: 'Get live discussion and session updates with the MBL community.',
-        note: '[[Client to confirm VIP club eligibility rules.]]',
-        action: { kind: 'link', label: 'Join the VIP club', link: 'vipClub' },
-        extra: { label: 'Pro Intraday Course', link: 'proCourse' },
+        action: { kind: 'link', label: 'Join the VIP Club', link: 'vipClub' },
+      },
+      {
+        title: 'Get Pro Intraday Course',
+        action: { kind: 'link', label: 'Pro Intraday Course', link: 'proCourse' },
       },
     ],
     offer: {
@@ -157,7 +153,7 @@ export const PARTNERS: Partner[] = [
       },
       {
         q: 'Where can I access the VIP community?',
-        a: 'Use Step 03 on this page to join the MBL VIP Trading Club. [[Client to confirm whether VIP access requires an account opened via MBL.]]',
+        a: 'Use Step 02 on this page to join the MBL VIP Trading Club. [[Client to confirm whether VIP access requires an account opened via MBL.]]',
       },
       {
         q: 'What if I haven’t received my benefits?',
@@ -174,16 +170,16 @@ export const PARTNERS: Partner[] = [
     mobileCta: 'Open LEMONN account',
   },
 
-  /* ───────────────────────────── IND ───────────────────────────── */
+  /* ───────────────────────────── IND Money ───────────────────────────── */
   {
     slug: 'ind',
-    name: 'IND',
+    name: 'IND Money',
     category: 'indian-markets',
     motif: 'ascent',
     seo: {
-      title: 'IND × MBL — Open your account & claim your MBL benefits',
+      title: 'IND Money × MBL — Open your account & claim your MBL benefits',
       description:
-        'Open your IND account through Market Breakout Live, explore the benefits available to the MBL community and submit your details to request them. Terms apply.',
+        'Open your IND Money account through Market Breakout Live, explore the benefits available to the MBL community and submit your details to request them. Terms apply.',
     },
     directory: {
       summary: 'MBL benefits via quick claim form',
@@ -192,15 +188,14 @@ export const PARTNERS: Partner[] = [
     hero: {
       eyebrow: 'Indian Markets',
       headline: 'Open. Participate. *Unlock.*',
-      sub: 'Open your IND account, check your MBL benefits and claim them with one short form.',
-      ctaLabel: 'Open IND account',
-      included: ['Account opening on IND’s official page', 'MBL community benefits', 'Personal review of every request'],
+      sub: 'Open your IND Money account, check your MBL benefits and claim them with one short form.',
+      ctaLabel: 'Open IND Money account',
     },
     stepsHeading: 'Your next market move *starts here.*',
     steps: [
       {
         title: 'Open account',
-        body: 'Sign up and complete KYC on IND’s official page.',
+        body: 'Sign up and complete KYC on IND Money’s official page.',
         action: { kind: 'account', label: 'Open account' },
       },
       {
@@ -215,31 +210,31 @@ export const PARTNERS: Partner[] = [
       },
     ],
     offer: {
-      heading: 'The current *IND × MBL* campaign',
+      heading: 'The current *IND Money × MBL* campaign',
       intro: 'Benefits are issued after your request is verified.',
-      poster: { src: null, alt: 'IND × MBL campaign poster', ratio: '16/9' },
+      poster: { src: null, alt: 'IND Money × MBL campaign poster', ratio: '16/9' },
       details: [
-        { label: 'Offer', value: '[[Offer details — to be confirmed by IND / MBL]]' },
+        { label: 'Offer', value: '[[Offer details — to be confirmed by IND Money / MBL]]' },
         { label: 'Who can claim', value: '[[Eligibility rules]]' },
         { label: 'Validity', value: '[[Campaign dates]]' },
       ],
     },
     benefits: {
       heading: 'Benefits for the *MBL community.*',
-      intro: 'Available benefits depend on the current campaign and IND’s terms. Each request is verified before benefits are issued.',
+      intro: 'Available benefits depend on the current campaign and IND Money’s terms. Each request is verified before benefits are issued.',
       items: [
-        { title: '[[Benefit one]]', body: '[[Short description and conditions — to be confirmed by IND / MBL.]]' },
-        { title: '[[Benefit two]]', body: '[[Short description and conditions — to be confirmed by IND / MBL.]]' },
-        { title: 'MBL community access', body: 'Stay close to the live desk through the free MBL Telegram community. [[Confirm any IND-specific community perks.]]' },
+        { title: '[[Benefit one]]', body: '[[Short description and conditions — to be confirmed by IND Money / MBL.]]' },
+        { title: '[[Benefit two]]', body: '[[Short description and conditions — to be confirmed by IND Money / MBL.]]' },
+        { title: 'MBL community access', body: 'Stay close to the live desk through the free MBL Telegram community. [[Confirm any IND Money-specific community perks.]]' },
       ],
     },
     claim: {
       kind: 'form',
       formId: 'ind-claim',
-      heading: 'Claim your *IND benefits.*',
-      intro: 'Takes under a minute. We only need details to match your IND account.',
+      heading: 'Claim your *IND Money benefits.*',
+      intro: 'Takes under a minute. We only need details to match your IND Money account.',
       nextSteps: [
-        'We match your details with IND’s records.',
+        'We match your details with IND Money’s records.',
         'Our team reviews your request within 48 hours.',
         'Eligible benefits are issued as per the campaign terms.',
       ],
@@ -251,7 +246,7 @@ export const PARTNERS: Partner[] = [
     faqs: [
       {
         q: 'How do I open an account?',
-        a: 'Tap “Open IND account” to go to IND’s official account-opening page. Registration and KYC are completed directly with IND.',
+        a: 'Tap “Open IND Money account” to go to IND Money’s official account-opening page. Registration and KYC are completed directly with IND Money.',
       },
       {
         q: 'How do I claim my benefits?',
@@ -259,11 +254,11 @@ export const PARTNERS: Partner[] = [
       },
       {
         q: 'How long does verification take?',
-        a: 'Our team reviews requests and gets back to you within 48 hours. IND’s own KYC timelines are separate and handled by IND.',
+        a: 'Our team reviews requests and gets back to you within 48 hours. IND Money’s own KYC timelines are separate and handled by IND Money.',
       },
       {
         q: 'Where can I access the VIP community?',
-        a: 'Join the free MBL Telegram community from any “Join Telegram” button. [[Client to confirm whether IND customers receive VIP club access.]]',
+        a: 'Join the free MBL Telegram community from any “Join Telegram” button. [[Client to confirm whether IND Money customers receive VIP club access.]]',
       },
       {
         q: 'What if I haven’t received my benefits?',
@@ -271,14 +266,14 @@ export const PARTNERS: Partner[] = [
       },
     ],
     disclosures: [
-      'MBL has an affiliate arrangement with IND and may receive compensation when you open an account using links on this page.',
-      'IND is solely responsible for its products, services, account opening and KYC. [[IND’s regulatory registration details — to be provided by the platform.]]',
+      'MBL has an affiliate arrangement with IND Money and may receive compensation when you open an account using links on this page.',
+      'IND Money is solely responsible for its products, services, account opening and KYC. [[IND Money’s regulatory registration details — to be provided by the platform.]]',
       INDIA_RISK,
       OFFER_TERMS,
       'Details submitted through this page are used only to verify and process your benefit request. See our Privacy Policy.',
       NOT_ADVICE,
     ],
-    mobileCta: 'Open IND account',
+    mobileCta: 'Open IND Money account',
   },
 
   /* ───────────────────────────── ELEFIN ───────────────────────────── */
@@ -301,7 +296,6 @@ export const PARTNERS: Partner[] = [
       headline: 'Explore a world *beyond the markets.*',
       sub: 'Open an ELEFIN account for gold and crypto, make the eligible deposit and claim your MBL benefits.',
       ctaLabel: 'Open ELEFIN account',
-      included: ['Gold-related benefits', 'BTC-related benefits', 'MBL VIP Club access'],
     },
     stepsHeading: 'Your next move in *gold & crypto.*',
     steps: [
@@ -311,7 +305,7 @@ export const PARTNERS: Partner[] = [
         action: { kind: 'account', label: 'Open account' },
       },
       {
-        title: 'Make your deposit',
+        title: 'Make Your Deposit',
         body: `Minimum deposit ${ELEFIN_MIN_DEPOSIT}. Read the conditions first — a deposit alone may not qualify.`,
         action: { kind: 'scroll', label: 'Read the conditions', target: 'conditions' },
       },
@@ -424,7 +418,6 @@ export const PARTNERS: Partner[] = [
       headline: 'Make your *first move.*',
       sub: 'Open your SHARK EXCHANGE account, complete your first trade and claim your MBL benefits.',
       ctaLabel: 'Open SHARK EXCHANGE account',
-      included: ['Account opening on the official page', 'First-trade MBL benefits', 'Manual review by the MBL team'],
     },
     stepsHeading: 'Start your *exchange journey.*',
     steps: [

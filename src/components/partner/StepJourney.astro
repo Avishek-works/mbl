@@ -28,7 +28,7 @@ const { partner: p } = Astro.props;
                   <span class="sr-only">Step {i + 1}: </span>
                   {s.title}
                 </h3>
-                <p class="step__text" set:html={s.body.replace(/\[\[(.+?)\]\]/g, '<span class="tbc">$1</span>')} />
+                {s.body && <p class="step__text" set:html={s.body.replace(/\[\[(.+?)\]\]/g, '<span class="tbc">$1</span>')} />}
                 <div class="step__cta">
                   {a.scrollTo ? (
                     <a class="btn btn--ghost btn--sm" href={a.href!} data-scroll-to={a.scrollTo}>

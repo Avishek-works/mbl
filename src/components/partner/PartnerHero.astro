@@ -7,7 +7,6 @@ import { resolveAction } from './actions';
 import MarketBackdrop from '../MarketBackdrop.astro';
 import BrandLogo from '../BrandLogo.astro';
 import Cta from '../Cta.astro';
-import Icon from '../Icon.astro';
 
 interface Props {
   partner: Partner;
@@ -36,27 +35,8 @@ const live = CAMPAIGNS.some((c) => c.partner === p.slug && c.visible !== false &
         <Cta href={open.href} variant="primary" icon="arrow-up-right" sponsored pendingLabel={open.pendingLabel} track={open.track} trackData={open.trackData}>
           {p.hero.ctaLabel}
         </Cta>
-        <Cta href="#how-it-works" variant="ghost" icon="arrow-down">How it works</Cta>
       </div>
-      <p class="phero__disclose">
-        <Icon name="shield" size={16} />
-        <span>Opens {p.name}’s official page. MBL earns a commission on sign-ups. <a href="#disclosures">Risks &amp; terms</a></span>
-      </p>
     </div>
-
-    <aside class="pcard" aria-label={`${p.name} at a glance`}>
-      <p class="pcard__lbl">What you get</p>
-      <ul role="list">
-        {
-          p.hero.included.map((i) => (
-            <li>
-              <Icon name="check" size={18} />
-              <span>{i}</span>
-            </li>
-          ))
-        }
-      </ul>
-    </aside>
   </div>
 </section>
 
@@ -68,7 +48,7 @@ const live = CAMPAIGNS.some((c) => c.partner === p.slug && c.visible !== false &
     background: var(--c-ink);
     border-bottom: 1px solid var(--line);
   }
-  .phero__inner { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: center; }
+  .phero__inner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
   .phero__copy { display: grid; gap: 0.85rem; justify-items: start; }
   .phero__brand { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; }
   .phero__logo { display: inline-flex; align-items: center; padding: 0.4rem 0.7rem; background: var(--c-ink-3); border: 1px solid var(--line); border-radius: 12px; }
@@ -78,20 +58,6 @@ const live = CAMPAIGNS.some((c) => c.partner === p.slug && c.visible !== false &
   .phero__cat { font-size: 0.8125rem; font-weight: 400; color: var(--text-3); }
   .phero__title { max-width: 14em; }
   .phero__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.4rem; }
-  .phero__disclose { display: inline-flex; align-items: flex-start; gap: 0.5rem; font-size: 0.8125rem; color: var(--text-3); line-height: 1.5; }
-  .phero__disclose :global(svg) { flex: none; margin-top: 0.15rem; }
-  .phero__disclose a { color: var(--text-2); }
-
-  .pcard { display: grid; gap: 0.75rem; padding: 1.25rem; background: var(--c-ink-3); border: 1px solid var(--line); border-top: 3px solid var(--p-accent); border-radius: 14px; }
-  .pcard__lbl { font-size: 0.95rem; font-weight: 600; color: var(--text); }
-  .pcard ul { display: grid; gap: 0.6rem; }
-  .pcard li { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; font-size: 1rem; color: var(--text-2); }
-  .pcard li :global(svg) { margin-top: 0.2rem; color: var(--c-green); }
-
-  @media (max-width: 899px) {
-    .phero__inner { grid-template-columns: 1fr; }
-    .pcard { display: none; }
-  }
   @media (max-width: 520px) {
     .phero__ctas { display: grid; width: 100%; }
     .phero__ctas :global(.btn) { width: 100%; white-space: normal; text-align: center; }
