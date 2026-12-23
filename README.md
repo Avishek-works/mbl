@@ -2,7 +2,7 @@
 
 This is a working prototype of the MBL website (round 3: simplified, mobile-first, trading-inspired). It has 6 core pages and 3 legal pages.
 The forms, campaign status, market strip and analytics events all work.
-Every placeholder is visible on screen and listed below.
+No placeholder text is shown to visitors; open items for the client are listed below.
 
 ---
 
@@ -17,6 +17,7 @@ npm run build          # build → dist/
 
 | Script | Purpose |
 |---|---|
+| `npm run posters` | Make the responsive web copies of the brand posters (`poster-originals/` → `public/posters/`). Resizes only, never crops |
 | `npm run og` | Regenerate the social sharing images and app icons in `/public` |
 | `node scripts/qa.mjs [url] [--full]` | Screenshots every page at 6 viewport sizes (1440, 1280, 820, 430, 390, 360). Reports console errors, horizontal overflow, broken links, heading order and missing alt text |
 | `node scripts/e2e.mjs [url]` | End-to-end tests: form validation, server-confirmed success, storage, double-submit, seed-phrase block, error state, empty offers state, mobile menu, media lightbox |
@@ -37,9 +38,10 @@ The only runtime dependencies are Astro and the self-hosted fonts.
 | What | File |
 |---|---|
 | **All links**: YouTube, Telegram, VIP club, WhatsApp number, email, socials, partner account-opening, terms and website URLs | `src/config/links.ts` |
-| Partner page content: headlines, steps, offer details, benefits, conditions, FAQs, disclosures | `src/config/partners.ts` |
-| ELEFIN minimum deposit (one constant, updates everywhere) | `ELEFIN_MIN_DEPOSIT` in `src/config/partners.ts` |
-| Offers and giveaways (live, upcoming and completed, run by dates) | `src/data/campaigns.ts` |
+| Partner page content: headlines, steps, info cards, FAQs, disclosures | `src/config/partners.ts` |
+| Elefin minimum deposit (one constant, updates everywhere) | `ELEFIN_MIN_DEPOSIT` in `src/config/partners.ts` |
+| Global disclaimer (exact client wording) and Risk Disclosure points | `src/config/legal.ts` |
+| Contests and giveaways (live, upcoming and completed, run by dates) | `src/data/campaigns.ts` |
 | Highlights gallery: previous giveaways, winners, videos, events | `src/data/highlights.ts` |
 | Founder bios, photos and quotes | `src/config/founders.ts` |
 | Story chapters and pillars | `src/data/story.ts` |
@@ -47,22 +49,23 @@ The only runtime dependencies are Astro and the self-hosted fonts.
 | Market strip symbols, market hours, exchange holidays | `src/config/market.ts` |
 | Form fields and validation (shared by browser and server) | `src/lib/forms/definitions.ts` |
 
-**Formatting in content strings:** `*word*` sets the word in red (use sparingly).
-`[[text]]` marks a placeholder and shows a visible **TBC** tag.
-Set `showDraftMarkers: false` in `src/config/site.ts` once all content is final.
+**Theme:** all colours are tokens at the top of `src/styles/global.css`. Gold is for CTAs, active states and highlights; green and red are only for market movement, plus red for live indicators and form errors. Each brand page stages its poster differently: `offer.layout` in `src/config/partners.ts`.
+
+**Formatting in content strings:** `*word*` sets the word in MBL gold (use sparingly).
+`[[text]]` marks a draft placeholder. Do not publish pages that contain one (`showDraftMarkers` in `src/config/site.ts` styles them while reviewing).
 
 **Images:** put files in `/public/images/…` and reference them as `/images/…`.
 
 | Image | Size |
 |---|---|
-| Campaign posters | 1080×1350 (4:5), or 16:9 for IND |
+| Brand posters | Any ratio; shown whole. Put the file in `poster-originals/`, run `npm run posters`, register it (with alt text) in `src/config/posters.ts` |
 
 ### Campaign rules
 Status is worked out automatically from `status`, `startDate` and `endDate`.
 The visitor's browser checks it again, so an expired campaign disappears without a rebuild.
-The homepage shows **one** featured item: a live offer first, then an upcoming one, then the latest ended one. With none at all it shows an empty state and a Join Telegram button. The `/offers` page lists current, upcoming and previous campaigns plus the photo/video highlights. Every card carries a LIVE / UPCOMING / ENDED label that the browser re-checks against the dates.
+The homepage shows the "Contest & Giveaways" section only while a contest is live; otherwise the whole section is hidden. The `/offers` page lists live, upcoming and previous contests, or "No Live Contests", plus photo/video highlights once `src/data/highlights.ts` has entries. Every card carries a LIVE / UPCOMING / ENDED label that the browser re-checks against the dates.
 
-To preview the empty state, add `?offers=empty` to `/` or `/offers`.
+To preview the state with nothing live, add `?offers=empty` to `/` or `/offers`.
 
 ---
 
@@ -70,19 +73,19 @@ To preview the empty state, add `?offers=empty` to `/` or `/offers`.
 
 | Page | URL | Highlights |
 |---|---|---|
-| Home | `/` | Compact offer strip with one button → NIFTY market strip → **choose your market** (two tabs: Indian Markets → LEMONN, IND · Gold & Crypto → ELEFIN, SHARK EXCHANGE) → one featured offer + "View all offers" → Watch Live → community → help channels. About / Our Journey / The Long Game / Highlights archive are removed. |
-| Offers & Giveaways | `/offers` | Current offers, upcoming, previous giveaways (status re-checked in the browser), photos and videos gallery, empty state |
-| Contact | `/contact` | Contact options (WhatsApp, email, Telegram, YouTube), partner help links, full contact form |
-| All partner pages | | One dark theme; compact hero; 3 short steps; poster + offer details + benefits + conditions grouped; claim form; WhatsApp-led help with collapsed FAQs; full disclosures |
-| LEMONN | `/partners/lemonn` | 3 steps: account → offers → VIP club; poster area; help and FAQ |
-| IND | `/partners/ind` | 3 steps: account → claim benefits (**claim form**, server-validated, success modal) → join the community |
-| ELEFIN | `/partners/elefin` | **Campaign conditions with the US$50 minimum deposit**; benefits; guided **Telegram claim** |
-| SHARK EXCHANGE | `/partners/shark-exchange` | First-trade journey; **manual claim form** that blocks seed and recovery phrases |
-| Legal | `/privacy-policy`, `/terms-and-conditions`, `/disclosures` | Draft templates, clearly marked for legal review |
+| Home | `/` | Hero (no button) → market strip → **Free VIP Access** (two tabs: Indian Markets → Lemonn, IND · Gold & Crypto → Elefin, Shark Exchange) → Contest & Giveaways (only while live) → Watch Live → community → Need Help? Contact Us (opens WhatsApp). About / Our Journey / The Long Game / Highlights archive are removed. |
+| Contest & Giveaways | `/offers` | Live, upcoming and previous contests (status re-checked in the browser), or "No Live Contests" |
+| Contact | `/contact` | Compact contact options (WhatsApp, Telegram, YouTube), full contact form |
+| All partner pages | | One dark theme; compact hero; short steps; poster; then only the sections listed per brand below |
+| Lemonn | `/partners/lemonn` | 3 steps: account → VIP club (first F&O trade) → claim course; MRR note; poster; FAQ; no brand-specific disclosure |
+| IND | `/partners/ind` | 3 steps: account → first F&O trade → **claim form** (server-validated, success modal); MRR note; poster; FAQ; disclosure |
+| Elefin | `/partners/elefin` | 3 steps: account → US$50 minimum deposit → **@MBLGoldBot**; poster with Partner Change Process and Campaign Conditions cards; disclosure |
+| Shark Exchange | `/partners/shark-exchange` | 2 steps: account → claim; poster; **manual claim form** that blocks seed and recovery phrases; disclosure |
+| Legal | `/privacy-policy`, `/terms-and-conditions`, `/disclosures` | Still need legal review (the on-page draft notice was removed at the client's request) |
 | 404 | any unknown URL | Branded page |
 
 Every page also has:
-- a compact header (Home · Offers & Giveaways · Indian Markets · Gold & Crypto · Watch Live · Contact) and a simple mobile drawer
+- a compact header (Home · Contest & Giveaways · Indian Markets · Gold & Crypto · Watch Live · Contact) and a simple mobile drawer
 - the LIVE / YouTube pill
 - a **fixed bottom CTA** ("AVAIL OFFERS ↗" on the homepage and Offers page, "Open <brand> account ↗" on partner pages) — a full-width bar on mobile, a small pill on desktop; it hides while a form field is focused
 - the WhatsApp floating button, which sits at the right end of the bottom bar
@@ -133,7 +136,7 @@ Every page also has:
 **Links.** These currently show a "coming soon" notice when clicked:
 - Telegram community
 - VIP Trading Club
-- Telegram claims handle (ELEFIN)
+- Telegram claims handle (Elefin)
 - WhatsApp number
 - Support email
 - For each of the 4 partners: account-opening URL, campaign terms URL and website
@@ -148,15 +151,15 @@ Every page also has:
 - Highlights: previous giveaway posters, winner photos (with consent), videos and event photos
 - A YouTube thumbnail for the On Air screen
 
-**Copy and facts** (shown with **TBC** tags):
+**Copy and facts** (not shown on the site until supplied):
 - Founder bios, focus areas and quotes
 - The Investographer chapter and its wording
 - When MBL launched
 - The live session schedule
 - Offer details, eligibility and validity for each partner
 - IND benefits
-- ELEFIN: whether the deposit must be maintained, eligible regions and dates
-- SHARK EXCHANGE: what counts as a qualifying first trade
+- Elefin: whether the deposit must be maintained, eligible regions and dates
+- Shark Exchange: what counts as a qualifying first trade
 - Whether VIP club access needs an account opened through MBL
 - Support hours
 - NSE/BSE holiday list in `src/config/market.ts`
@@ -181,16 +184,17 @@ Every page also has:
 
 **Built-in safeguards already in place:**
 - No guaranteed-return wording, fabricated testimonials, fake countdowns or invented figures
-- Affiliate disclosure on every partner page and in the footer
+- The global disclaimer on every page, repeated inside the Risk Disclosure dropdown
+- Affiliate disclosure in the footer of every page and on the IND, Elefin and Shark Exchange pages
 - ASCI's crypto/VDA disclaimer wording on the crypto pages
-- The SEBI "subject to market risks" line on the Indian partner pages
+- The SEBI "subject to market risks" line on the IND page and in the Risk Disclosure dropdown (removed from the Lemonn page body at the client's request)
 - FEMA/LRS and RBI Alert List notes for overseas platforms
 - Benefits always described as "subject to verification and partner terms"
 - No form asks for passwords, OTPs, PINs or recovery phrases
 
 **Still to confirm:**
-- MBL's **regulatory registration status**, if any. Every "not investment advice" line has a TBC marker.
+- MBL is stated to be **not registered with SEBI** (client wording). Counsel should confirm what that allows MBL to publish.
 - **SEBI rules on association between SEBI-registered firms (e.g. brokers) and unregistered finfluencers.** Partnerships with Indian brokers, affiliate payouts and any market commentary must be checked by counsel against SEBI's current circulars before launch.
 - Each partner's regulatory and registration details, and whether each international platform may legally be promoted to Indian residents.
-- Final wording of the Privacy Policy (DPDP Act 2023), Terms, Disclosures and giveaway rules.
+- Final wording of the Privacy Policy (DPDP Act 2023), Terms, Disclosures and giveaway rules. Missing: legal entity name and address, grievance officer, form-storage providers, retention periods, governing law, "last updated" dates.
 - Consent from any giveaway winner whose name or photo is published.

@@ -52,7 +52,7 @@ const { class: cls } = Astro.props;
     position: relative;
     display: flex;
     align-items: stretch;
-    height: 42px;
+    height: 46px;
     background: var(--c-ink-2);
     border-block: 1px solid var(--line);
     overflow: hidden;
@@ -81,21 +81,26 @@ const { class: cls } = Astro.props;
     white-space: nowrap;
   }
   .tk[hidden] { display: none; }
-  .tk__label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; color: var(--text-3); }
-  .tk__price { font-size: 0.875rem; font-weight: 600; color: var(--c-ivory); }
-  .tk__chg { display: inline-flex; align-items: center; gap: 0.2rem; font-size: 0.78rem; font-weight: 600; color: var(--text-3); }
+  .tk__label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.03em; color: var(--text-2); }
+  .tk__price { font-size: 0.9375rem; font-weight: 700; color: var(--c-ivory); }
+  .tk[data-tick='up'] .tk__price { animation: tick-up 0.9s var(--ease); }
+  .tk[data-tick='down'] .tk__price { animation: tick-down 0.9s var(--ease); }
+  @keyframes tick-up { 0%, 35% { color: var(--c-green); } }
+  @keyframes tick-down { 0%, 35% { color: var(--c-red); } }
+  .tk__chg { display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.14rem 0.4rem; font-size: 0.78rem; font-weight: 700; line-height: 1.3; color: var(--text-2); border-radius: 4px; transition: background-color 0.3s; }
   .tk__chg[hidden] { display: none; }
   .tk__arrow { width: 7px; height: 7px; fill: currentColor; }
-  .tk[data-dir='up'] .tk__chg { color: #2fcf8f; }
-  .tk[data-dir='down'] .tk__chg { color: var(--c-red-text); }
+  /* Filled chips keep the exact brand green / red readable (AA) on black */
+  .tk[data-dir='up'] .tk__chg { color: var(--c-on-gold); background: var(--c-green); }
+  .tk[data-dir='down'] .tk__chg { color: #fff; background: var(--c-red); }
   .tk[data-dir='down'] .tk__arrow { transform: rotate(180deg); }
   .tk[data-dir='flat'] .tk__arrow, .tk[data-dir='none'] .tk__arrow { display: none; }
 
-  /* Status chip: LIVE (green dot) · DELAYED · CLOSE <date> · STALE */
+  /* Status chip: LIVE (red dot) · DELAYED · CLOSE <date> · STALE */
   .tk__note { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-3); }
   .tk__note:empty { display: none; }
-  .tk[data-note-kind='live'] .tk__note { color: #2fcf8f; }
-  .tk[data-note-kind='live'] .tk__note::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--c-green); }
+  .tk[data-note-kind='live'] .tk__note { color: var(--c-ivory); }
+  .tk[data-note-kind='live'] .tk__note::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--c-red); animation: live-blink 1.8s ease-in-out infinite; }
   .tk[data-note-kind='closed'] .tk__note { padding: 0.12rem 0.4rem; border: 1px solid var(--line-2); border-radius: 4px; }
   .tk[data-note-kind='stale'] .tk__note { color: var(--c-ivory); }
   .tk[data-note-kind='stale'] .tk__price { color: var(--text-2); }
@@ -112,7 +117,8 @@ const { class: cls } = Astro.props;
     border-left: 1px solid var(--line);
     cursor: pointer;
   }
-  .ticker__toggle:hover { color: var(--c-ivory); }
+  .ticker__toggle { transition: color 0.2s, background-color 0.2s; }
+  .ticker__toggle:hover { color: var(--c-gold); background: var(--c-ink-3); }
   .ticker__toggle:focus-visible { outline-offset: -3px; }
   .ticker__ico { width: 11px; height: 11px; fill: currentColor; }
   .ticker__toggle[aria-pressed='false'] .ticker__ico--play,

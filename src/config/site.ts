@@ -9,15 +9,15 @@ export const SITE = {
     'Market Breakout Live (MBL) — live Indian stock market sessions, market analysis, MBL benefits and a free trading community led by Ankit Jain and Srujan.',
   locale: 'en_IN',
   lang: 'en-IN',
-  themeColor: '#101010',
+  themeColor: '#0D0D0D',
   /** Default social sharing image (1200×630) in /public. */
   ogImage: '/og/default.png',
   /**
    * Draft markers: highlights placeholder content (e.g. "[[TBC]]" text, image slots)
    * so the client can see exactly what still needs confirming.
-   * Set to false once all content is final.
+   * Off for the public site; turn on only while reviewing a draft.
    */
-  showDraftMarkers: true,
+  showDraftMarkers: false,
   founders: ['Ankit Jain', 'Srujan'],
   year: new Date().getFullYear(),
 };
@@ -39,7 +39,7 @@ export type NavItem = {
 /** Primary navigation — kept short on purpose. */
 export const NAV: NavItem[] = [
   { label: 'Home', href: '/' },
-  { label: 'Offers & Giveaways', href: '/offers' },
+  { label: 'Contest & Giveaways', href: '/offers' },
   { label: 'Indian Markets', href: '/#indian-markets', match: ['/partners/lemonn', '/partners/ind'], brands: ['lemonn', 'ind'] },
   { label: 'Gold & Crypto', href: '/#gold-crypto', match: ['/partners/elefin', '/partners/shark-exchange'], brands: ['elefin', 'shark-exchange'] },
   { label: 'Watch Live', href: LINKS.youtube, external: true },

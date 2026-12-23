@@ -1,29 +1,31 @@
 ---
 /**
- * Campaign poster slot. Renders the client's artwork when `src` is set;
+ * Campaign poster slot. Renders the client's artwork whole and uncropped when `src` is set;
  * otherwise a composed placeholder that is unmistakably a placeholder.
  */
 import BreakoutChart from './BreakoutChart.astro';
+import { posterFor } from '../config/posters';
 
 interface Props {
   src?: string | null;
   alt: string;
   title: string;
   partner?: string | null;
-  tone?: 'red' | 'green' | 'neutral';
   ratio?: '4/5' | '1/1' | '16/9';
   size?: 'sm' | 'lg';
   seed?: number;
   class?: string;
   eager?: boolean;
+  sizes?: string;
 }
-const { src, alt, title, partner, tone = 'neutral', ratio = '4/5', size = 'sm', seed = 3, class: cls, eager = false } = Astro.props;
+const { src, alt, title, partner, ratio = '4/5', size = 'sm', seed = 3, class: cls, eager = false, sizes = '(max-width: 899px) 92vw, 560px' } = Astro.props;
+const art = posterFor(src);
 ---
 
-<div class:list={['poster', `poster--${tone}`, `poster--${size}`, cls]} style={`--ratio:${ratio}`}>
+<div class:list={['poster', `poster--${size}`, cls]} style={`--ratio:${art ? `${art.width}/${art.height}` : ratio}`}>
   {
     src ? (
-      <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+      <img src={src} srcset={art?.srcset} sizes={art ? sizes : undefined} width={art?.width} height={art?.height} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
     ) : (
       <div class="poster__ph" role="img" aria-label={`${alt} (placeholder)`}>
         <div class="poster__chart" aria-hidden="true">
@@ -31,7 +33,6 @@ const { src, alt, title, partner, tone = 'neutral', ratio = '4/5', size = 'sm', 
         </div>
         <div class="poster__top">
           <span class="poster__brand">MBL{partner ? ` × ${partner}` : ''}</span>
-          <span class="poster__tag">Poster · client artwork</span>
         </div>
         <div class="poster__body">
           <p class="poster__title">{partner ?? title}</p>
@@ -48,7 +49,7 @@ const { src, alt, title, partner, tone = 'neutral', ratio = '4/5', size = 'sm', 
 
 <style>
   .poster { position: relative; aspect-ratio: var(--ratio); overflow: hidden; background: var(--c-ink-3); isolation: isolate; container-type: inline-size; }
-  .poster img { width: 100%; height: 100%; object-fit: cover; }
+  .poster img { width: 100%; height: 100%; object-fit: contain; }
   .poster__ph {
     position: absolute;
     inset: 0;
@@ -56,27 +57,14 @@ const { src, alt, title, partner, tone = 'neutral', ratio = '4/5', size = 'sm', 
     grid-template-rows: auto 1fr auto;
     padding: clamp(1rem, 2.2vw, 1.6rem);
     background:
-      radial-gradient(90% 60% at 85% 10%, var(--glow), transparent 65%),
       repeating-linear-gradient(90deg, rgb(245 245 245 / 0.035) 0 1px, transparent 1px 48px),
-      linear-gradient(165deg, #262626 0%, #1a1a1a 60%, #141414 100%);
+      var(--c-ink-3);
     outline: 1px solid var(--line-2);
     outline-offset: -1px;
   }
-  .poster--neutral { --glow: rgb(245 245 245 / 0.06); --acc: var(--c-ivory); }
-  .poster--red { --glow: rgb(220 48 56 / 0.16); --acc: #e08b8b; }
-  .poster--green { --glow: rgb(22 163 106 / 0.18); --acc: #2fcf8f; }
   .poster__chart { position: absolute; left: 0; right: 0; bottom: 22%; height: 40%; opacity: 0.9; z-index: -1; }
   .poster__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
-  .poster__brand { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; color: var(--acc); }
-  .poster__tag {
-    padding: 0.25rem 0.5rem;
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: var(--text-3);
-    border: 1px dashed var(--line-2);
-    border-radius: 999px;
-    white-space: nowrap;
-  }
+  .poster__brand { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; color: var(--c-gold); }
   .poster__body { align-self: end; padding-bottom: 1rem; }
   .poster__title {
     font-weight: 600;

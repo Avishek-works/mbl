@@ -1,6 +1,6 @@
 /** Site-wide behaviour: header, menus, drawer, dialogs, reveals, pending links, analytics, live status. */
 import { initConsent, paramsFrom, track } from './analytics';
-import { openDialog, toast } from './ui';
+import { openDialog, openMedia, toast } from './ui';
 
 /* ── Header state ── */
 const header = document.querySelector<HTMLElement>('[data-header]');
@@ -155,6 +155,49 @@ document.addEventListener('keydown', (e) => {
       m.querySelector<HTMLElement>('[data-menu-toggle]')?.focus();
     }
   });
+});
+
+/* ── Desktop nav: one gold indicator that glides to the hovered / focused / active link ── */
+const navList = document.querySelector<HTMLElement>('[data-nav]');
+const navInd = document.querySelector<HTMLElement>('[data-nav-ind]');
+if (navList && navInd) {
+  const nav = navInd.parentElement!;
+  const active = navList.querySelector<HTMLElement>('.nav-link[aria-current]');
+  const moveTo = (el: HTMLElement | null) => {
+    if (!el || !el.offsetWidth) return void (navInd.style.opacity = '0');
+    const pad = parseFloat(getComputedStyle(el).paddingLeft);
+    const x = el.getBoundingClientRect().left - nav.getBoundingClientRect().left + pad;
+    navInd.style.transform = `translateX(${x}px) scaleX(${el.offsetWidth - pad * 2})`;
+    navInd.style.opacity = '1';
+  };
+  const rest = () => moveTo(navList.querySelector<HTMLElement>('.nav-link[aria-expanded="true"]') ?? active);
+  const follow = (e: Event) => {
+    const link = (e.target as HTMLElement).closest<HTMLElement>('.nav-item')?.querySelector<HTMLElement>('.nav-link');
+    if (link) moveTo(link);
+  };
+  navList.addEventListener('pointerover', follow);
+  navList.addEventListener('focusin', follow);
+  navList.addEventListener('pointerleave', rest);
+  navList.addEventListener('focusout', rest);
+  new ResizeObserver(rest).observe(nav);
+  nav.classList.add('has-ind');
+}
+
+/* ── Brand cards: highlight follows the mouse ── */
+if (matchMedia('(hover: hover)').matches) {
+  document.querySelectorAll<HTMLElement>('[data-glow]').forEach((card) =>
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+    }, { passive: true }),
+  );
+}
+
+/* ── Posters: open the full artwork ── */
+document.addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLElement>('[data-poster]');
+  if (b) openMedia({ kind: 'image', src: b.dataset.poster, alt: b.querySelector('img')?.alt, title: b.dataset.title });
 });
 
 /* ── Live IST clock (Asia/Kolkata, updates on the minute) ── */

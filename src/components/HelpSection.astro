@@ -13,7 +13,7 @@ const { faqs, partnerSlug } = Astro.props;
 
 <section id="help" class="section section--tight faq-sec" aria-labelledby="faq-title">
   <div class="container container--narrow">
-    <h2 id="faq-title" class="display-s">Common questions</h2>
+    <h2 id="faq-title" class="display-m">Common questions</h2>
     <FaqAccordion faqs={faqs} name={`faq-${partnerSlug ?? 'general'}`} />
     <p class="micro faq-sec__hours">Support: {SUPPORT_HOURS}. <a href="/contact">Contact us</a></p>
   </div>
@@ -21,7 +21,7 @@ const { faqs, partnerSlug } = Astro.props;
 
 <style>
   .faq-sec { scroll-margin-top: var(--header-h); }
-  .faq-sec h2 { margin-bottom: 0.7rem; }
+  .faq-sec h2 { margin-bottom: 1.1rem; }
   .faq-sec__hours { margin-top: 0.8rem; }
   .faq-sec__hours a { color: var(--text-2); }
 </style>

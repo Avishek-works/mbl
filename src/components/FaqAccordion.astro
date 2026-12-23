@@ -39,9 +39,11 @@ const { faqs, name = 'faq' } = Astro.props;
     transition: border-color 0.2s, background-color 0.2s;
   }
   @media (hover: hover) {
-    .faq__item:not([open]):hover { background: #262626; border-color: var(--line-2); }
+    .faq__item:not([open]):hover { background: var(--c-ink-hover); border-color: var(--c-gold-line); }
+    .faq__q:hover .faq__icon { background: var(--c-gold); }
+    .faq__q:hover .faq__icon::before, .faq__q:hover .faq__icon::after { background: var(--c-on-gold); }
   }
-  .faq__item[open] { background: var(--c-ink-2); border-color: #5a5a5a; }
+  .faq__item[open] { border-color: var(--line-2); box-shadow: inset 3px 0 0 var(--c-gold); }
   .faq__item::details-content { height: 0; overflow: clip; transition: height 0.28s var(--ease), content-visibility 0.28s allow-discrete; }
   .faq__item[open]::details-content { height: auto; }
   .faq__q {
@@ -57,9 +59,11 @@ const { faqs, name = 'faq' } = Astro.props;
   }
   .faq__q::-webkit-details-marker { display: none; }
   .faq__n { display: none; }
-  .faq__text { font-weight: 500; font-size: 0.9375rem; line-height: 1.4; }
-  .faq__item[open] .faq__text { color: #fff; font-weight: 600; }
-  .faq__icon { position: relative; width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--c-ink-4); }
+  .faq__text { transition: color 0.2s; font-weight: 600; font-size: 0.9375rem; line-height: 1.4; }
+  .faq__item[open] .faq__text { color: var(--c-gold); }
+  .faq__icon { position: relative; width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--c-ink-4); transition: background-color 0.25s; }
+  .faq__item[open] .faq__icon { background: var(--c-gold); }
+  .faq__item[open] .faq__icon::before, .faq__item[open] .faq__icon::after { background: var(--c-on-gold); }
   .faq__icon::before, .faq__icon::after { content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 1.5px; background: var(--c-ivory); transform: translate(-50%, -50%); }
   .faq__icon::after { transform: translate(-50%, -50%) rotate(90deg); transition: transform 0.28s var(--ease); }
   .faq__item[open] .faq__icon::after { transform: translate(-50%, -50%) rotate(0deg); }

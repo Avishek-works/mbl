@@ -66,7 +66,7 @@ const wa = whatsappHref();
 
     <div class="footer-base">
       <p>© {SITE.year} {SITE.name}. All rights reserved. Support: {SUPPORT_HOURS}.</p>
-      <p class="footer-base__note">Not a broker, exchange or investment adviser. <span class="tbc" title="Placeholder — client to confirm">Confirm regulatory status line</span></p>
+      <p class="footer-base__note">Not a broker, exchange or investment adviser.</p>
     </div>
   </div>
 </footer>
@@ -76,7 +76,7 @@ const wa = whatsappHref();
     position: relative;
     background: var(--c-ink-2);
     border-top: 1px solid var(--line);
-    padding-top: clamp(1.25rem, 3vw, 2rem);
+    padding-top: clamp(1.75rem, 4vw, 3rem);
     padding-bottom: calc(1rem + env(safe-area-inset-bottom));
     color: var(--text-2);
   }
@@ -90,7 +90,7 @@ const wa = whatsappHref();
   .footer-tagline { margin-top: 0.6rem; max-width: 24em; font-size: 0.8125rem; line-height: 1.55; color: var(--text-3); }
 
   .footer-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem 1.5rem; }
-  .footer-col .label { margin-bottom: 0.15rem; font-size: 0.75rem; color: var(--c-muted); }
+  .footer-col .label { margin-bottom: 0.15rem; font-size: 0.8125rem; font-weight: 700; color: var(--c-ivory); }
   .footer-col ul { display: grid; gap: 0; }
   .footer-col a, .footer-pending {
     display: inline-flex;
@@ -101,14 +101,15 @@ const wa = whatsappHref();
     font-size: 0.875rem;
     color: var(--text-2);
     text-decoration: none;
-    background: none;
     border: 0;
     cursor: pointer;
-    transition: color 0.25s;
+    background: linear-gradient(var(--c-gold), var(--c-gold)) no-repeat left calc(50% + 0.8em) / 0% 1px;
+    transition: color 0.25s, background-size 0.35s var(--ease);
   }
-  .footer-col a:hover, .footer-pending:hover { color: var(--c-ivory); }
+  .footer-col a:hover, .footer-pending:hover, .footer-col a:active { color: var(--c-gold); background-size: 100% 1px; }
+  .footer-col a :global(svg) { transition: transform 0.25s var(--ease); }
+  .footer-col a:hover :global(svg) { transform: translate(2px, -2px); }
   @media (hover: hover) and (min-width: 981px) { .footer-col a, .footer-pending { min-height: 32px; } }
-  .footer-col .tbc { font-size: 0.85rem; }
 
   .footer-disclaimers { padding-block: 0.9rem; border-top: 1px solid var(--line); }
   .footer-base {

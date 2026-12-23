@@ -1,9 +1,13 @@
 /**
- * Shared disclosure wording — one place, used by the footer, home page, brand pages and /disclosures.
- * Short lines are shown by default; the full text expands. These are drafts for the client's
+ * Shared disclosure wording — one place, used by the footer, brand pages and /disclosures.
+ * DISCLAIMER is the client's exact wording and must not be reworded: it is always visible in the
+ * footer and repeated inside the Risk Disclosure dropdown. The other texts are drafts for the client's
  * compliance/legal review, not legal advice. Never add SEBI/RBI registration numbers or approvals
  * here unless the client supplies them.
  */
+export const DISCLAIMER =
+  'Market Breakout Live (MBL) is not registered with SEBI. All content, including live trading sessions, market analysis and trade discussions, is strictly for educational purposes only and does not constitute financial or investment advice. Trading and investing involve market risks. Please consult your financial advisor before making any financial decision.';
+
 export const RISK_SHORT =
   'Trading and investments involve market risks. Returns are not guaranteed. Please review the applicable terms and risks before participating.';
 
@@ -30,6 +34,6 @@ export const RISK_SECTIONS: { title: string; text: string }[] = [
   },
   {
     title: 'Not advice · no guarantees',
-    text: 'MBL content is for education and information only. It is not investment advice or a recommendation to buy or sell anything. MBL is not a broker, exchange or registered adviser unless stated otherwise [[client to confirm MBL’s regulatory status]]. Offers and benefits depend on each platform’s terms and are not guaranteed. Past performance does not indicate future results.',
+    text: 'MBL content is for education and information only. It is not investment advice or a recommendation to buy or sell anything. MBL is not a broker, exchange or registered adviser unless stated otherwise. Offers and benefits depend on each platform’s terms and are not guaranteed. Past performance does not indicate future results.',
   },
 ];

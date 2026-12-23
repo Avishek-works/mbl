@@ -36,7 +36,7 @@ const {
   labels = true,
   area = true,
   class: cls,
-  lineColor = '#D9CDB6',
+  lineColor = '#F1BC1F',
 } = Astro.props;
 
 let s = seed * 9301 + 49297;
@@ -128,8 +128,8 @@ const gid = `bc-${seed}-${variant}`;
   .bc-area { opacity: 0; transition: opacity 1.6s var(--ease) 1.4s; }
   .is-in .bc-area { opacity: 1; }
   :global(html:not(.js)) .bc-area { opacity: 1; }
-  .bc-dot { fill: var(--c-red); }
-  .bc-ring { fill: none; stroke: rgb(220 48 56 / 0.6); stroke-width: 1; }
+  .bc-dot { fill: var(--c-gold); }
+  .bc-ring { fill: none; stroke: var(--c-gold-line); stroke-width: 1; }
   .bc-mark { opacity: 0; transition: opacity 0.8s var(--ease) 2.1s; }
   .is-in .bc-mark { opacity: 1; }
   :global(html:not(.js)) .bc-mark { opacity: 1; }
@@ -145,5 +145,5 @@ const gid = `bc-${seed}-${variant}`;
     color: rgb(245 245 245 / 0.38);
   }
   .bc-label--res { left: 0; top: var(--res); transform: translateY(-160%); }
-  .bc-label--break { left: var(--bx); top: var(--res); transform: translate(-50%, 140%); color: rgb(220 48 56 / 0.85); }
+  .bc-label--break { left: var(--bx); top: var(--res); transform: translate(-50%, 140%); color: var(--c-gold); }
 </style>

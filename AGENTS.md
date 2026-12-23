@@ -1,0 +1,58 @@
+# MBL website: agent guide
+
+Marketing site for Market Breakout Live (Indian trading community, partner offers). Astro 7 static pages + 4 Vercel serverless API routes. TypeScript, plain CSS, no UI framework, CMS or database.
+
+## Finding things cheaply
+1. Use the task table below. It usually names the one or two files you need.
+2. Otherwise grep `docs/GRAPH.md`: one line per source file (size, purpose, imports), plus script/markup hooks and env variables.
+3. Before changing a shared file, run `node scripts/graph.mjs <file or part of name>` for its users and the pages it affects.
+4. Open source files only after that, and read large ones by section: `config/partners.ts` (grep `slug: '<partner>'`), `styles/global.css` (grep `───` for its 9 numbered sections), `components/Header.astro`, `scripts/ticker.ts`.
+
+After adding, removing or renaming source files, or changing imports, run `npm run graph`.
+Skip: `node_modules/`, `dist/`, `.astro/`, `qa-output/`, `package-lock.json`, images. Never read or commit `.data/` (real form submissions, personal data).
+
+## Task → file (under `src/`)
+| Task | File |
+|---|---|
+| Any outbound link, WhatsApp number, partner sign-up URL | `config/links.ts` |
+| Partner page copy, steps, benefits, FAQs, poster layout | `config/partners.ts` |
+| Partner page structure | `pages/partners/[slug].astro` + `components/partner/*` |
+| Offers and giveaways / gallery items | `data/campaigns.ts` / `data/highlights.ts` |
+| Campaign live/upcoming/ended logic | `lib/campaigns.ts` (shared), `scripts/campaigns.ts` (browser) |
+| Navigation, site name, support hours, draft markers | `config/site.ts` |
+| Risk and affiliate wording | `config/legal.ts` |
+| Logos / posters | `config/brands.ts` / `config/posters.ts` |
+| Form fields and validation | `lib/forms/definitions.ts` |
+| Form submit, spam checks, storage | `pages/api/submit.ts`, `lib/forms/server.ts` |
+| Ticker symbols, hours, holidays / data providers | `config/market.ts` / `lib/market/providers.ts` (background: `MARKET-DATA.md`) |
+| Colours, type, buttons, spacing | `styles/global.css` (tokens at top) |
+| Head tags, SEO, analytics loader | `layouts/BaseLayout.astro`, `lib/seo.ts` |
+| Menus, drawer, reveals, click tracking | `scripts/main.ts` |
+
+## Flows
+- **Partner page:** `PARTNERS` → `getStaticPaths` → Hero, StepJourney, OfferSection, ClaimSection, HelpSection, Disclosures. `components/partner/actions.ts` turns each step action into a link plus tracking.
+- **Form:** `definitions.ts` → `Form.astro` → `scripts/forms.ts` → `GET /api/form-token` → `POST /api/submit` → `storeSubmission()` (`file` or `webhook`) → success modal.
+- **Ticker:** `scripts/ticker.ts` → `GET /api/market` → `lib/market/index.ts` → providers. BTC/ETH also stream from Binance in the browser.
+- **Watch Live:** `scripts/onair.ts` and the header pill (`main.ts`) → `GET /api/live-status` → YouTube.
+
+Partners: `lemonn` and `ind` are `indian-markets`; `elefin` and `shark-exchange` are `gold-crypto`. Claims: `ind` and `shark-exchange` use forms, `elefin` uses Telegram, `lemonn` has none.
+
+## Rules
+- Never invent links, offer amounts, eligibility, winners, registration numbers or market data. An unknown link is `null` (renders a "coming soon" control).
+- Use `Cta.astro` for CTAs; it handles pending links, `rel` and tracking attributes.
+- Content strings: `*word*` = gold emphasis, `[[text]]` = visible TBC marker. Render with `rich()`; use `plain()` for meta tags and labels.
+- Gold is for CTAs and active states. Green and red are only for market moves; red also marks live indicators and form errors.
+- Show posters whole, never cropped. Never redraw logos.
+- Forms must never ask for passwords, OTPs, PINs or seed phrases. Show success only after the server confirms storage.
+- `lib/env.ts` and `lib/forms/server.ts` are server-only; never import them from `src/scripts/`.
+- API routes need `export const prerender = false`.
+
+## Commands
+`npm run dev` (port 4321) · `npm run build` · `npm run posters` · `npm run og` (after partner name or headline changes).
+Checks need the dev server and local Chrome or Edge: `node scripts/e2e.mjs`, `node scripts/qa.mjs --pages=/,/offers --vp=mobile`. There is no `preview` support or unit test suite.
+
+## Gotchas
+- The `file` storage driver cannot work on Vercel (read-only disk); production needs `SUBMISSIONS_DRIVER=webhook`.
+- Rate limiting and duplicate protection are in memory, per function instance.
+- `README.md` is partly outdated: `config/founders.ts` and `data/story.ts` no longer exist, and several links it lists as missing are now set.
+- `pages/sitemap.xml.ts` has a hand-written route list. As of 2026-12-24 it still lists the removed `/our-journey` and omits `/offers`.

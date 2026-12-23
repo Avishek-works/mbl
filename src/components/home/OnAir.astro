@@ -9,7 +9,6 @@
 import { LINKS } from '../../config/links';
 import Cta from '../Cta.astro';
 import Icon from '../Icon.astro';
-import TrendMotif from '../TrendMotif.astro';
 ---
 
 <section id="live" class="section section--tight onair" aria-labelledby="onair-title" data-onair>
@@ -20,22 +19,22 @@ import TrendMotif from '../TrendMotif.astro';
     </header>
 
     <div class="onair__grid">
-      <div class="player" data-player>
+      <div class="player" data-player data-reveal>
         <button class="player__btn" type="button" data-play aria-label="Play video" hidden>
           <img class="player__thumb" data-thumb alt="" loading="lazy" decoding="async" hidden />
           <span class="player__icon" aria-hidden="true"><Icon name="play" size={28} /></span>
         </button>
         <a class="player__card" href={LINKS.youtube} target="_blank" rel="noopener noreferrer" data-fallback data-track="youtube_click" data-track-location="on_air_card">
-          <span class="player__trend" aria-hidden="true"><TrendMotif /></span>
+          <img class="player__art" src="/images/live-session-1280.webp" srcset="/images/live-session-640.webp 640w, /images/live-session-1280.webp 1280w" sizes="(max-width: 899px) 92vw, 700px" width="1280" height="720" alt="" loading="lazy" decoding="async" />
           <span class="player__icon" aria-hidden="true"><Icon name="play" size={28} /></span>
           <span class="player__title">Market Breakout Live on YouTube</span>
           <span class="player__meta">@MarketBreakoutLive</span>
         </a>
       </div>
 
-      <div class="onair__copy">
-        <h3 class="display-xs" data-video-title>Join the live market sessions</h3>
-        <p class="body" data-video-sub>Live Indian market sessions with Ankit Jain and Srujan, for learning — never as tips.</p>
+      <div class="onair__copy" data-reveal style="--d:120ms">
+        <h3 class="display-xs" data-video-title>Join Our Live Trading Session</h3>
+        <p class="body" data-video-sub>Live market sessions with Ankit and Srujan for learning.</p>
         <div class="onair__ctas">
           <Cta href={LINKS.youtube} variant="primary" iconLeft="youtube" icon="arrow-up-right" track="youtube_click" trackData={{ location: 'on_air' }}>
             <span data-watch-label>Watch live</span>
@@ -52,31 +51,47 @@ import TrendMotif from '../TrendMotif.astro';
 </script>
 
 <style>
-  .onair__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+  .onair__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.3rem; }
   .onair__state { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.7rem; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text-2); }
   .onair__state[data-kind='live'] { color: #fff; background: var(--c-red); border-color: var(--c-red); }
   .onair__state .dot { background: #fff; }
 
   .onair__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: center; }
-  .player { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; border: 1px solid var(--line); border-radius: 14px; }
+  .player { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; border: 1px solid var(--line-2); border-radius: 10px; transition: border-color 0.3s; }
+  .player:hover { border-color: var(--c-gold); }
   .player__btn, .player__card { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; color: #fff; text-decoration: none; cursor: pointer; background: none; }
   .player__thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .player :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .player__icon { position: relative; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: var(--c-red); color: #fff; transition: transform 0.25s var(--ease); }
+  .player__icon { position: relative; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: var(--c-gold); color: var(--c-on-gold); transition: transform 0.35s var(--ease); }
+  /* One soft ring on hover, like a signal going out */
+  .player__icon::after { content: ''; position: absolute; inset: 0; border: 2px solid var(--c-gold); border-radius: 50%; opacity: 0; }
+  :is(.player__btn, .player__card):hover .player__icon::after { animation: ring 1.2s var(--ease) infinite; }
+  @keyframes ring { from { opacity: 0.8; } to { opacity: 0; transform: scale(1.7); } }
   .player__icon :global(svg) { transform: translateX(2px); }
   .player__btn:hover .player__icon, .player__card:hover .player__icon { transform: scale(1.08); }
   .player__card {
     align-content: center;
     gap: 0.35rem;
-    background:
-      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 48px),
-      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 48px),
-      linear-gradient(160deg, #202020, #141414);
+    background: var(--c-ink-3);
   }
   .player__card .player__icon { margin-bottom: 0.6rem; }
-  .player__trend { position: absolute; inset: auto 0 12% 0; height: 30%; color: var(--c-green); opacity: 0.25; }
+  /* Artwork from MBL's own YouTube live session. The overlay is darkest behind the text and along the
+     top edge, where the artwork carries a LIVE badge we must not show while nothing is confirmed live. */
+  .player__art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); transition: transform 0.8s var(--ease); }
+  .player__card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      linear-gradient(to bottom, rgb(13 13 13 / 0.97) 0 13%, transparent 26%),
+      radial-gradient(ellipse 42% 130% at 50% 50%, rgb(13 13 13 / 0.97) 60%, transparent 100%),
+      rgb(13 13 13 / 0.3);
+  }
+  .player__card > :not(.player__art) { z-index: 2; }
+  @media (hover: hover) { .player__card:hover .player__art { transform: scale(1.1); } }
   .player__title { position: relative; font-size: clamp(1.05rem, 0.9rem + 0.8vw, 1.4rem); font-weight: 600; text-align: center; padding-inline: 1rem; }
-  .player__meta { position: relative; font-size: 0.9rem; color: var(--text-3); }
+  .player__meta { position: relative; font-size: 0.9rem; color: var(--text-2); }
 
   .onair__copy { display: grid; gap: 0.75rem; justify-items: start; }
   .onair__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.25rem; }

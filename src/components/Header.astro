@@ -20,7 +20,7 @@ const idOf = (item: (typeof NAV)[number]) => item.href.replace('/#', '');
     </a>
 
     <nav class="nav" aria-label="Primary">
-      <ul role="list" class="nav-list">
+      <ul role="list" class="nav-list" data-nav>
         {
           NAV.map((item) =>
             item.brands ? (
@@ -61,6 +61,7 @@ const idOf = (item: (typeof NAV)[number]) => item.href.replace('/#', '');
           )
         }
       </ul>
+      <span class="nav-ind" data-nav-ind aria-hidden="true"></span>
     </nav>
 
     <div class="header-actions">
@@ -145,14 +146,32 @@ const idOf = (item: (typeof NAV)[number]) => item.href.replace('/#', '');
     inset: 0 0 auto;
     z-index: 100;
     height: var(--header-h);
-    background: rgb(16 16 16 / 0.96);
+    background: var(--c-ink);
     border-bottom: 1px solid var(--line);
     view-transition-name: site-header;
   }
+  /* Reading progress: a thin gold line, driven by scroll (skipped where unsupported) */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .site-header::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 -1px;
+        height: 2px;
+        background: var(--c-gold);
+        transform-origin: left;
+        animation: read-progress linear both;
+        animation-timeline: scroll(root);
+      }
+      @keyframes read-progress { from { transform: scaleX(0); } }
+    }
+  }
   .header-inner { height: 100%; display: flex; align-items: center; gap: 1.25rem; }
-  .brand { text-decoration: none; flex: none; display: inline-flex; min-height: 44px; align-items: center; }
+  .brand { text-decoration: none; flex: none; display: inline-flex; min-height: 44px; align-items: center; border-radius: 50%; }
+  .brand :global(.logo) { transition: transform 0.35s var(--ease); }
+  @media (hover: hover) { .brand:hover :global(.logo) { transform: scale(1.06); } }
 
-  .nav { margin-left: auto; }
+  .nav { position: relative; margin-left: auto; }
   .nav-list { display: flex; align-items: center; gap: 0.1rem; }
   .nav-item { position: relative; }
   .nav-link {
@@ -170,16 +189,30 @@ const idOf = (item: (typeof NAV)[number]) => item.href.replace('/#', '');
     border-radius: var(--radius);
     transition: color 0.2s, background-color 0.2s;
   }
-  .nav-link:hover, .nav-link[aria-expanded='true'] { color: #fff; background: var(--c-ink-3); }
-  .nav-link[aria-current] { color: #fff; }
+  .nav-link:hover, .nav-link[aria-expanded='true'] { color: var(--c-ivory); }
+  .nav-link[aria-current] { color: var(--c-gold); font-weight: 600; }
   .nav-link[aria-current]::after {
     content: '';
     position: absolute;
     left: 0.7rem; right: 0.7rem; bottom: 4px;
     height: 2px;
-    background: var(--c-red);
+    background: var(--c-gold);
     border-radius: 2px;
   }
+  /* One indicator that glides between links (main.ts); replaces the static underline once ready */
+  .nav-ind {
+    position: absolute;
+    left: 0;
+    bottom: 4px;
+    width: 1px;
+    height: 2px;
+    background: var(--c-gold);
+    transform-origin: left;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.35s var(--ease), opacity 0.2s;
+  }
+  .nav:global(.has-ind) .nav-link::after { display: none; }
   .nav-link :global(svg) { transition: transform 0.2s var(--ease); }
   .nav-link[aria-expanded='true'] :global(svg) { transform: rotate(180deg); }
 
@@ -193,11 +226,15 @@ const idOf = (item: (typeof NAV)[number]) => item.href.replace('/#', '');
     padding: 0.4rem;
     background: var(--c-ink-3);
     border: 1px solid var(--line-2);
-    border-radius: 12px;
-    box-shadow: 0 12px 30px rgb(0 0 0 / 0.5);
+    border-top: 2px solid var(--c-gold);
+    border-radius: 0 0 10px 10px;
+    box-shadow: 0 14px 28px rgb(0 0 0 / 0.5);
+    transform-origin: top;
+    transition: opacity 0.2s var(--ease), transform 0.24s var(--ease), display 0.24s allow-discrete;
   }
-  .menu:not([hidden]) { animation: menu-in 0.16s var(--ease); }
-  @keyframes menu-in { from { opacity: 0; transform: translateY(-4px); } }
+  /* Animates both ways: the display change waits for the fade when closing */
+  .menu[hidden] { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+  @starting-style { .menu:not([hidden]) { opacity: 0; transform: translateY(-8px); } }
   .menu ul, .dmenu__inner { display: grid; gap: 0.2rem; }
   .menu__item {
     display: grid;
@@ -208,19 +245,19 @@ const idOf = (item: (typeof NAV)[number]) => item.href.replace('/#', '');
     padding: 0.35rem 0.6rem;
     color: var(--c-ivory);
     text-decoration: none;
-    border-radius: 9px;
-    transition: background-color 0.15s;
+    border-radius: 7px;
+    transition: background-color 0.2s, border-color 0.2s;
   }
   .menu__item:hover { background: var(--c-ink-4); }
   .menu__item :global(svg) { color: var(--text-3); transition: transform 0.2s var(--ease), color 0.2s; }
-  .menu__item:hover :global(svg) { color: #fff; transform: translateX(3px); }
+  .menu__item:hover :global(svg) { color: var(--c-gold); transform: translateX(4px); }
   .menu__logo { display: flex; align-items: center; justify-content: flex-start; width: 92px; }
   .menu__name { font-size: 0.95rem; font-weight: 600; }
 
   .header-actions { display: flex; align-items: center; gap: 0.6rem; }
   .clock { display: grid; gap: 0.05rem; justify-items: end; padding: 0 0.15rem; line-height: 1.15; white-space: nowrap; }
   .clock__label { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.62rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
-  .clock__dot { width: 5px; height: 5px; border-radius: 50%; background: var(--c-green); }
+  .clock__dot { width: 5px; height: 5px; border-radius: 50%; background: var(--c-red); animation: live-blink 1.8s ease-in-out infinite; }
   .clock__time { font-size: 0.9rem; font-weight: 600; color: var(--c-ivory); min-width: 5.4em; text-align: right; }
 
   .live-pill {
@@ -237,10 +274,13 @@ const idOf = (item: (typeof NAV)[number]) => item.href.replace('/#', '');
     border: 1px solid var(--line-2);
     border-radius: 999px;
     background: var(--c-ink-3);
-    transition: background-color 0.2s, border-color 0.2s;
+    transition: background-color 0.25s, border-color 0.25s;
   }
-  .live-pill:hover { border-color: var(--c-red); }
+  .live-pill:hover, .live-pill:active { border-color: var(--c-red); background: var(--c-red); }
+  .live-pill:hover .dot { background: #fff; }
+  .live-pill .dot { transition: background-color 0.25s; }
   .live-pill:global(.is-live) { background: var(--c-red); border-color: var(--c-red); color: #fff; }
+  .live-pill:global(.is-live) .dot { background: #fff; }
   .live-pill:global(.is-live) .dot::after {
     content: '';
     position: absolute;
@@ -250,7 +290,8 @@ const idOf = (item: (typeof NAV)[number]) => item.href.replace('/#', '');
     animation: pulse 2.4s var(--ease) infinite;
   }
 
-  .menu-btn { display: none; place-items: center; width: 44px; height: 44px; margin-right: -0.5rem; background: none; border: 0; color: var(--c-ivory); cursor: pointer; }
+  .menu-btn { display: none; place-items: center; width: 44px; height: 44px; margin-right: -0.5rem; background: none; border: 0; color: var(--c-ivory); cursor: pointer; transition: color 0.2s; }
+  .menu-btn:hover, .menu-btn:active { color: var(--c-gold); }
 
   @media (max-width: 1100px) {
     .nav { display: none; }
@@ -280,9 +321,24 @@ const idOf = (item: (typeof NAV)[number]) => item.href.replace('/#', '');
     background: var(--c-ink-2);
     border-left: 1px solid var(--line);
   }
-  .drawer::backdrop { background: rgb(0 0 0 / 0.7); }
-  .drawer[open] { animation: drawer-in 0.35s var(--ease); }
-  @keyframes drawer-in { from { transform: translateX(30px); opacity: 0; } }
+  /* Slides in and out; closing keeps the dialog in the top layer until the slide ends */
+  .drawer { transform: translateX(100%); transition: transform 0.35s var(--ease), display 0.35s allow-discrete, overlay 0.35s allow-discrete; }
+  .drawer[open] { transform: none; }
+  .drawer::backdrop { background: rgb(0 0 0 / 0.75); opacity: 0; transition: opacity 0.35s, display 0.35s allow-discrete, overlay 0.35s allow-discrete; }
+  .drawer[open]::backdrop { opacity: 1; }
+  @starting-style {
+    .drawer[open] { transform: translateX(100%); }
+    .drawer[open]::backdrop { opacity: 0; }
+  }
+  .drawer[open] .drawer__nav > ul > li, .drawer[open] .drawer__actions { animation: drawer-item 0.4s var(--ease) backwards; }
+  .drawer__nav > ul > li:nth-child(1) { animation-delay: 60ms; }
+  .drawer__nav > ul > li:nth-child(2) { animation-delay: 95ms; }
+  .drawer__nav > ul > li:nth-child(3) { animation-delay: 130ms; }
+  .drawer__nav > ul > li:nth-child(4) { animation-delay: 165ms; }
+  .drawer__nav > ul > li:nth-child(5) { animation-delay: 200ms; }
+  .drawer__nav > ul > li:nth-child(6) { animation-delay: 235ms; }
+  .drawer[open] .drawer__actions { animation-delay: 270ms; }
+  @keyframes drawer-item { from { opacity: 0; transform: translateX(22px); } }
   .drawer__panel { display: flex; flex-direction: column; min-height: 100%; padding: 0.5rem var(--gutter) calc(1.25rem + env(safe-area-inset-bottom)); }
   .drawer__top { display: flex; align-items: center; justify-content: space-between; min-height: var(--header-h); }
   .drawer__nav { margin-top: 0.5rem; }
@@ -304,8 +360,10 @@ const idOf = (item: (typeof NAV)[number]) => item.href.replace('/#', '');
     background: none;
     border: 0;
     cursor: pointer;
+    transition: color 0.2s, padding-left 0.25s var(--ease);
   }
-  .drawer__link[aria-current] { color: #fff; box-shadow: inset 3px 0 0 var(--c-red); padding-left: 0.75rem; }
+  .drawer__link:hover, .drawer__link:active, .drawer__link[aria-expanded='true'] { color: var(--c-gold); }
+  .drawer__link[aria-current] { color: var(--c-gold); box-shadow: inset 3px 0 0 var(--c-gold); padding-left: 0.85rem; }
   .drawer__link :global(svg) { color: var(--text-3); transition: transform 0.25s var(--ease); }
   .drawer__link[aria-expanded='true'] :global(svg) { transform: rotate(180deg); }
 
@@ -319,6 +377,6 @@ const idOf = (item: (typeof NAV)[number]) => item.href.replace('/#', '');
   .drawer__actions { display: grid; gap: 0.7rem; margin-top: auto; padding-top: 1.5rem; }
 
   @media (prefers-reduced-motion: reduce) {
-    .dmenu, .menu:not([hidden]) { transition: none; animation: none; }
+    .dmenu, .menu, .drawer, .drawer::backdrop { transition: none; }
   }
 </style>

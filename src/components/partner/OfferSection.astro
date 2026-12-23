@@ -1,141 +1,124 @@
 ---
-/** Campaign poster area + offer details (+ campaign conditions, e.g. ELEFIN minimum deposit). */
+/**
+ * Campaign poster, alone or with info cards beside it. Each brand stages its poster
+ * differently (`offer.layout` in partners.ts); the artwork itself is never cropped or altered.
+ */
 import type { Partner } from '../../config/partners';
-import { PARTNER_LINKS } from '../../config/links';
 import { rich } from '../../lib/text';
 import PosterArt from '../PosterArt.astro';
-import Cta from '../Cta.astro';
-import Icon from '../Icon.astro';
+import PartnerMotif from '../PartnerMotif.astro';
+import OfferExtras from './OfferExtras.astro';
+import { posterFor } from '../../config/posters';
+import { resolveAction } from './actions';
 
 interface Props {
   partner: Partner;
 }
 const { partner: p } = Astro.props;
-const terms = PARTNER_LINKS[p.slug]?.terms;
-const tone = p.category === 'gold-crypto' ? 'green' : 'red';
-const wide = p.offer.poster.ratio === '16/9';
+const { poster, layout } = p.offer;
+const spot = posterFor(poster.src)?.hotspot;
+const open = resolveAction(p, { kind: 'account', label: p.hero.ctaLabel }, 'poster');
+const solo = !p.offer.cards; // poster on its own: heading is for screen readers only
 ---
 
-<section id="offer" class:list={['section', 'section--tight', 'offer', 'theme-ink-2', wide && 'offer--wide']} aria-labelledby="offer-title">
+<section id="offer" class:list={['section', 'section--tight', 'offer', 'theme-ink-2', `offer--${layout}`, solo && 'offer--solo']} aria-labelledby="offer-title">
+  {solo && <div class="offer__motif" aria-hidden="true"><PartnerMotif kind={p.motif} /></div>}
   <div class="container offer__grid">
-    <div class="offer__poster">
-      <PosterArt
-        src={p.offer.poster.src}
-        alt={p.offer.poster.alt}
-        title="Campaign poster"
-        partner={p.name}
-        tone={tone}
-        ratio={p.offer.poster.ratio}
-        size="lg"
-        seed={p.name.length + 3}
-      />
+    {solo && <h2 id="offer-title" class="sr-only" set:html={rich(p.offer.heading)} />}
+    <div class="offer__poster" data-reveal>
+      {poster.src ? (
+        <>
+          <button class="offer__art" type="button" data-poster={poster.src} data-title={`${p.name} × MBL`} aria-label={`View full size. ${poster.alt}`}>
+            <PosterArt src={poster.src} alt={poster.alt} title="Campaign poster" sizes="(max-width: 899px) 92vw, 620px" />
+          </button>
+          {spot && open.href && (
+            <a
+              class="offer__hot"
+              style={`left:${spot.left}%;top:${spot.top}%;width:${spot.width}%;height:${spot.height}%`}
+              href={open.href}
+              target="_blank"
+              rel="noopener noreferrer sponsored"
+              data-track={open.track}
+              data-track-partner={p.slug}
+              data-track-location="poster"
+            >
+              <span class="sr-only">{p.hero.ctaLabel} (opens in a new tab)</span>
+            </a>
+          )}
+        </>
+      ) : (
+        <PosterArt alt={poster.alt} title="Campaign poster" partner={p.name} size="lg" seed={p.name.length + 3} />
+      )}
     </div>
 
-    <div class="offer__copy">
-      <h2 id="offer-title" class="display-m" set:html={rich(p.offer.heading)} />
-      <p class="body" >{p.offer.intro}</p>
-
-      <dl class="offer__details" >
-        {
-          p.offer.details.map((d) => (
-            <div>
-              <dt class="label">{d.label}</dt>
-              <dd set:html={rich(d.value)} />
-            </div>
-          ))
-        }
-      </dl>
-
-      {
-        p.benefits && (
-          <div id="benefits" class="obenefits" >
-            <p class="obenefits__lbl">Your MBL benefits</p>
-            <ul role="list">
-              {p.benefits.items.map((b) => (
-                <li>
-                  <Icon name="check" size={16} />
-                  <span>
-                    <strong set:html={rich(b.title)} />
-                    <span set:html={rich(b.body)} />
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )
-      }
-
-      {
-        p.conditions && (
-          <div id="conditions" class="conditions" >
-            <div class="conditions__head">
-              <h3 class="display-xs" set:html={rich(p.conditions.heading)} />
-              <div class="conditions__figure">
-                <span class="conditions__value num-tab">{p.conditions.highlight.value}</span>
-                <span class="label">{p.conditions.highlight.label}</span>
-              </div>
-            </div>
-            <ul role="list" class="conditions__list">
-              {p.conditions.items.map((c) => (
-                <li>
-                  <Icon name="chevron-right" size={14} />
-                  <span set:html={rich(c)} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        )
-      }
-
-      <div class="offer__foot" >
-        {terms && <Cta href={terms} variant="line" icon="arrow-up-right" sponsored>Read {p.name}’s terms</Cta>}
-        <span class="micro">Benefits depend on verification and platform terms; they are not guaranteed.</span>
+    {!solo && (
+      <div class="offer__copy" data-reveal style="--d:120ms">
+        <h2 id="offer-title" class="display-m" set:html={rich(p.offer.heading)} />
+        {p.offer.intro && <p class="body">{p.offer.intro}</p>}
+        <OfferExtras partner={p} />
+        {p.offer.caveat && <p class="micro">{p.offer.caveat}</p>}
       </div>
-    </div>
+    )}
+    {solo && p.offer.caveat && <p class="micro offer__caveat">{p.offer.caveat}</p>}
   </div>
 </section>
 
 <style>
-  .offer { background: var(--c-ink-2); scroll-margin-top: var(--header-h); }
-  .offer__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
-  .offer--wide .offer__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-  .offer__poster { position: sticky; top: calc(var(--header-h) + 1rem); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-  .offer__copy { display: grid; gap: 0.85rem; }
+  .offer { background: var(--c-ink-2); scroll-margin-top: var(--header-h); padding-block: clamp(2rem, 5vw, 4rem); }
+  .offer__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(1.75rem, 5vw, 4rem); align-items: start; }
+  .offer__poster { position: relative; }
+  .offer__art {
+    display: block;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    background: #000;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    cursor: zoom-in;
+    transition: border-color 0.3s, transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+  }
+  @media (hover: hover) {
+    .offer__poster:hover .offer__art { border-color: var(--c-gold); transform: translateY(-4px); box-shadow: 0 26px 40px -28px #000; }
+    .offer__poster:hover .offer__hot { transform: translateY(-4px); }
+  }
+  .offer__art:active { border-color: var(--c-gold); }
+  /* Sits exactly over the button painted into the artwork */
+  .offer__hot { position: absolute; border-radius: 10px; transition: transform 0.4s var(--ease), box-shadow 0.25s; }
+  .offer__hot:hover, .offer__hot:focus-visible { box-shadow: 0 0 0 3px var(--c-ivory); outline: none; }
+
+  .offer__copy { display: grid; gap: 1rem; }
   .offer__copy .body { margin-top: -0.35rem; }
-  .offer__details { display: grid; border-top: 1px solid var(--line); }
-  .offer__details div { display: grid; grid-template-columns: minmax(6.5rem, 9rem) 1fr; gap: 0.9rem; padding: 0.65rem 0; border-bottom: 1px solid var(--line); }
-  .offer__details dt { font-weight: 600; color: var(--text-3); font-size: 0.8125rem; }
-  .offer__details dd { color: var(--c-ivory); font-size: 0.9375rem; line-height: 1.45; }
 
-  .conditions, .obenefits { display: grid; gap: 0.7rem; padding: 0.9rem; background: var(--c-ink-3); border: 1px solid var(--line); border-radius: 12px; scroll-margin-top: calc(var(--header-h) + 1rem); }
-  .conditions { border-left: 3px solid var(--c-red); }
-  .obenefits { border-left: 3px solid var(--c-green); }
-  .conditions:global(.is-flash), .obenefits:global(.is-flash) { animation: cflash 1.6s var(--ease); }
-  @keyframes cflash { 0%, 40% { background: #2c2c2c; } }
-  .conditions__head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--line); }
-  .conditions__figure { display: grid; justify-items: end; text-align: right; }
-  .conditions__value { font-weight: 600; font-size: clamp(1.5rem, 1.3rem + 1vw, 2.25rem); line-height: 1; color: var(--c-ivory); letter-spacing: -0.02em; }
-  .conditions__figure .label { font-size: 0.85rem; }
-  .conditions__list { display: grid; gap: 0.45rem; font-size: 0.9375rem; color: var(--text-2); }
-  .conditions__list li { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem; }
-  .conditions__list :global(svg) { margin-top: 0.3rem; color: var(--c-red-text); }
+  /* Poster on its own: centred, with the brand's line pattern faintly behind it */
+  .offer--solo { position: relative; overflow: hidden; }
+  .offer--solo .offer__grid { position: relative; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; justify-items: center; }
+  .offer--solo .offer__poster { width: 100%; max-width: 620px; }
+  .offer__motif { position: absolute; inset: 0; color: var(--c-gold); opacity: 0.14; -webkit-mask-image: radial-gradient(closest-side, transparent 35%, #000); mask-image: radial-gradient(closest-side, transparent 35%, #000); }
+  .offer__caveat { text-align: center; }
 
-  .obenefits__lbl, .conditions h3 { font-size: 0.9375rem; font-weight: 600; }
-  .obenefits ul { display: grid; gap: 0.75rem; }
-  .obenefits li { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; }
-  .obenefits li :global(svg) { margin-top: 0.25rem; color: var(--c-green); }
-  .obenefits strong { display: block; font-size: 0.9375rem; color: var(--c-ivory); margin-bottom: 0.1rem; }
-  .obenefits li > span > span { font-size: 0.875rem; color: var(--text-2); line-height: 1.5; }
-  .offer__foot { display: grid; gap: 0.2rem; justify-items: start; }
+  /* frame (Lemonn): gold corner brackets around the artwork */
+  .offer--frame .offer__poster { padding: 14px; }
+  .offer--frame .offer__poster::before, .offer--frame .offer__poster::after { content: ''; position: absolute; width: 64px; height: 64px; border: 2px solid var(--c-gold); pointer-events: none; transition: width 0.4s var(--ease), height 0.4s var(--ease); }
+  .offer--frame .offer__poster::before { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+  .offer--frame .offer__poster::after { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+  @media (hover: hover) { .offer--frame .offer__poster:hover::before, .offer--frame .offer__poster:hover::after { width: 120px; height: 120px; } .offer--frame .offer__poster:hover .offer__art { transform: none; } }
+
+  @media (min-width: 900px) {
+    /* showcase (INDmoney): gold rails either side of the artwork */
+    .offer--showcase .offer__poster { padding-inline: 22px; max-width: 664px; border-inline: 2px solid var(--c-gold); }
+    /* stage (Elefin): poster left, heading and info cards right */
+    .offer--stage .offer__grid { align-items: center; }
+  }
+
+  /* panel (Shark Exchange): poster mounted in a charcoal card */
+  .offer--panel .offer__poster { padding: clamp(0.6rem, 1.6vw, 1.1rem); background: var(--c-ink-3); border: 1px solid var(--line-2); border-radius: 14px; }
 
   @media (max-width: 899px) {
-    .offer__grid, .offer--wide .offer__grid { grid-template-columns: 1fr; gap: 1rem; }
-    .offer__poster { position: static; max-width: 420px; }
-    .offer--wide .offer__poster { max-width: none; }
+    .offer__grid { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .offer__poster { width: 100%; max-width: 560px; margin-inline: auto; }
   }
   @media (max-width: 560px) {
-    .offer__details div { grid-template-columns: 1fr; gap: 0.15rem; }
-    .conditions__head { flex-direction: column; align-items: flex-start; }
-    .conditions__figure { justify-items: start; text-align: left; }
+    .offer--frame .offer__poster { padding: 8px; }
   }
 </style>

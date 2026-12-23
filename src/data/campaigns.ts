@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────
- *  CAMPAIGNS — offers & giveaways shown on the homepage.
+ *  CAMPAIGNS — contests & giveaways (homepage section and /offers).
  * ─────────────────────────────────────────────────────────────
  * Visibility is automatic:
  *   • status "completed"                         → never shown as live
@@ -8,14 +8,11 @@
  *   • between startDate and endDate (or no dates) → shown as LIVE NOW
  *   • endDate in the past                        → hidden from live list
  * Status is re-checked in the visitor's browser, so a campaign that ends
- * overnight disappears without a rebuild. When nothing is live, the homepage
- * automatically shows the "No live giveaways at the moment" state.
+ * overnight disappears without a rebuild. When nothing is live, the homepage section is
+ * hidden completely and /offers shows "No Live Contests".
  *
  * Dates: ISO 8601 with the IST offset, e.g. "2027-01-15T23:59:59+05:30".
  * Posters: put files in /public/images/campaigns/ (1080×1350 recommended).
- *
- * `sample: true` marks review content built from the brief — replace or delete
- * before launch. It renders a small "Sample" tag while draft markers are on.
  */
 import type { PartnerSlug } from '../config/partners';
 
@@ -36,42 +33,11 @@ export interface Campaign {
   eligibility: string[];
   termsHref?: string | null;
   visible?: boolean;
-  sample?: boolean;
 }
 
 export const CAMPAIGNS: Campaign[] = [
-  {
-    id: 'elefin-gold-btc',
-    title: 'Gold & BTC benefits with ELEFIN',
-    partner: 'elefin',
-    description:
-      'Open an ELEFIN account through MBL, complete the eligible deposit and claim gold-related, BTC-related and VIP club benefits.',
-    status: 'live',
-    startDate: null,
-    endDate: null,
-    poster: { src: null, alt: 'ELEFIN × MBL gold and BTC benefits campaign poster' },
-    cta: { label: 'View offer', href: '/partners/elefin' },
-    eligibility: ['Minimum deposit 50$ [[subject to campaign terms]]', 'Account opened via MBL link', 'Verification required'],
-    termsHref: '/partners/elefin#conditions',
-    sample: true,
-  },
-  {
-    id: 'shark-first-trade',
-    title: 'First-trade benefits on SHARK EXCHANGE',
-    partner: 'shark-exchange',
-    description:
-      'Open your SHARK EXCHANGE account, complete a qualifying first trade and claim your MBL benefits through a quick manual review.',
-    status: 'live',
-    startDate: null,
-    endDate: null,
-    poster: { src: null, alt: 'SHARK EXCHANGE × MBL first-trade campaign poster' },
-    cta: { label: 'View offer', href: '/partners/shark-exchange' },
-    eligibility: ['Qualifying first trade [[terms TBC]]', 'Manual claim form', 'Reviewed within 48 hours'],
-    termsHref: '/partners/shark-exchange#offer',
-    sample: true,
-  },
   /*
-   * Example of an upcoming campaign (hidden until filled in):
+   * Example entry (nothing is live at the moment):
    * {
    *   id: 'community-giveaway-jan',
    *   title: 'Community giveaway',

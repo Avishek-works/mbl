@@ -12,7 +12,7 @@ const viewAllLabel = `View all (${items.length})`;
 <div class="highlights" data-gallery>
   <div class="highlights__head">
     <div class="highlights__title">
-      <h2 id="highlights-title" class="display-s">Photos &amp; videos</h2>
+      <h2 id="highlights-title" class="display-m">Photos &amp; videos</h2>
       <p class="body">Past giveaways, winners and community moments.</p>
     </div>
     <div class="highlights__controls">
@@ -122,9 +122,13 @@ const viewAllLabel = `View all (${items.length})`;
     border: 0;
     outline: 1px solid var(--line);
     outline-offset: -1px;
+    border-radius: 10px;
+    transition: outline-color 0.3s;
     cursor: pointer;
   }
   .hl__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+  .hl__media:hover { outline-color: var(--c-gold); }
+  .hl__media:hover .hl__phicon { color: var(--c-gold); border-color: var(--c-gold); }
   .hl__media:hover img { transform: scale(1.035); }
   .hl__ph {
     position: absolute;
@@ -133,7 +137,7 @@ const viewAllLabel = `View all (${items.length})`;
     place-items: center;
     background:
       repeating-linear-gradient(135deg, rgb(245 245 245 / 0.04) 0 1px, transparent 1px 12px),
-      linear-gradient(170deg, #262623, #191a19);
+      var(--c-ink-3);
     transition: background-color 0.4s;
   }
   .hl__frame { position: absolute; top: 0.8rem; right: 0.9rem; font-size: 0.8rem; letter-spacing: 0.03em; color: var(--text-3); }
@@ -148,7 +152,7 @@ const viewAllLabel = `View all (${items.length})`;
     color: var(--text-3);
     border: 1px dashed var(--line-2);
   }
-  .hl__phicon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--line-2); color: var(--text-3); }
+  .hl__phicon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--line-2); color: var(--text-3); transition: color 0.3s, border-color 0.3s; }
   .hl__play {
     position: absolute;
     left: 50%;
@@ -158,13 +162,13 @@ const viewAllLabel = `View all (${items.length})`;
     width: 62px;
     height: 62px;
     border-radius: 50%;
-    color: var(--c-ink);
-    background: var(--c-ivory);
+    color: var(--c-on-gold);
+    background: var(--c-gold);
     transform: translate(-50%, -50%);
     transition: transform 0.45s var(--ease), background-color 0.3s;
   }
   .hl__play :global(svg) { transform: translateX(1px); }
-  .hl__media:hover .hl__play { transform: translate(-50%, -50%) scale(1.08); background: #fff; }
+  .hl__media:hover .hl__play { transform: translate(-50%, -50%) scale(1.08); }
   .hl__media:has(.hl__ph) .hl__play { background: transparent; color: var(--c-ivory); border: 1px solid var(--line-2); }
   .hl__media:has(.hl__ph):has(.hl__play) .hl__phicon { display: none; }
   .hl__caption { display: grid; gap: 0.35rem; max-width: 100%; width: 0; min-width: 100%; }

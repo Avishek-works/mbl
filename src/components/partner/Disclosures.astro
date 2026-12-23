@@ -50,5 +50,7 @@ const rest = p.disclosures.filter((d) => !isKey(d));
   .disc__more[open] summary :global(svg) { transform: rotate(180deg); }
   .disc__more ul { display: grid; gap: 0.5rem; padding-bottom: 0.5rem; line-height: 1.55; }
   .disc__links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; margin-top: 0.4rem; font-size: 0.8125rem; }
-  .disc__links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-2); }
+  .disc__more summary:hover, .disc__links a:hover { color: var(--c-gold); }
+  .disc__more summary :global(svg) { transition: transform 0.25s var(--ease); }
+  .disc__links a { transition: color 0.2s; display: inline-flex; align-items: center; min-height: 44px; color: var(--text-2); }
 </style>

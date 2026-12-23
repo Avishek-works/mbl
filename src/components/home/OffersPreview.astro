@@ -1,70 +1,38 @@
 ---
 /**
- * Homepage preview: exactly ONE featured offer.
- * Priority: live → upcoming → most recent ended → clean empty state.
- * The browser re-checks dates, so an expired offer never keeps a "Live" label.
+ * Homepage "Contest & Giveaways": shows the live contest, and nothing at all when none is live.
+ * A scheduled contest is rendered hidden, so the browser can reveal the section when it starts
+ * and remove it when it ends, without a rebuild (src/scripts/campaigns.ts).
  */
 import { CAMPAIGNS } from '../../data/campaigns';
-import { LINKS } from '../../config/links';
-import { STATUS_RANK, effectiveStatus } from '../../lib/campaigns';
+import { effectiveStatus } from '../../lib/campaigns';
 import CampaignCard from './CampaignCard.astro';
-import Cta from '../Cta.astro';
-import TrendMotif from '../TrendMotif.astro';
 
 const now = Date.now();
-const ranked = CAMPAIGNS.filter((c) => c.visible !== false)
-  .map((c, i) => ({ c, i, status: effectiveStatus(c, now) }))
-  .sort((a, b) => STATUS_RANK[a.status] - STATUS_RANK[b.status] || a.i - b.i);
-const pick = ranked[0]?.c.id;
+const items = CAMPAIGNS.filter((c) => c.visible !== false)
+  .map((c) => ({ c, status: effectiveStatus(c, now) }))
+  .filter((x) => x.status !== 'completed');
+const pick = items.find((x) => x.status === 'live')?.c.id;
 ---
 
-<section id="offers" class="section section--tight offers theme-ink-2" aria-labelledby="offers-title">
-  <div class="container">
-    <header class="offers__head">
-      <h2 id="offers-title" class="display-m">Offers &amp; Giveaways</h2>
-      <a class="link-line" href="/offers" data-track="view_all_offers_click" data-track-location="home_offers">View all offers <span aria-hidden="true">→</span></a>
-    </header>
-
-    <div data-campaigns data-mode="featured">
-      {ranked.map(({ c, status }, i) => <CampaignCard campaign={c} status={status} hidden={c.id !== pick} index={i} />)}
-
-      <div class="offers__empty" data-empty hidden={ranked.length > 0}>
-        <div class="offers__empty-trend" aria-hidden="true"><TrendMotif /></div>
-        <h3 class="display-xs">No live offers right now</h3>
-        <p class="body">New offers and giveaways are coming soon. Join Telegram to hear first.</p>
-        <div class="offers__empty-cta">
-          <Cta href={LINKS.telegram} variant="primary" iconLeft="telegram" icon={null} pendingLabel="The Telegram community link" track="telegram_join_click" trackData={{ location: 'offers_empty' }}>
-            Join free Telegram
-          </Cta>
-          <Cta href="/offers" variant="ghost">View all offers</Cta>
-        </div>
+{
+  items.length > 0 && (
+    <section id="offers" class="section section--tight offers theme-ink-2" aria-labelledby="offers-title" data-campaigns data-mode="featured" hidden={!pick}>
+      <div class="container">
+        <header class="offers__head">
+          <h2 id="offers-title" class="display-m">Contest &amp; Giveaways</h2>
+          <a class="link-line" href="/offers" data-track="view_all_offers_click" data-track-location="home_offers">View all <span aria-hidden="true">→</span></a>
+        </header>
+        {items.map(({ c, status }, i) => <CampaignCard campaign={c} status={status} hidden={c.id !== pick} index={i} />)}
       </div>
-    </div>
-  </div>
-</section>
+    </section>
+  )
+}
 
 <script>
   import '../../scripts/campaigns';
 </script>
 
 <style>
-  .offers__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
-  .offers__empty {
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    gap: 0.75rem;
-    justify-items: start;
-    padding: clamp(1.25rem, 3vw, 2rem);
-    overflow: hidden;
-    background: var(--c-ink-3);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-  }
-  .offers__empty-trend { position: absolute; right: 0; bottom: 0; width: 45%; height: 70%; color: var(--c-red); opacity: 0.14; z-index: -1; }
-  .offers__empty-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.25rem; }
-  @media (max-width: 520px) {
-    .offers__empty-cta { display: grid; width: 100%; }
-    .offers__empty-cta :global(.btn) { width: 100%; }
-  }
+  .offers__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.3rem; }
 </style>
