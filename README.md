@@ -100,7 +100,7 @@ Every page also has:
 - **Forms** (`POST /api/submit`) are validated on both the browser and the server. Spam protection has 4 layers: a hidden honeypot field, a signed time token, rate limiting and same-origin checks. Duplicate clicks are ignored. Success is shown **only after the server confirms the data was stored**. Every request gets a reference number such as `MBL-IND-XXXXXX`.
 - **Storage** has two options:
   - `file` (the default) appends to `.data/submissions/*.jsonl`. This file is outside the public site and excluded from git.
-  - `webhook` POSTs JSON to your CRM, Google Apps Script, Zapier, n8n and similar tools.
+  - `webhook` POSTs JSON to Google Sheets (see "Google Sheets setup" below), or to your CRM, Zapier, n8n and similar tools.
   - Choose with `SUBMISSIONS_DRIVER`. IP addresses are stored only as hashes.
 - **Market strip** (`GET /api/market`) uses a swappable adapter. It shows open / pre-open / closed status in IST, a last-updated timestamp, refreshes every 60 s while the market is open, and pauses when the tab is hidden.
 - **Analytics** sends each event to `dataLayer`, so it works with Google Tag Manager, and to GA4 when `PUBLIC_GA4_ID` is set. A consent banner appears only when GA4 is on. Events tracked:
@@ -117,6 +117,18 @@ Every page also has:
   - a separate 1200×630 social image for each page
   - structured data: Organization, WebSite, BreadcrumbList, FAQPage, AboutPage and Person
   - `sitemap.xml`, `robots.txt` (which blocks `/api/`), clean URLs, semantic headings and alt text
+
+### Google Sheets setup
+Each form writes to its own tab: `INDmoney`, `Shark Exchange` and `Contact`. The script is `integrations/google-sheets/Code.gs`.
+
+1. Open the sheet with the Google account that should own the integration. Go to **Extensions → Apps Script**, replace the sample code with `Code.gs` and save.
+2. **Project Settings → Script properties:** add `WEBHOOK_SECRET` with a long random value.
+3. In the editor, run `setup` once and approve access. The three tabs appear.
+4. **Deploy → New deployment → Web app.** Execute as **Me**, access **Anyone**. Copy the URL ending in `/exec`. This opens only the script to the internet, not the sheet.
+5. Set `SUBMISSIONS_DRIVER=webhook`, `SUBMISSIONS_WEBHOOK_URL` (the `/exec` URL) and `SUBMISSIONS_WEBHOOK_SECRET` (the same secret) in Vercel, then redeploy.
+6. Share the sheet only with people who handle requests: it holds personal data.
+
+`Status` and `Notes` are for the team; the website never fills them. Columns can be reordered and added, but do not rename the tabs or the script's headers. When form fields change in `definitions.ts`, update `TABS` in `Code.gs` too, then use **Deploy → Manage deployments → Edit → New version** (this keeps the URL).
 
 ### Need keys or credentials (see `.env.example`)
 | Variable | Purpose |

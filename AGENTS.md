@@ -24,6 +24,7 @@ Skip: `node_modules/`, `dist/`, `.astro/`, `qa-output/`, `package-lock.json`, im
 | Logos / posters | `config/brands.ts` / `config/posters.ts` |
 | Form fields and validation | `lib/forms/definitions.ts` |
 | Form submit, spam checks, storage | `pages/api/submit.ts`, `lib/forms/server.ts` |
+| Google Sheets tabs and columns (deployed by hand, README "Google Sheets setup") | `integrations/google-sheets/Code.gs` (repo root) |
 | Ticker symbols, hours, holidays / data providers | `config/market.ts` / `lib/market/providers.ts` (background: `MARKET-DATA.md`) |
 | Colours, type, buttons, spacing | `styles/global.css` (tokens at top) |
 | Head tags, SEO, analytics loader | `layouts/BaseLayout.astro`, `lib/seo.ts` |

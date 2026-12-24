@@ -70,7 +70,7 @@ Extensions are dropped after `→`. For reverse dependencies and affected pages:
 
 ## lib/forms/
 - **definitions.ts** (202) Form definitions + validation — shared by the browser (instant feedback) and the server (authoritative)
-- **server.ts** (145) Server-only helpers for form handling: anti-spam tokens, rate limiting, idempotency and storage drivers → lib/env
+- **server.ts** (171) Server-only helpers for form handling: anti-spam tokens, rate limiting, idempotency and storage drivers → lib/env
 
 ## lib/market/
 - **format.ts** (26) Shared number formatting for the market strip (server render + browser updates)
@@ -94,7 +94,7 @@ Extensions are dropped after `→`. For reverse dependencies and affected pages:
 - **form-token.ts** (10) GET signed anti-spam token → lib/forms/server
 - **live-status.ts** (81) YouTube status for the "Watch Live" section and the header pill → lib/env
 - **market.ts** (18) GET market snapshot + session state → config/market, lib/market/index, lib/market/session
-- **submit.ts** (99) POST form submission: origin, rate limit, honeypot, token, validate, store → lib/forms/definitions, lib/forms/server
+- **submit.ts** (100) POST form submission: origin, rate limit, honeypot, token, validate, store → lib/forms/definitions, lib/forms/server
 
 ## pages/partners/
 - **[slug].astro** (58) Shared partner page template → components/HelpSection, components/partner/ClaimSection, components/partner/Disclosures, components/partner/OfferSection, components/partner/PartnerHero, components/partner/StepJourney, components/partner/actions, config/partners, layouts/BaseLayout, lib/seo, lib/text

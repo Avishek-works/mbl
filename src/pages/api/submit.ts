@@ -72,10 +72,11 @@ export const POST: APIRoute = async ({ request, clientAddress, url }) => {
   const result = validateForm(formId, values as Record<string, unknown>);
   if (!result.ok) return json(422, { ok: false, error: 'validation', errors: result.errors });
 
-  const reference = makeReference(formId);
+  let reference = makeReference(formId);
   try {
-    await storeSubmission({
+    reference = await storeSubmission({
       reference,
+      submissionId: key,
       formId,
       partner: FORMS[formId].partner ?? null,
       submittedAt: new Date().toISOString(),
