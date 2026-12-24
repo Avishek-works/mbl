@@ -212,6 +212,8 @@ document.querySelectorAll<HTMLFormElement>('form[data-form]').forEach((form) => 
       setStatus('We couldn’t reach our server. Check your connection and try again — or message us on WhatsApp.');
       track('form_submit', { form_id: formId, status: 'error', reason: 'network' });
     } finally {
+      // A Turnstile answer works once: get a new one for the next try.
+      (window as Window & { turnstile?: { reset(): void } }).turnstile?.reset();
       setBusy(false);
     }
   });

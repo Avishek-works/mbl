@@ -4,6 +4,7 @@
  * Prefixed UPSTOX_ so no other brand can share its sheet, bot or group by accident.
  */
 import { env } from '../env';
+import { redisConfig, type RedisConfig } from '../redis';
 
 export interface UpstoxConfig {
   sheet: {
@@ -20,7 +21,7 @@ export interface UpstoxConfig {
   };
   google: { clientEmail: string; privateKey: string };
   telegram: { botToken: string; chatId: string; expiryHours: number; memberLimit: number };
-  redis: { url: string; token: string };
+  redis: RedisConfig;
   retryHours: number;
 }
 
@@ -52,12 +53,8 @@ export function upstoxConfig(): { config: UpstoxConfig } | { problems: string[] 
   const mobileColumn = env('UPSTOX_SHEET_MOBILE_COLUMN');
   if (!idColumn && !mobileColumn) problems.push('UPSTOX_SHEET_ID_COLUMN or UPSTOX_SHEET_MOBILE_COLUMN');
 
-  // Vercel's Redis integration sets either pair of names.
-  const redis = {
-    url: env('UPSTASH_REDIS_REST_URL') || env('KV_REST_API_URL'),
-    token: env('UPSTASH_REDIS_REST_TOKEN') || env('KV_REST_API_TOKEN'),
-  };
-  if (!redis.url || !redis.token) problems.push('UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN');
+  const redis = redisConfig();
+  if (!redis) problems.push('UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN');
 
   const config: UpstoxConfig = {
     sheet: {
@@ -78,7 +75,7 @@ export function upstoxConfig(): { config: UpstoxConfig } | { problems: string[] 
       expiryHours: number('UPSTOX_INVITE_EXPIRY_HOURS', 48, 1, 8760),
       memberLimit: number('UPSTOX_INVITE_MEMBER_LIMIT', 1, 1, 99999, true),
     },
-    redis,
+    redis: redis!,
     retryHours: number('UPSTOX_RETRY_HOURS', 24, 1, 720),
   };
   return problems.length ? { problems } : { config };

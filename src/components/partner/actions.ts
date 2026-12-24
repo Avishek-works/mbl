@@ -1,5 +1,5 @@
 /** Resolves a partner step action into a concrete CTA (href, tracking, pending label). */
-import { LINKS, PARTNER_LINKS } from '../../config/links';
+import { LINKS, PARTNER_LINKS, whatsappHref } from '../../config/links';
 import type { Partner, StepAction } from '../../config/partners';
 
 export interface ResolvedAction {
@@ -33,6 +33,9 @@ export function resolveAction(p: Partner, a: StepAction, location: string): Reso
   }
   if (a.kind === 'scroll') {
     return { ...base, href: `#${a.target}`, label: a.label, external: false, scrollTo: a.target, icon: 'arrow-down', pendingLabel: '', variant: 'ink' };
+  }
+  if (a.kind === 'whatsapp') {
+    return { ...base, href: whatsappHref(a.message), label: a.label, external: true, icon: 'arrow-up-right', iconLeft: 'whatsapp', track: 'whatsapp_click', pendingLabel: 'WhatsApp support', variant: 'ink' };
   }
   const map = {
     vipClub: { track: 'vip_club_click', pending: 'The MBL VIP Trading Club link', icon: 'key' },

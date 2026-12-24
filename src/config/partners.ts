@@ -19,7 +19,9 @@ export type CategoryId = 'indian-markets' | 'gold-crypto';
 export type StepAction =
   | { kind: 'account'; label: string }
   | { kind: 'scroll'; label: string; target: string }
-  | { kind: 'link'; label: string; link: 'vipClub' | 'telegram' | 'telegramClaims' | 'proCourse' };
+  | { kind: 'link'; label: string; link: 'vipClub' | 'telegram' | 'telegramClaims' | 'proCourse' }
+  /** Opens the MBL WhatsApp chat with this message filled in. */
+  | { kind: 'whatsapp'; label: string; message: string };
 
 export interface PartnerStep {
   /** Leave out for a step that shows only its `body` line. */
@@ -229,7 +231,7 @@ export const PARTNERS: Partner[] = [
         title: 'Claim Benefits',
         body: 'Get Pro Intraday Trading Course.',
         action: { kind: 'link', label: 'Pro Intraday Course', link: 'proCourse' },
-        secondAction: { kind: 'link', label: 'Join the VIP Club', link: 'telegram' },
+        secondAction: { kind: 'link', label: 'Join VIP Club', link: 'vipClub' },
       },
     ],
     stepsNote: 'You will get MRR indicator access directly on Lemonn. Search MRR in the indicator tab on Lemonn’s chart.',
@@ -305,6 +307,7 @@ export const PARTNERS: Partner[] = [
         title: 'Claim Benefits',
         body: 'Fill this short form. We reply within 48 hours.',
         action: { kind: 'scroll', label: 'Fill Form', target: 'claim' },
+        secondAction: { kind: 'whatsapp', label: 'Claim via WhatsApp', message: 'Hi MBL team, I want to claim my INDmoney benefits.' },
       },
     ],
     stepsNote: 'You will get MRR indicator access directly on INDmoney. Search MRR in the indicator tab on INDmoney’s chart.',

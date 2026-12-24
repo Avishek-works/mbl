@@ -30,7 +30,7 @@ import { SUPPORT_HOURS } from '../config/site';
   </p>
   <h3>What is collected automatically</h3>
   <ul>
-    <li>When you submit a form: a one-way (hashed) version of your IP address, your browser’s user-agent text and the page you submitted from. We use these to prevent spam and abuse. Your IP address is also used briefly in memory to limit repeated submissions.</li>
+    <li>When you submit a form: a one-way (hashed) version of your IP address, your browser’s user-agent text and the page you submitted from. We use these to prevent spam and abuse. The hashed IP address is also kept for up to 24 hours to limit repeated requests.</li>
     <li>Normal server and hosting logs (such as IP address, time and requested page) kept by our hosting provider.</li>
     <li>If analytics is switched on and you accept it: aggregated usage data such as pages viewed and button clicks (for example, “opened an account link”), through Google Analytics 4.</li>
     <li>Saved in your browser (not sent to us): your cookie choice, and the last market prices shown in the price strip so it never appears blank.</li>
@@ -49,7 +49,7 @@ import { SUPPORT_HOURS } from '../config/site';
   <h2>4. Who we share it with</h2>
   <ul>
     <li><strong>The brand concerned.</strong> For benefit requests we share the details needed to verify your eligibility with that brand (Upstox, INDmoney or Shark Exchange). The brand then handles that data under its own policy.</li>
-    <li><strong>Service providers working for us:</strong> website hosting (Vercel), form storage and benefit checks (Google Sheets), our claim-records database, Telegram (which creates VIP invite links; we send it a reference number, not your details), and Cloudflare Turnstile if the anti-bot check is switched on.</li>
+    <li><strong>Service providers working for us:</strong> website hosting (Vercel), form storage and benefit checks (Google Sheets), our database for claim records and abuse limits, Telegram (which creates VIP invite links; we send it a reference number, not your details), and Cloudflare Turnstile if the anti-bot check is switched on.</li>
     <li><strong>Analytics:</strong> Google (Google Analytics 4), only if enabled and you consent.</li>
     <li><strong>Services you open from our pages.</strong> When you load or click YouTube videos, the Telegram or WhatsApp links, or the live price strip, those services see your IP address and device details. The price strip connects your browser to Binance’s public price feed for BTC/ETH. YouTube videos load only after you press play, using YouTube’s privacy-enhanced mode.</li>
     <li><strong>Authorities,</strong> where the law requires it.</li>

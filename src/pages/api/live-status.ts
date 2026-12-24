@@ -9,6 +9,7 @@
  * "Watch on YouTube" card — it never claims a stream is live.
  */
 import type { APIRoute } from 'astro';
+import { json, limitVisitor, methodNotAllowed } from '../../lib/api';
 import { env } from '../../lib/env';
 
 export const prerender = false;
@@ -25,7 +26,7 @@ interface Body {
   latest: (Video & { published: string | null }) | null;
 }
 
-let cache: { at: number; body: Body } | null = null;
+let cache: { at: number; body: Promise<Body> } | null = null;
 
 const decode = (s: string) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 
@@ -59,22 +60,21 @@ async function liveNow(channel: string, key: string): Promise<Video | null> {
   }
 }
 
-export const GET: APIRoute = async () => {
+async function check(channel: string): Promise<Body> {
   const key = env('YOUTUBE_API_KEY');
+  const [latest, liveVideo] = await Promise.all([latestUpload(channel), key ? liveNow(channel, key) : Promise.resolve(null)]);
+  return { configured: true, live: Boolean(liveVideo), liveVideo, latest };
+}
+
+export const GET: APIRoute = async (context) => {
+  const limited = await limitVisitor('feed', context);
+  if (limited) return limited;
   const channel = env('YOUTUBE_CHANNEL_ID');
-  let body: Body = { configured: false, live: false, liveVideo: null, latest: null };
-
-  if (channel) {
-    if (cache && Date.now() - cache.at < 180_000) {
-      body = cache.body;
-    } else {
-      const [latest, liveVideo] = await Promise.all([latestUpload(channel), key ? liveNow(channel, key) : Promise.resolve(null)]);
-      body = { configured: true, live: Boolean(liveVideo), liveVideo, latest };
-      cache = { at: Date.now(), body };
-    }
-  }
-
-  return new Response(JSON.stringify(body), {
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=120' },
-  });
+  // The promise is cached, so simultaneous requests share one YouTube call.
+  if (channel && (!cache || Date.now() - cache.at > 180_000)) cache = { at: Date.now(), body: check(channel) };
+  const body: Body = channel && cache ? await cache.body : { configured: false, live: false, liveVideo: null, latest: null };
+  return json(200, body, { 'cache-control': 'public, max-age=60, s-maxage=120' });
 };
+
+export const HEAD = GET;
+export const ALL = methodNotAllowed('GET, HEAD');
