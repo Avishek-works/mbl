@@ -43,14 +43,14 @@ Extensions are dropped after `→`. For reverse dependencies and affected pages:
 - **OfferSection.astro** (126) Campaign poster, alone or with info cards beside it → components/PartnerMotif, components/PosterArt, components/partner/OfferExtras, components/partner/actions, config/partners, config/posters, lib/text
 - **PartnerHero.astro** (78) Partner page hero → components/BrandLogo, components/Cta, components/MarketBackdrop, components/PartnerMotif, components/partner/actions, config/partners, data/campaigns, lib/campaigns, lib/text
 - **StepJourney.astro** (112) Step journey: big numbers, a short title, one line, and up to two actions each → components/Cta, components/Icon, components/partner/actions, config/partners
-- **actions.ts** (55) Resolves a partner step action into a concrete CTA (href, tracking, pending label) → config/links, config/partners
+- **actions.ts** (58) Resolves a partner step action into a concrete CTA (href, tracking, pending label) → config/links, config/partners
 
 ## config/
 - **brands.ts** (31) Official brand logo files (supplied by the client; see public/brands) → config/partners
 - **legal.ts** (40) Shared disclosure wording — one place, used by the footer, brand pages and /disclosures
-- **links.ts** (77) All outbound links, WhatsApp number, PARTNER_LINKS
+- **links.ts** (76) All outbound links, WhatsApp number, PARTNER_LINKS
 - **market.ts** (49) Market strip configuration
-- **partners.ts** (535) PARTNERS: all partner-page content + types → config/posters
+- **partners.ts** (538) PARTNERS: all partner-page content + types → config/posters
 - **posters.ts** (51) Brand campaign posters (client artwork) → config/partners
 - **site.ts** (55) Global brand + site settings → config/links, config/partners
 
@@ -63,27 +63,31 @@ Extensions are dropped after `→`. For reverse dependencies and affected pages:
 - **LegalLayout.astro** (60) Shell for the legal pages → config/site, layouts/BaseLayout, lib/seo
 
 ## lib/
+- **api.ts** (107) Shared request handling for the API routes: replies, method and origin checks, size limit, rate limit → lib/forms/server, lib/log, lib/rate-limit
 - **campaigns.ts** (50) Pure campaign-status logic
 - **env.ts** (11) Server-only environment access
+- **log.ts** (5) Security events for the hosting logs, one JSON line each: search "[security]"
+- **rate-limit.ts** (99) Rate limits, counted in Redis so every serverless instance shares them → lib/env, lib/log, lib/redis
+- **redis.ts** (29) Upstash Redis over its REST API, shared by rate limits, duplicate protection and Upstox claims → lib/env
 - **seo.ts** (59) JSON-LD builders and absolute URLs → config/links, config/site
 - **text.ts** (32) rich() / plain() / escapeHtml(): *gold* and [[TBC]] content markup → config/site
 
 ## lib/forms/
 - **definitions.ts** (233) Form definitions + validation — shared by the browser (instant feedback) and the server (authoritative)
-- **server.ts** (171) Server-only helpers for form handling: anti-spam tokens, rate limiting, idempotency and storage drivers → lib/env
+- **server.ts** (175) Server-only helpers for form handling: anti-spam tokens, duplicate protection and storage drivers → lib/env, lib/forms/definitions, lib/log, lib/redis
 
 ## lib/market/
 - **format.ts** (26) Shared number formatting for the market strip (server render + browser updates)
-- **index.ts** (69) Server market snapshot: provider choice, cache, last-good values → config/market, lib/env, lib/market/providers, lib/market/session, lib/market/types
+- **index.ts** (77) Server market snapshot: provider choice, cache, last-good values → config/market, lib/env, lib/market/providers, lib/market/session, lib/market/types
 - **providers.ts** (134) Market data providers — each returns real quotes or throws → lib/market/types
 - **session.ts** (99) Indian market session helper (pure — safe in browser and server)
 - **types.ts** (36) Market data types → config/market
 
 ## lib/upstox/
-- **claim.ts** (179) The Upstox claim decision: sheet check → 24-hour retry rule → one Telegram invite per account → lib/forms/server, lib/upstox/config, lib/upstox/sheet, lib/upstox/store, lib/upstox/telegram
-- **config.ts** (86) Upstox verification settings → lib/env
+- **claim.ts** (197) The Upstox claim decision: sheet check → 24-hour retry rule → one Telegram invite per account → lib/forms/server, lib/rate-limit, lib/upstox/config, lib/upstox/sheet, lib/upstox/store, lib/upstox/telegram
+- **config.ts** (83) Upstox verification settings → lib/env, lib/redis
 - **sheet.ts** (131) Reads the private Upstox verification sheet through a Google service account → lib/forms/definitions, lib/upstox/config
-- **store.ts** (75) Upstox claim records, locks, rate limits and audit log in Redis (Upstash REST API) → lib/upstox/config
+- **store.ts** (57) Upstox claim records, locks and audit log in Redis (Upstash REST API) → lib/redis
 - **telegram.ts** (45) Creates invite links to the VIP group through the Telegram Bot API → lib/upstox/config
 
 ## pages/
@@ -98,11 +102,11 @@ Extensions are dropped after `→`. For reverse dependencies and affected pages:
 - **terms-and-conditions.astro** (53) Legal: terms → layouts/LegalLayout
 
 ## pages/api/
-- **form-token.ts** (10) GET signed anti-spam token → lib/forms/server
-- **live-status.ts** (81) YouTube status for the "Watch Live" section and the header pill → lib/env
-- **market.ts** (18) GET market snapshot + session state → config/market, lib/market/index, lib/market/session
-- **submit.ts** (101) POST form submission: origin, rate limit, honeypot, token, validate, store → lib/forms/definitions, lib/forms/server
-- **upstox-claim.ts** (90) POST the Upstox claim form: checks the private sheet and, if eligible, returns a VIP invite link → lib/forms/definitions, lib/forms/server, lib/upstox/claim, lib/upstox/config, lib/upstox/sheet
+- **form-token.ts** (11) GET signed anti-spam token → lib/api, lib/forms/server
+- **live-status.ts** (81) YouTube status for the "Watch Live" section and the header pill → lib/api, lib/env
+- **market.ts** (20) GET market snapshot + session state → config/market, lib/api, lib/market/index, lib/market/session
+- **submit.ts** (81) POST form submission: origin, rate limit, honeypot, token, validate, store → lib/api, lib/forms/definitions, lib/forms/server, lib/log
+- **upstox-claim.ts** (92) POST the Upstox claim form: checks the private sheet and, if eligible, returns a VIP invite link → lib/api, lib/forms/definitions, lib/forms/server, lib/log, lib/upstox/claim, lib/upstox/config, lib/upstox/sheet
 
 ## pages/partners/
 - **[slug].astro** (58) Shared partner page template → components/HelpSection, components/partner/ClaimSection, components/partner/Disclosures, components/partner/OfferSection, components/partner/PartnerHero, components/partner/StepJourney, components/partner/actions, config/partners, layouts/BaseLayout, lib/seo, lib/text
@@ -110,7 +114,7 @@ Extensions are dropped after `→`. For reverse dependencies and affected pages:
 ## scripts/
 - **analytics.ts** (62) Provider-agnostic analytics
 - **campaigns.ts** (93) Re-evaluates campaign status in the browser so LIVE / UPCOMING / ENDED stay correct between builds → lib/campaigns, scripts/analytics
-- **forms.ts** (219) Progressive form handling for every <form data-form="…"> → lib/forms/definitions, scripts/analytics, scripts/ui ⇢ pages/api/form-token
+- **forms.ts** (221) Progressive form handling for every <form data-form="…"> → lib/forms/definitions, scripts/analytics, scripts/ui ⇢ pages/api/form-token
 - **gallery.ts** (48) Highlights gallery: horizontal track controls, "view all" grid toggle, media lightbox → scripts/ui
 - **main.ts** (218) Site-wide behaviour: header, menus, drawer, dialogs, reveals, pending links, analytics, live status → scripts/analytics, scripts/ui ⇢ pages/api/live-status
 - **onair.ts** (56) Watch Live: asks /api/live-status what is really on the channel and presents it truthfully → scripts/analytics ⇢ pages/api/live-status
@@ -136,8 +140,8 @@ Not visible in imports: renaming a `data-*` attribute on one side can break the 
 ## Environment variables
 - `FORM_SECRET`: lib/forms/server
 - `INDIA_PROVIDER`: lib/market/index
-- `KV_REST_API_TOKEN`: lib/upstox/config
-- `KV_REST_API_URL`: lib/upstox/config
+- `KV_REST_API_TOKEN`: lib/redis
+- `KV_REST_API_URL`: lib/redis
 - `MARKET_FEED_TOKEN`: lib/market/index
 - `MARKET_FEED_URL`: lib/market/index
 - `PUBLIC_GA4_ID`: layouts/BaseLayout
@@ -148,8 +152,8 @@ Not visible in imports: renaming a `data-*` attribute on one side can break the 
 - `SUBMISSIONS_WEBHOOK_URL`: lib/forms/server
 - `TURNSTILE_SECRET_KEY`: lib/forms/server
 - `TWELVEDATA_API_KEY`: lib/market/index
-- `UPSTASH_REDIS_REST_TOKEN`: lib/upstox/config
-- `UPSTASH_REDIS_REST_URL`: lib/upstox/config
+- `UPSTASH_REDIS_REST_TOKEN`: lib/redis
+- `UPSTASH_REDIS_REST_URL`: lib/redis
 - `UPSTOX_GOOGLE_CLIENT_EMAIL`: lib/upstox/config
 - `UPSTOX_GOOGLE_PRIVATE_KEY`: lib/upstox/config
 - `UPSTOX_SHEET_ID`: lib/upstox/config

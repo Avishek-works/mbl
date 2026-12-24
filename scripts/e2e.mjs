@@ -41,7 +41,7 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   const ref = await page.locator('[data-success-ref-value]').textContent();
   check('IND: success modal after server confirmation', /^MBL-IND-/.test(ref ?? ''), ref);
   check('IND: double click sends one request', posts === 1, `(${posts})`);
-  const stored = readFileSync('.data/submissions/ind-claim.jsonl', 'utf8').includes(ref);
+  const stored = readFileSync(`${process.env.SUBMISSIONS_DIR ?? '.data/submissions'}/ind-claim.jsonl`, 'utf8').includes(ref);
   check('IND: submission stored server-side', stored);
   check('IND: no page errors', errs.length === 0, errs.join(';'));
   await page.close();
@@ -98,6 +98,42 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.close();
 }
 
+// 4b. Contact form: field errors, long input, lost connection, rate limit, then success
+{
+  const page = await browser.newPage();
+  await page.goto(`${base}/contact`, { waitUntil: 'networkidle' });
+  const f = page.locator('form[data-form="contact"]');
+  const send = () => f.locator('button[type=submit]').click();
+  const status = f.locator('[data-form-status]');
+  const noSuccess = async () => !(await page.locator('[data-success-modal][open]').count());
+  await f.locator('[name=name]').fill('Zoë D’Souza-O\'Brien');
+  await f.locator('[name=email]').fill('not-an-email');
+  await f.locator('[name=mobile]').fill('12345');
+  await f.locator('[name=topic]').selectOption('other');
+  await f.locator('[name=message]').fill('x'.repeat(3000));
+  await f.locator('[name=consent]').check();
+  await send();
+  check('Contact: bad email and mobile are marked, special-character name is not', (await f.locator('[name=email]').getAttribute('aria-invalid')) === 'true' && (await f.locator('[name=mobile]').getAttribute('aria-invalid')) === 'true' && (await f.locator('[name=name]').getAttribute('aria-invalid')) !== 'true' && (await noSuccess()));
+  check('Contact: message is capped at 2,000 characters', (await f.locator('[name=message]').inputValue()).length === 2000);
+  await f.locator('[name=email]').fill('test@example.com');
+  await f.locator('[name=mobile]').fill('+91 98765-43210');
+  await page.waitForTimeout(2800);
+  await page.route('**/api/submit', (r) => r.abort());
+  await send();
+  await status.filter({ hasText: /couldn/i }).waitFor({ timeout: 8000 }).catch(() => {});
+  check('Contact: lost connection shows an error, keeps the text', /reach our server/i.test(await status.innerText()) && (await noSuccess()) && (await f.locator('[name=message]').inputValue()).length === 2000);
+  await page.unroute('**/api/submit');
+  await page.route('**/api/submit', (r) => r.fulfill({ status: 429, json: { ok: false, error: 'rate_limited', message: 'Too many attempts. Please try again in 5 minutes.' } }));
+  await send();
+  await status.filter({ hasText: /too many/i }).waitFor({ timeout: 8000 }).catch(() => {});
+  check('Contact: rate limit message shown, button usable again', /5 minutes/.test(await status.innerText()) && (await f.locator('button[type=submit]').isEnabled()) && (await noSuccess()));
+  await page.unroute('**/api/submit');
+  await send();
+  await page.waitForSelector('[data-success-modal][open]', { timeout: 10000 }).catch(() => {});
+  check('Contact: then succeeds with a reference and clears the form', /^MBL-MSG-/.test((await page.locator('[data-success-ref-value]').textContent()) ?? '') && (await f.locator('[name=message]').inputValue()) === '');
+  await page.close();
+}
+
 // 5. Homepage: partner tabs, featured offer, empty state, bottom CTA, nav
 {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
@@ -128,7 +164,8 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   const btcTxt = (await page.locator('[data-quote="btc"] [data-price]').textContent()) ?? '';
   check('Ticker: BTC shows a real price (feed reachable)', /\$\d/.test(btcTxt), btcTxt);
   const niftyNote = (await page.locator('[data-quote="nifty50"] [data-note]').textContent()) ?? '';
-  check('Ticker: NIFTY shows an honest status, no fake number', /feed not connected|unavailable|closed|delayed|live|stale/i.test(niftyNote), niftyNote);
+  const niftyHidden = await page.locator('[data-quote="nifty50"]').first().isHidden(); // no index feed connected: the tile is left out
+  check('Ticker: NIFTY is hidden or shows an honest status, no fake number', niftyHidden || /close|delayed|live|stale/i.test(niftyNote), niftyNote);
   const clock = (await page.locator('[data-clock-time]').textContent()) ?? '';
   const ist = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date()).toUpperCase();
   check('Header: IST clock matches Asia/Kolkata time', clock.trim() === ist || /^\d\d:\d\d [AP]M$/.test(clock.trim()), `${clock} vs ${ist}`);
@@ -286,7 +323,11 @@ for (const slug of ['upstox', 'lemonn', 'ind', 'elefin', 'shark-exchange']) {
       const steps = page.locator('.step');
       check('lemonn: step 2 is only the F&O line', (await steps.nth(1).locator('.step__body').innerText()).replace('Step 2:', '').trim() === 'Complete your first F&O trade on Lemonn.' && (await steps.nth(1).locator('a, button').count()) === 0);
       const links = await steps.nth(2).locator('a').evaluateAll((els) => els.map((x) => `${x.textContent.trim()}>${x.href}`));
-      check('lemonn: step 3 has the course and VIP Club buttons', links.length === 2 && /^Pro Intraday Course.*mbl-trading-course/s.test(links[0]) && /^Join the VIP Club.*t\.me\/addlist/s.test(links[1]), links.join(' | '));
+      check('lemonn: step 3 has the course and VIP Club buttons', links.length === 2 && /^Pro Intraday Course.*mbl-trading-course/s.test(links[0]) && /^Join VIP Club.*mbl-trading-club/s.test(links[1]), links.join(' | '));
+    }
+    if (slug === 'ind') {
+      const links = await page.locator('.step').nth(2).locator('a').evaluateAll((els) => els.map((x) => `${x.textContent.trim()}>${x.href}`));
+      check('ind: step 3 has the form and "Claim via WhatsApp"', links.length === 2 && /^Fill Form.*#claim$/s.test(links[0]) && /^Claim via WhatsApp.*wa\.me\/917620843618/s.test(links[1]), links.join(' | '));
     }
     const po = await page.locator('.offer__poster').boundingBox();
     const cards = page.locator('.ocard');

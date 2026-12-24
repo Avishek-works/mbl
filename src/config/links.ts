@@ -17,15 +17,15 @@ export const LINKS = {
   youtubeSubscribe: 'https://www.youtube.com/@MarketBreakoutLive?sub_confirmation=1',
   youtubeVideos: 'https://www.youtube.com/@MarketBreakoutLive/videos',
 
-  /** TODO(client): free Telegram community invite link, e.g. https://t.me/<handle>. */
+  /** Free Telegram community (folder invite). */
   telegram: 'https://t.me/addlist/P5KUfoiTKA44MDI9' as LinkValue,
   /** MBL public Telegram channel. */
   telegramChannel: 'https://t.me/marketbreakoutlive' as LinkValue,
   /** Pro Intraday Course (Lemonn clients). */
   proCourse: 'https://mbl-trading-course.vercel.app/' as LinkValue,
-  /** TODO(client): VIP Trading Club destination (Telegram group / bot / form). */
+  /** MBL VIP Trading Club (Lemonn clients). */
   vipClub: 'https://mbl-trading-club.vercel.app/' as LinkValue,
-  /** TODO(client): Telegram handle or bot used to claim Elefin benefits (may equal `telegram`). */
+  /** Telegram bot used to claim Elefin benefits. */
   telegramClaims: 'https://t.me/MBLGoldBot' as LinkValue,
 
   /** Other socials — shown only once a real URL is supplied. */
@@ -37,7 +37,6 @@ export const LINKS = {
 
 /**
  * WhatsApp. Number in international format WITHOUT "+" or spaces, e.g. "919800000000".
- * TODO(client): supply the WhatsApp Business number.
  */
 export const WHATSAPP = {
   number: '917620843618' as string | null,
@@ -46,7 +45,7 @@ export const WHATSAPP = {
 
 /**
  * Partner destinations. Use the exact tracked/affiliate URLs supplied by each brand.
- * TODO(client): supply every value below.
+ * Keep them exact: the codes in them credit the sign-up to MBL. `terms` and `website` are still to be supplied.
  */
 export const PARTNER_LINKS: Record<string, { accountOpen: LinkValue; terms: LinkValue; website: LinkValue }> = {
   upstox: { accountOpen: 'https://infperf.onelink.me/1W2f/98nws57q', terms: null, website: null },

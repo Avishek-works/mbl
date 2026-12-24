@@ -2,13 +2,15 @@
  * The Upstox claim decision: sheet check → 24-hour retry rule → one Telegram invite per account.
  * Server-only. The browser only ever receives the ClaimReply built here.
  */
+import { createHash } from 'node:crypto';
 import { makeReference } from '../forms/server';
+import { rateLimit, waitText } from '../rate-limit';
 import type { UpstoxConfig } from './config';
 import { lookup, normaliseAccountId, type Applicant } from './sheet';
 import { claimStore, type Claim } from './store';
 import { createInvite, revokeInvite } from './telegram';
 
-export type ClaimStatus = 'verified' | 'pending' | 'not_completed' | 'unavailable' | 'busy' | 'expired' | 'rate_limited';
+export type ClaimStatus = 'verified' | 'pending' | 'not_completed' | 'unavailable' | 'busy' | 'expired' | 'rate_limited' | 'mismatch';
 
 export interface ClaimReply {
   status: ClaimStatus;
@@ -16,6 +18,8 @@ export interface ClaimReply {
   message: string;
   inviteLink?: string;
   reference?: string;
+  /** Seconds, sent as the Retry-After header. */
+  retryAfter?: number;
 }
 
 const formatIst = (ms: number) =>
@@ -27,15 +31,22 @@ export const REPLIES = {
     title: 'Verification Temporarily Unavailable',
     message: 'We’re currently unable to verify your details. Please try again later.',
   }),
-  rateLimited: (): ClaimReply => ({
+  rateLimited: (retryAfter: number): ClaimReply => ({
     status: 'rate_limited',
     title: 'Too Many Attempts',
-    message: 'Please wait a while before you try again.',
+    message: `Please try again in ${waitText(retryAfter)}.`,
+    retryAfter,
   }),
   busy: (): ClaimReply => ({
     status: 'busy',
     title: 'Verification In Progress',
     message: 'We’re already checking these details. Please wait a minute and submit again.',
+  }),
+  /** The account already has an invite under another mobile number: reveal neither the link nor the reference. */
+  mismatch: (): ClaimReply => ({
+    status: 'mismatch',
+    title: 'Details Do Not Match',
+    message: 'We couldn’t match these details. Please check your account ID and registered mobile number, or message us on WhatsApp.',
   }),
   verified: (c: Claim): ClaimReply => ({
     status: 'verified',
@@ -76,7 +87,7 @@ export function logUpstox(event: string, detail: Record<string, unknown> = {}, l
 }
 
 /** `onNew` runs once per account, when its record is created. */
-export async function processClaim(config: UpstoxConfig, input: { accountId: string; mobile: string; ipHash: string; onNew: (reference: string) => void }): Promise<ClaimReply> {
+export async function processClaim(config: UpstoxConfig, input: { accountId: string; mobile: string; ipHash: string; visitor: string; onNew: (reference: string) => void }): Promise<ClaimReply> {
   const store = claimStore(config.redis);
   const who: Applicant = { accountId: normaliseAccountId(input.accountId), mobile: input.mobile };
 
@@ -90,9 +101,12 @@ export async function processClaim(config: UpstoxConfig, input: { accountId: str
     }
   };
 
-  if ((await store.limited(`ip:${input.ipHash}`, 8, 600)) || (await store.limited(`ip:${input.ipHash}`, 40, 86_400))) {
-    await audit('rate_limited');
-    return REPLIES.rateLimited();
+  const account = createHash('sha256').update(who.accountId).digest('hex').slice(0, 24);
+  for (const [name, id] of [['upstox', input.visitor], ['upstox-account', account]] as const) {
+    const { limited, retryAfter } = await rateLimit(name, id);
+    if (!limited) continue;
+    await audit('rate_limited', { limit: name });
+    return REPLIES.rateLimited(retryAfter);
   }
 
   // The account is whatever the sheet is matched on, so the lock and the record follow the same identity.
@@ -110,6 +124,10 @@ export async function processClaim(config: UpstoxConfig, input: { accountId: str
 
     // Already has a link: never make another one.
     if (claim.inviteLink) {
+      if (claim.mobile !== who.mobile) {
+        await audit('mobile_mismatch', { reference: claim.reference });
+        return REPLIES.mismatch();
+      }
       const expired = Date.now() > Date.parse(claim.inviteExpiresAt!);
       await audit(expired ? 'invite_expired' : 'invite_reused', { reference: claim.reference });
       return expired ? REPLIES.expired(claim) : REPLIES.verified(claim);

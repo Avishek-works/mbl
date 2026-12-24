@@ -26,9 +26,9 @@ The QA scripts use the locally installed Chrome or Edge.
 On Git Bash, prefix them with `MSYS_NO_PATHCONV=1`.
 
 **Stack:** Astro 7 builds the pages ahead of time as static HTML, which is fast and good for SEO.
-The Vercel adapter (`@astrojs/vercel`) serves 4 small API routes as serverless functions.
+The Vercel adapter (`@astrojs/vercel`) serves 5 small API routes as serverless functions.
 Run QA scripts against `npm run dev` (the Vercel adapter has no `preview` command).
-There is no CMS, no database and no UI framework.
+There is no CMS and no UI framework. Redis (Upstash) is the only database.
 The only runtime dependencies are Astro and the self-hosted fonts.
 
 ---
@@ -154,6 +154,19 @@ An account that already has a link gets the same link again. After it expires no
 
 **Tests:** `npm run build && npm run test:upstox` runs every case above against stand-ins for Google, Telegram and Redis.
 
+### Security setup
+Built in: rate limits, duplicate protection, size and origin checks, security headers and a content security policy. These need switching on in the dashboards:
+
+1. **Redis:** Vercel → Storage → Upstash Redis. Free plan: 500,000 commands a month. Without it, rate limits are counted per server instance only.
+2. **Vercel → Firewall → Bot Protection:** start with *Log*, watch for a day, then *Challenge*.
+3. **Vercel → Firewall → custom rule:** path starts with `/api/`, action *Rate Limit*, fixed window 60 s, 100 requests, key *IP*, then 429. This stops floods before they reach our code. Mobile networks share addresses between customers, so do not set it lower without checking the logs.
+4. **Turnstile:** create a widget at Cloudflare (free), set both `TURNSTILE` variables, redeploy.
+5. **During an attack:** Firewall → *Attack Mode* challenges every visitor. Turn it off afterwards.
+
+**Logs:** in Vercel, search `[security]` (refused requests, 429s, bots), `[submit] storage failed` and `[upstox]`. Visitors appear as hashes only.
+**Limits** can be changed with the `RATE_LIMIT_*` variables in `.env.example`.
+**After each deployment:** `node scripts/test-links.mjs https://<site>`. It clicks every link but does not contact the partners.
+
 **Poster:** save it as `poster-originals/upstox.png`, run `npm run posters`, then fill in `upstox` in `src/config/posters.ts`. The poster section appears by itself.
 
 ### Need keys or credentials (see `.env.example`)
@@ -162,7 +175,8 @@ An account that already has a link gets the same link again. After it expires no
 | `PUBLIC_SITE_URL` | **Required before launch.** Canonical URLs, sitemap and social image URLs currently use a placeholder domain. |
 | `FORM_SECRET` | A long random string. Signs the anti-spam tokens. |
 | `SUBMISSIONS_DRIVER`, `SUBMISSIONS_WEBHOOK_URL`, `SUBMISSIONS_WEBHOOK_SECRET` | Where form submissions go in production. |
-| `UPSTOX_*`, `UPSTASH_REDIS_REST_*` | Upstox claim verification; see above. |
+| `UPSTASH_REDIS_REST_*` | Shared rate limits, duplicate protection and Upstox claim records. |
+| `UPSTOX_*` | Upstox claim verification; see above. |
 | `INDIA_PROVIDER`, `MARKET_FEED_URL`, `MARKET_FEED_TOKEN`, `TWELVEDATA_API_KEY` | Live ticker: crypto is connected (Binance, no key); gold needs a Twelve Data key; Indian indices need a licensed vendor. No demo data — unconfigured tiles say so. See `MARKET-DATA.md`. |
 | `PUBLIC_GA4_ID` | Google Analytics 4. |
 | `PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile spam check. Optional but recommended. |
@@ -172,14 +186,7 @@ An account that already has a link gets the same link again. After it expires no
 
 ## 5. Missing client assets and content
 
-**Links.** These currently show a "coming soon" notice when clicked:
-- Telegram community
-- VIP Trading Club
-- Telegram claims handle (Elefin)
-- WhatsApp number
-- Support email
-- For each of the 4 partners: account-opening URL, campaign terms URL and website
-- Any other social channels
+**Links** still to be supplied: a support email address, each partner’s campaign terms and website, and any other social channels.
 
 **Assets:**
 - Official MBL logo. The current wordmark is an interim design.
@@ -208,7 +215,7 @@ An account that already has a link gets the same link again. After it expires no
 
 ## 6. Production backend requirements
 1. **Host** on Vercel (configured). The pages are static; only `/api/*` runs as functions.
-   - Rate limiting and duplicate protection are kept in memory per function instance. Use Turnstile, and move them to Redis/Upstash for stronger guarantees.
+   - Rate limiting and duplicate protection need Redis to work across instances; see "Security setup".
    - The `file` storage driver does not work on Vercel (read-only filesystem): set `SUBMISSIONS_DRIVER=webhook`.
 2. **Storage:** in production, use `webhook` (to a CRM or a sheet) or replace the store in `src/lib/forms/server.ts` with a database.
    - Personal data must be encrypted at rest.

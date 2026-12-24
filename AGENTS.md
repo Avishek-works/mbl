@@ -1,6 +1,6 @@
 # MBL website: agent guide
 
-Marketing site for Market Breakout Live (Indian trading community, partner offers). Astro 7 static pages + 5 Vercel serverless API routes. TypeScript, plain CSS, no UI framework or CMS. The only database is Redis for Upstox claims.
+Marketing site for Market Breakout Live (Indian trading community, partner offers). Astro 7 static pages + 5 Vercel serverless API routes. TypeScript, plain CSS, no UI framework or CMS. The only database is Redis: Upstox claims, rate limits, duplicate protection.
 
 ## Finding things cheaply
 1. Use the task table below. It usually names the one or two files you need.
@@ -24,6 +24,8 @@ Skip: `node_modules/`, `dist/`, `.astro/`, `qa-output/`, `package-lock.json`, im
 | Logos / posters | `config/brands.ts` / `config/posters.ts` |
 | Form fields and validation | `lib/forms/definitions.ts` |
 | Form submit, spam checks, storage | `pages/api/submit.ts`, `lib/forms/server.ts` |
+| API checks (origin, size, methods), rate limits, security log | `lib/api.ts`, `lib/rate-limit.ts`, `lib/log.ts` |
+| Response headers and content security policy (CSP) | `integrations/security-headers.mjs` (repo root) |
 | Upstox claim verification (sheet lookup, retry rule, Telegram invites, Redis records) | `lib/upstox/*`, `pages/api/upstox-claim.ts` (setup: README "Upstox verification") |
 | Google Sheets tabs and columns (deployed by hand, README "Google Sheets setup") | `integrations/google-sheets/Code.gs` (repo root) |
 | Ticker symbols, hours, holidays / data providers | `config/market.ts` / `lib/market/providers.ts` (background: `MARKET-DATA.md`) |
@@ -48,15 +50,17 @@ Partners: `upstox`, `lemonn` and `ind` (in that order) are `indian-markets`; `el
 - Show posters whole, never cropped. Never redraw logos.
 - Forms must never ask for passwords, OTPs, PINs or seed phrases. Show success only after the server confirms storage.
 - `lib/env.ts` and `lib/forms/server.ts` are server-only; never import them from `src/scripts/`.
-- API routes need `export const prerender = false`.
+- API routes need `export const prerender = false`, a rate limit and an `ALL` 405 handler; form routes start with `readForm()` from `lib/api.ts`.
+- A new outside script, image, frame or connection must be added to the CSP in `integrations/security-headers.mjs`, or browsers block it. The dev server sends no CSP: check the build.
+- Never log personal data: use `logSecurity()` with hashed visitors.
 
 ## Commands
 `npm run dev` (port 4321) · `npm run build` · `npm run posters` · `npm run og` (after partner name or headline changes).
-Checks need the dev server and local Chrome or Edge: `node scripts/e2e.mjs`, `node scripts/qa.mjs --pages=/,/offers --vp=mobile`. There is no `preview` support; `node scripts/serve-build.mjs <port>` serves the last build. Upstox logic: `npm run build && npm run test:upstox` (no credentials needed).
+Checks need the dev server and local Chrome or Edge: `node scripts/e2e.mjs`, `node scripts/qa.mjs --pages=/,/offers --vp=mobile`. There is no `preview` support; `node scripts/serve-build.mjs <port>` serves the last build. Upstox logic: `npm run build && npm run test:upstox` (no credentials needed). Security and headers: `npm run test:security` (also needs a build). Every outbound link, clicked: `node scripts/test-links.mjs <url>`; its list is the client's, kept apart from `config/links.ts` on purpose.
 
 ## Gotchas
 - The `file` storage driver cannot work on Vercel (read-only disk); production needs `SUBMISSIONS_DRIVER=webhook`.
-- Rate limiting and duplicate protection are in memory, per function instance (Upstox uses Redis instead).
+- Rate limits and duplicate protection use Redis when `UPSTASH_REDIS_REST_*` or `KV_REST_API_*` is set; otherwise they fall back to memory per function instance.
 - `upstox` has no poster yet: `POSTERS.upstox` is `null` and its page leaves the poster section out.
 - `README.md` is partly outdated: `config/founders.ts` and `data/story.ts` no longer exist, and several links it lists as missing are now set.
-- `pages/sitemap.xml.ts` has a hand-written route list. As of 2026-12-24 it still lists the removed `/our-journey` and omits `/offers`.
+- `pages/sitemap.xml.ts` has a hand-written route list.

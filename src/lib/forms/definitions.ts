@@ -168,7 +168,7 @@ const SECRET_WARNING = 'Please don’t share recovery phrases, passwords or OTPs
 function checkRule(rule: Rule | undefined, value: string): string | null {
   switch (rule) {
     case 'name':
-      return /^[\p{L}][\p{L}\p{M}' .-]{1,79}$/u.test(value) ? null : 'Please enter your full name (letters only).';
+      return /^[\p{L}][\p{L}\p{M}'’ .-]{1,79}$/u.test(value) ? null : 'Please enter your full name (letters only).';
     case 'indianMobile':
       return /^[6-9]\d{9}$/.test(normaliseIndianMobile(value)) ? null : 'Enter a valid 10-digit Indian mobile number.';
     case 'email':
@@ -228,5 +228,5 @@ export function validateForm(id: FormId, raw: Record<string, unknown>): Validati
 }
 
 export function isFormId(v: unknown): v is FormId {
-  return typeof v === 'string' && v in FORMS;
+  return typeof v === 'string' && Object.hasOwn(FORMS, v);
 }

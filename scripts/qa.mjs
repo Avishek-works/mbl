@@ -20,6 +20,7 @@ const ALL_PAGES = [
   '/',
   '/offers',
   '/contact',
+  '/partners/upstox',
   '/partners/lemonn',
   '/partners/ind',
   '/partners/elefin',
@@ -32,7 +33,7 @@ const ALL_PAGES = [
 const VIEWPORTS = {
   desktop: { width: 1440, height: 900 },
   laptop: { width: 1280, height: 800 },
-  tablet: { width: 820, height: 1180 },
+  tablet: { width: 768, height: 1024 },
   phone430: { width: 430, height: 932 },
   phone375: { width: 375, height: 812 },
   mobile: { width: 390, height: 844 },

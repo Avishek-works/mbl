@@ -12,6 +12,8 @@
     "posters": "node scripts/generate-posters.mjs",
     "qa": "node scripts/qa.mjs",
     "test:upstox": "node scripts/test-upstox.mjs",
+    "test:security": "node scripts/test-security.mjs",
+    "test:links": "node scripts/test-links.mjs",
     "graph": "node scripts/graph.mjs"
   },
   "engines": {

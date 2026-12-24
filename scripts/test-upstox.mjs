@@ -33,8 +33,7 @@ const redisDo = ([cmd, key, ...a]) => {
     if (a.includes('NX') && redis.has(key)) return null;
     redis.set(key, a[0]); return 'OK';
   }
-  if (cmd === 'INCR') { const n = Number(redis.get(key) ?? 0) + 1; redis.set(key, n); return n; }
-  if (cmd === 'EXPIRE') return 1;
+  if (cmd === 'EVAL' && key.includes('INCR')) return a.slice(1, 1 + a[0]).map((k) => { const n = Number(redis.get(k) ?? 0) + 1; redis.set(k, n); return n; });
   if (cmd === 'EVAL') { const [, name, owner] = a; return redis.get(name) === owner && redis.delete(name) ? 1 : 0; }
   if (cmd === 'RPUSH') { const l = lists.get(key) ?? []; l.push(a[0]); lists.set(key, l); return l.length; }
   if (cmd === 'LTRIM') return 'OK';
@@ -130,6 +129,8 @@ scenario(async (w) => {
   check('TRUE: record holds status, times, link, attempts', c.status === 'verified' && c.claimStatus === 'invite_issued' && c.attempts === 1 && !!c.verifiedAt && !!c.inviteCreatedAt && c.inviteLink === r.inviteLink, c);
   const again = await claim('AB1001');
   check('Repeat: same link, no new invite', again.inviteLink === r.inviteLink && invites.length === 1);
+  const other = await claim('AB1001', { mobile: '9000000099' });
+  check('Someone else\'s mobile: no link, no reference', other.status === 'mismatch' && !other.inviteLink && !other.reference, other);
   edit('AB1001', { inviteExpiresAt: ago(1) });
   r = await claim('AB1001');
   check('Expired link: no second link is made', r.status === 'expired' && !r.inviteLink && invites.length === 1, r);
@@ -263,7 +264,7 @@ for (const [name, cell, mobile, want] of [
 scenario(async (w) => {
   await withServer(w, { ...CONFIG, UPSTOX_VERIFICATION_ENABLED: '', UPSTOX_TELEGRAM_BOT_TOKEN: '' }, async ({ claim, log }) => {
     const r = await claim('AB1001');
-    check('Not configured: temporary message, nothing contacted', r.http === 503 && r.status === 'unavailable' && w.g.reads === 0 && w.redis.size === 0, r);
+    check('Not configured: temporary message, nothing contacted', r.http === 503 && r.status === 'unavailable' && w.g.reads === 0 && [...w.redis.keys()].every((k) => k.startsWith('mbl:rate:')), r);
     check('Not configured: log names the missing settings', /not_configured.*UPSTOX_VERIFICATION_ENABLED.*UPSTOX_TELEGRAM_BOT_TOKEN/.test(log()));
   });
 });

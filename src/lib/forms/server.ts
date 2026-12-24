@@ -1,11 +1,14 @@
 /**
- * Server-only helpers for form handling: anti-spam tokens, rate limiting,
- * idempotency and storage drivers. Never import this from browser code.
+ * Server-only helpers for form handling: anti-spam tokens, duplicate protection
+ * and storage drivers. Rate limits live in ../rate-limit.ts. Never import this from browser code.
  */
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { appendFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { env } from '../env';
+import { logSecurity } from '../log';
+import { redisClient, redisConfig } from '../redis';
+import type { FormId } from './definitions';
 
 /* ───────────── signed time tokens (bot friction) ───────────── */
 
@@ -13,7 +16,8 @@ let devSecret: string | null = null;
 function secret(): string {
   const s = env('FORM_SECRET');
   if (s && s !== 'change-me-to-a-long-random-string') return s;
-  // Dev fallback: random per process. Tokens reset on restart — fine for dev.
+  // Fallback: random per process. Fine for dev; on Vercel another instance would refuse the token.
+  if (!devSecret && process.env.VERCEL) logSecurity('form_secret_missing', { effect: 'form submissions can fail at random' }, 'error');
   devSecret ??= randomBytes(32).toString('hex');
   return devSecret;
 }
@@ -40,33 +44,32 @@ export function verifyFormToken(token: unknown): { ok: boolean; reason?: string 
   return { ok: true };
 }
 
-/* ───────────── rate limiting (per instance, in memory) ───────────── */
+/* ───────────── duplicate protection ───────────── */
 
-const hits = new Map<string, number[]>();
-export function rateLimited(key: string, limits = [{ max: 5, windowMs: 60_000 }, { max: 20, windowMs: 3_600_000 }]): boolean {
-  const now = Date.now();
-  const longest = Math.max(...limits.map((l) => l.windowMs));
-  const list = (hits.get(key) ?? []).filter((t) => now - t < longest);
-  const blocked = limits.some((l) => list.filter((t) => now - t < l.windowMs).length >= l.max);
-  if (!blocked) list.push(now);
-  hits.set(key, list);
-  if (hits.size > 5000) for (const [k, v] of hits) if (!v.length || now - v[v.length - 1] > longest) hits.delete(k);
-  return blocked;
-}
-
-/* ───────────── idempotency (prevents accidental double submits) ───────────── */
-
+const REMEMBER_SECONDS = 24 * 3600;
 const seen = new Map<string, { reference: string; at: number }>();
-export function rememberSubmission(key: string, reference: string) {
-  seen.set(key, { reference, at: Date.now() });
-  if (seen.size > 5000) {
-    const cutoff = Date.now() - 24 * 3_600_000;
-    for (const [k, v] of seen) if (v.at < cutoff) seen.delete(k);
-  }
+
+/**
+ * Identifies a submission, so a repeat gets the first reference instead of a second record.
+ * Claims: the same details are the same claim, even after a page reload. Messages: only a retry of the same send.
+ */
+export function submissionId(formId: FormId, values: Record<string, unknown>, idempotencyKey: unknown): string | null {
+  if (formId !== 'contact') return `${formId}:${createHash('sha256').update(JSON.stringify(values).toLowerCase()).digest('hex').slice(0, 32)}`;
+  return typeof idempotencyKey === 'string' && /^[\w-]{8,64}$/.test(idempotencyKey) ? `${formId}:${idempotencyKey}` : null;
 }
-export function previousSubmission(key: string): string | null {
-  const hit = seen.get(key);
-  return hit && Date.now() - hit.at < 24 * 3_600_000 ? hit.reference : null;
+
+/** Redis shares the memory between instances. If it fails, the forms sheet still skips repeats by submission ID. */
+export async function rememberSubmission(id: string, reference: string): Promise<void> {
+  seen.set(id, { reference, at: Date.now() });
+  if (seen.size > 5000) for (const [k, v] of seen) if (Date.now() - v.at > REMEMBER_SECONDS * 1000) seen.delete(k);
+  const redis = redisConfig();
+  if (redis) await redisClient(redis, 1500)('SET', `mbl:sent:${id}`, reference, 'EX', REMEMBER_SECONDS).catch((e: Error) => logSecurity('duplicate_store_failed', { error: e.message }, 'error'));
+}
+export async function previousSubmission(id: string): Promise<string | null> {
+  const hit = seen.get(id);
+  if (hit && Date.now() - hit.at < REMEMBER_SECONDS * 1000) return hit.reference;
+  const redis = redisConfig();
+  return redis ? redisClient(redis, 1500)<string | null>('GET', `mbl:sent:${id}`).catch(() => null) : null;
 }
 
 /* ───────────── helpers ───────────── */
@@ -94,6 +97,7 @@ export async function verifyTurnstile(token: unknown, ip: string): Promise<boole
     const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
       body: new URLSearchParams({ secret: key, response: token, remoteip: ip }),
+      signal: AbortSignal.timeout(5000),
     });
     const data = (await res.json()) as { success?: boolean };
     return data.success === true;

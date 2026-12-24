@@ -25,10 +25,18 @@ function providersFor(group: MarketGroup): MarketProvider[] {
 const lastGood = new Map<string, Quote>();
 const fetchedAt = new Map<MarketGroup, { at: number; meta: GroupMeta }>();
 
-async function refreshGroup(group: MarketGroup): Promise<GroupMeta> {
-  const cached = fetchedAt.get(group);
-  if (cached && Date.now() - cached.at < TTL[group]) return cached.meta;
+const running = new Map<MarketGroup, Promise<GroupMeta>>();
 
+/** Cached per group. Simultaneous requests share one provider call. */
+function refreshGroup(group: MarketGroup): Promise<GroupMeta> {
+  const cached = fetchedAt.get(group);
+  if (cached && Date.now() - cached.at < TTL[group]) return Promise.resolve(cached.meta);
+  const current = running.get(group) ?? fetchGroup(group).finally(() => running.delete(group));
+  running.set(group, current);
+  return current;
+}
+
+async function fetchGroup(group: MarketGroup): Promise<GroupMeta> {
   const marketOpen = group === 'crypto' ? true : group === 'gold' ? goldOpen() : indianSession(new Date(), MARKET_HOURS, MARKET_HOLIDAYS).state === 'open';
   const providers = providersFor(group);
   let meta: GroupMeta = { group, source: providers.length ? 'none' : 'off', kind: 'unavailable', marketOpen, stale: true };
