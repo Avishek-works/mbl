@@ -9,7 +9,10 @@
     "build": "astro build",
     "preview": "astro preview",
     "og": "node scripts/generate-og.mjs",
-    "qa": "node scripts/qa.mjs"
+    "posters": "node scripts/generate-posters.mjs",
+    "qa": "node scripts/qa.mjs",
+    "test:upstox": "node scripts/test-upstox.mjs",
+    "graph": "node scripts/graph.mjs"
   },
   "engines": {
     "node": ">=22.23.4"

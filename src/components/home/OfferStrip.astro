@@ -1,20 +1,15 @@
 ---
-/** First screen: one short message and one big button that jumps to the partner selector. */
+/** First screen: one short message. The brand selector follows directly below. */
 import MarketBackdrop from '../MarketBackdrop.astro';
-import Icon from '../Icon.astro';
 ---
 
 <section class="strip" aria-labelledby="strip-title">
   <MarketBackdrop />
   <div class="container strip__inner">
     <div class="strip__copy">
-      <h1 id="strip-title" class="display-l">Exclusive trading <em>offers</em> for you</h1>
-      <p class="lead">Pick a market, open an account, unlock MBL benefits.</p>
+      <h1 id="strip-title" class="display-l">Live Trading with <em>Ankit &amp; Srujan</em></h1>
+      <p class="lead">See the trades we take, the ones we skip and why.</p>
     </div>
-    <a class="btn btn--primary strip__btn" href="#partners" data-scroll-to="partners" data-track="bottom_cta_click" data-track-location="top_strip" data-track-target="partners">
-      <span>Explore exclusive offers</span>
-      <Icon name="arrow-down" size={16} />
-    </a>
   </div>
 </section>
 
@@ -22,17 +17,10 @@ import Icon from '../Icon.astro';
   .strip {
     position: relative;
     overflow: hidden;
-    padding: calc(var(--header-h) + clamp(1rem, 2.5vw, 1.75rem)) 0 clamp(1.25rem, 3vw, 2rem);
+    padding: calc(var(--header-h) + clamp(2rem, 5vw, 4rem)) 0 clamp(2rem, 5vw, 3.75rem);
     background: var(--c-ink);
   }
+  .strip :global(.mbd__candles) { display: none; }
   .strip__inner { position: relative; display: grid; gap: 1.25rem; justify-items: start; }
-  .strip__copy { display: grid; gap: 0.6rem; max-width: 30em; }
-  .strip__btn { min-width: 15rem; }
-
-  @media (min-width: 900px) {
-    .strip__inner { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2rem; }
-  }
-  @media (max-width: 899px) {
-    .strip__btn { width: 100%; }
-  }
+  .strip__copy { display: grid; gap: 0.8rem; max-width: 30em; }
 </style>

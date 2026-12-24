@@ -6,9 +6,8 @@ import { breadcrumbLd } from '../lib/seo';
 interface Props {
   title: string;
   description: string;
-  updated: string;
 }
-const { title, description, updated } = Astro.props;
+const { title, description } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, '');
 ---
 
@@ -17,11 +16,6 @@ const path = Astro.url.pathname.replace(/\.html$/, '');
     <div class="container">
       <p class="eyebrow">Legal</p>
       <h1 class="display-l">{title}</h1>
-      <p class="legal-meta">Last updated: <span class="tbc" title="Placeholder — client to confirm">{updated}</span></p>
-      <div class="legal-draft" role="note">
-        <strong>Draft for legal review.</strong> This page is a working template prepared for the MBL team. It must be
-        reviewed and approved by qualified legal counsel before publication.
-      </div>
     </div>
   </section>
   <section class="section section--tight">
@@ -41,27 +35,25 @@ const path = Astro.url.pathname.replace(/\.html$/, '');
 <style>
   .legal-hero { padding-top: calc(var(--header-h) + clamp(1.25rem, 4vw, 2.5rem)); padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
   .legal-hero .display-l { margin-top: 0.5rem; }
-  .legal-meta { margin-top: 1rem; font-size: 0.875rem; color: var(--text-3); }
-  .legal-draft { margin-top: 1.75rem; max-width: 46em; padding: 0.9rem 1.1rem; font-size: 0.88rem; line-height: 1.55; color: var(--text-2); border-left: 2px solid var(--c-muted); background: rgb(165 165 165 / 0.07); }
-  .legal-draft strong { color: var(--c-ivory); }
   .legal-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: clamp(2rem, 6vw, 6rem); }
   .legal-nav ul { position: sticky; top: calc(var(--header-h) + 2rem); display: grid; gap: 0.25rem; border-left: 1px solid var(--line); }
   .legal-nav a { display: flex; align-items: center; min-height: 44px; padding: 0.5rem 1rem; font-size: 0.95rem; color: var(--text-3); text-decoration: none; border-left: 1px solid transparent; margin-left: -1px; }
-  .legal-nav a:hover { color: var(--c-ivory); }
-  .legal-nav a[aria-current] { color: var(--c-ivory); border-left-color: var(--c-muted); }
+  .legal-nav a { transition: color 0.2s, border-color 0.2s; }
+  .legal-nav a:hover { color: var(--c-gold); }
+  .legal-nav a[aria-current] { color: var(--c-gold); border-left-color: var(--c-gold); }
   .prose { max-width: 46em; color: var(--text-2); line-height: 1.7; font-size: 1rem; }
   .prose :global(h2) { margin: 2.75rem 0 0.9rem; font-size: 1.5rem; font-weight: 600; line-height: 1.2; color: var(--c-ivory); }
   .prose :global(h2:first-child) { margin-top: 0; }
   .prose :global(h3) { margin: 1.75rem 0 0.5rem; font-size: 1.05rem; font-weight: 600; color: var(--c-ivory); }
   .prose :global(p + p), .prose :global(p + ul), .prose :global(ul + p) { margin-top: 1em; }
   .prose :global(ul) { padding-left: 1.2rem; display: grid; gap: 0.45rem; }
-  .prose :global(li::marker) { color: var(--c-muted); }
+  .prose :global(li::marker) { color: var(--c-gold); }
   .prose :global(a) { color: var(--c-ivory); }
   .prose :global(strong) { color: var(--c-ivory); }
   @media (max-width: 860px) {
     .legal-grid { grid-template-columns: 1fr; }
     .legal-nav ul { position: static; display: flex; flex-wrap: wrap; border-left: 0; gap: 0.5rem; }
     .legal-nav a { border: 1px solid var(--line); margin: 0; }
-    .legal-nav a[aria-current] { border-color: var(--c-muted); }
+    .legal-nav a[aria-current] { border-color: var(--c-gold); }
   }
 </style>

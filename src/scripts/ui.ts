@@ -74,7 +74,8 @@ export function openMedia(p: MediaPayload) {
   openDialog(modal);
 }
 
-export function openSuccess(title: string, message: string, reference?: string) {
+/** `action` adds a main button (e.g. a VIP invite) in place of the community link. */
+export function openSuccess(title: string, message: string, reference?: string, action?: { label: string; href: string }) {
   const modal = document.querySelector<HTMLDialogElement>('[data-success-modal]');
   if (!modal) return;
   modal.querySelector<HTMLElement>('[data-success-title]')!.textContent = title;
@@ -82,5 +83,15 @@ export function openSuccess(title: string, message: string, reference?: string) 
   const ref = modal.querySelector<HTMLElement>('[data-success-ref]')!;
   ref.hidden = !reference;
   if (reference) modal.querySelector<HTMLElement>('[data-success-ref-value]')!.textContent = reference;
+  const link = modal.querySelector<HTMLAnchorElement>('[data-success-action]')!;
+  link.hidden = !action;
+  if (action) {
+    link.href = action.href;
+    link.querySelector('span')!.textContent = action.label;
+  }
+  modal.querySelector<HTMLElement>('[data-success-community]')!.hidden = !!action;
+  const done = modal.querySelector<HTMLElement>('[data-modal-close]')!;
+  done.classList.toggle('btn--primary', !action);
+  done.classList.toggle('btn--ghost', !!action);
   openDialog(modal);
 }

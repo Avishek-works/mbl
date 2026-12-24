@@ -3,7 +3,6 @@
 import type { Campaign } from '../../data/campaigns';
 import { getPartner } from '../../config/partners';
 import { LINKS } from '../../config/links';
-import { SITE } from '../../config/site';
 import { STATUS_UI, dateLine, type CampaignStatus } from '../../lib/campaigns';
 import PosterArt from '../PosterArt.astro';
 import Cta from '../Cta.astro';
@@ -16,7 +15,6 @@ interface Props {
 }
 const { campaign: c, status, hidden = false, index = 0 } = Astro.props;
 const partner = c.partner ? getPartner(c.partner) : undefined;
-const tone = partner ? (partner.category === 'gold-crypto' ? 'green' : 'red') : 'neutral';
 const ctaHref = c.cta.href === 'telegram' ? LINKS.telegram : c.cta.href;
 const ui = STATUS_UI[status];
 const dates = dateLine(status, c.startDate, c.endDate);
@@ -33,10 +31,17 @@ const dates = dateLine(status, c.startDate, c.endDate);
   data-end={c.endDate ?? ''}
   data-live-state={status}
   hidden={hidden}
+  data-reveal
   aria-labelledby={`campaign-${c.id}`}
 >
   <div class="campaign__poster">
-    <PosterArt src={c.poster.src} alt={c.poster.alt} title="Campaign artwork" partner={partner?.name} tone={tone} seed={index * 5 + 4} />
+    {c.poster.src && ctaHref ? (
+      <a href={ctaHref} aria-label={c.poster.alt} data-track="campaign_cta_click" data-track-campaign-id={c.id} data-track-partner={c.partner ?? ''}>
+        <PosterArt src={c.poster.src} alt="" title="Campaign artwork" sizes="(max-width: 700px) 92vw, 420px" />
+      </a>
+    ) : (
+      <PosterArt src={c.poster.src} alt={c.poster.alt} title="Campaign artwork" partner={partner?.name} seed={index * 5 + 4} />
+    )}
   </div>
   <div class="campaign__body">
     <div class="campaign__tags">
@@ -45,7 +50,6 @@ const dates = dateLine(status, c.startDate, c.endDate);
         <span data-status-text>{ui.label}</span>
       </span>
       {partner && <span class="campaign__partner">{partner.name}</span>}
-      {c.sample && SITE.showDraftMarkers && <span class="tag tag--sample" title="Built from the brief — client to confirm">Sample</span>}
     </div>
     <h3 id={`campaign-${c.id}`} class="campaign__title">{c.title}</h3>
     <p class="campaign__desc">{c.description}</p>
@@ -61,25 +65,34 @@ const dates = dateLine(status, c.startDate, c.endDate);
 <style>
   .campaign {
     display: grid;
-    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
     background: var(--c-ink-3);
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 10px;
     overflow: hidden;
+    transition: border-color 0.3s, box-shadow 0.35s var(--ease);
   }
-  .campaign__poster :global(.poster) { height: 100%; aspect-ratio: auto; min-height: 100%; }
-  .campaign__body { display: flex; flex-direction: column; align-items: flex-start; gap: 0.7rem; padding: clamp(1.1rem, 2.4vw, 1.75rem); }
+  .campaign__poster { overflow: hidden; background: #000; }
+  .campaign__poster a { display: block; }
+  .campaign__poster :global(.poster:has(.poster__ph)) { height: 100%; aspect-ratio: auto; min-height: 100%; }
+  .campaign__cta :global(svg) { transition: transform 0.3s var(--ease); }
+  @media (hover: hover) {
+    .campaign:hover { border-color: var(--c-gold); box-shadow: 0 20px 34px -24px #000; }
+    .campaign:hover .campaign__cta :global(.btn) { background-size: 100% 100%; }
+    .campaign:hover .campaign__cta :global(svg) { transform: translateX(4px); }
+  }
+  .campaign__body { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.9rem; padding: clamp(1.25rem, 3.5vw, 3rem); }
   .campaign__tags { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.6rem; }
   .campaign__partner { font-size: 0.9rem; font-weight: 600; color: var(--text-2); }
-  .campaign__title { font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.7rem); font-weight: 600; line-height: 1.2; text-wrap: balance; }
+  .campaign__title { font-size: clamp(1.35rem, 1.1rem + 1.2vw, 2rem); font-weight: 700; color: var(--c-ivory); line-height: 1.2; text-wrap: balance; }
   .campaign__desc { color: var(--text-2); font-size: 1rem; line-height: 1.55; }
   .campaign__dates { font-size: 0.95rem; font-weight: 500; color: var(--text); }
-  .campaign__cta { margin-top: auto; padding-top: 0.4rem; }
+  .campaign__cta { padding-top: 0.4rem; }
   .campaign[data-live-state='completed'] .campaign__poster { filter: grayscale(0.6); opacity: 0.85; }
 
   @media (max-width: 700px) {
     .campaign { grid-template-columns: 1fr; }
-    .campaign__poster :global(.poster) { aspect-ratio: 16 / 9; height: auto; min-height: 0; }
+    .campaign__poster :global(.poster:has(.poster__ph)) { aspect-ratio: 16 / 9; height: auto; min-height: 0; }
     .campaign__cta, .campaign__cta :global(.btn) { width: 100%; }
   }
 </style>

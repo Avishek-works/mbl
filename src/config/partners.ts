@@ -11,7 +11,9 @@
  * has not confirmed in writing.
  */
 
-export type PartnerSlug = 'lemonn' | 'ind' | 'elefin' | 'shark-exchange';
+import { POSTERS } from './posters';
+
+export type PartnerSlug = 'upstox' | 'lemonn' | 'ind' | 'elefin' | 'shark-exchange';
 export type CategoryId = 'indian-markets' | 'gold-crypto';
 
 export type StepAction =
@@ -20,13 +22,15 @@ export type StepAction =
   | { kind: 'link'; label: string; link: 'vipClub' | 'telegram' | 'telegramClaims' | 'proCourse' };
 
 export interface PartnerStep {
-  title: string;
+  /** Leave out for a step that shows only its `body` line. */
+  title?: string;
   /** Optional one-liner under the title. */
   body?: string;
   note?: string;
-  action: StepAction;
-  /** Optional secondary text link under the step button. */
-  extra?: { label: string; link: 'proCourse' };
+  /** Omit for a step that is information only. */
+  action?: StepAction;
+  /** Optional second button beside the first. */
+  secondAction?: StepAction;
 }
 
 export interface Faq {
@@ -49,34 +53,47 @@ export interface Partner {
     ctaLabel: string;
   };
   stepsHeading: string;
-  steps: [PartnerStep, PartnerStep, PartnerStep];
+  steps: PartnerStep[];
+  /** Short highlighted note directly under the steps. */
+  stepsNote?: string;
   offer: {
+    /** Visually hidden when the poster stands alone (no cards). */
     heading: string;
-    intro: string;
-    poster: { src: string | null; alt: string; ratio: '4/5' | '1/1' | '16/9' };
-    details: { label: string; value: string }[];
+    intro?: string;
+    /** null = artwork not supplied yet: the poster section stays off the page. */
+    poster: { src: string | null; alt: string } | null;
+    /**
+     * How the poster is staged on this brand's page (the artwork is always shown whole):
+     *   frame: gold corner brackets · showcase: gold side rails · panel: set into a charcoal card
+     *   stage: poster on the left, heading and info cards on the right
+     */
+    layout: 'frame' | 'showcase' | 'stage' | 'panel';
+    /** Info cards beside the poster. Leave out to show the poster on its own. */
+    cards?: { id: string; title: string; body: string; code?: { label: string; value: string } }[];
+    /** Small caveat under the poster / cards. */
+    caveat?: string;
   };
-  benefits?: { heading: string; intro: string; items: { title: string; body: string }[] };
-  conditions?: { heading: string; highlight: { value: string; label: string }; items: string[] };
   claim:
-    | { kind: 'form'; formId: 'ind-claim' | 'shark-claim'; heading: string; intro: string; nextSteps: string[] }
-    | { kind: 'telegram'; heading: string; intro: string; steps: string[] }
+    | { kind: 'form'; formId: 'ind-claim' | 'shark-claim' | 'upstox-claim'; heading: string; intro?: string; nextSteps: string[] }
     | { kind: 'none' };
   help: { heading: string; intro: string };
+  /** Empty = no FAQ section on the page. */
   faqs: Faq[];
+  /** Empty = no brand-specific disclosure section (the global disclaimer is in the footer). */
   disclosures: string[];
   mobileCta: string;
 }
 
-/** ELEFIN campaign condition — change here and it updates everywhere. */
-export const ELEFIN_MIN_DEPOSIT = '50$';
+/** Elefin campaign condition — change here and it updates everywhere. */
+export const ELEFIN_MIN_DEPOSIT = '$50';
 
 export const INDIA_RISK =
   'Investments in the securities market are subject to market risks. Read all the related documents carefully before investing.';
 export const CRYPTO_RISK =
   'Crypto products and NFTs are unregulated and can be highly risky. There may be no regulatory recourse for any loss from such transactions.';
 const NOT_ADVICE =
-  'MBL content is for education and information only and is not investment advice or a recommendation to buy or sell any product. [[Client to confirm MBL’s regulatory registration status, if any.]]';
+  'MBL content is for education and information only and is not investment advice or a recommendation to buy or sell any product.';
+const BENEFITS_CAVEAT = 'Benefits depend on verification and platform terms; they are not guaranteed.';
 const OFFER_TERMS =
   'Offers and benefits are subject to the platform’s terms, eligibility checks and availability, are not guaranteed, and may be changed or withdrawn without notice.';
 const OVERSEAS =
@@ -84,16 +101,109 @@ const OVERSEAS =
 
 
 export const PARTNERS: Partner[] = [
-  /* ───────────────────────────── LEMONN ───────────────────────────── */
+  /* ───────────────────────────── Upstox ───────────────────────────── */
+  {
+    slug: 'upstox',
+    name: 'Upstox',
+    category: 'indian-markets',
+    motif: 'ascent',
+    seo: {
+      title: 'Upstox × MBL — Open your account & claim your MBL benefits',
+      description:
+        'Open your Upstox account through Market Breakout Live, explore the benefits available to the MBL community and submit your details to request them. Terms apply.',
+    },
+    directory: {
+      summary: 'MBL benefits via quick claim form',
+      journey: ['Open account', 'Explore benefits', 'Submit details'],
+    },
+    hero: {
+      eyebrow: 'Indian Markets',
+      headline: 'OPEN. TRADE. *UNLOCK.*',
+      sub: 'Open your Upstox account, check your MBL benefits and claim them.',
+      ctaLabel: 'Open Upstox account',
+    },
+    stepsHeading: 'Your next market move *starts here.*',
+    steps: [
+      {
+        title: 'Open account',
+        body: 'Sign up and complete KYC on Upstox using the link below.',
+        action: { kind: 'account', label: 'Open account' },
+      },
+      {
+        title: 'Claim your benefits',
+        body: 'Complete your first F&O trade on Upstox.',
+      },
+      {
+        title: 'Claim Benefits',
+        body: 'Fill this short form. We reply within 48 hours.',
+        action: { kind: 'scroll', label: 'Fill Form', target: 'claim' },
+      },
+    ],
+    stepsNote: 'You will get MRR indicator access directly on Upstox. Search MRR in the indicator tab on Upstox’s chart.',
+    offer: {
+      heading: 'The current *Upstox × MBL* campaign',
+      poster: POSTERS.upstox,
+      layout: 'showcase',
+      caveat: BENEFITS_CAVEAT,
+    },
+    claim: {
+      kind: 'form',
+      formId: 'upstox-claim',
+      heading: 'Claim your *Upstox benefits.*',
+      intro: 'Takes under a minute. We only need details to match your Upstox account.',
+      nextSteps: [
+        'Your details get verified with Upstox.',
+        'Our team reviews your request within 48 hours.',
+        'Eligible benefits are issued as per the campaign terms.',
+      ],
+    },
+    help: {
+      heading: 'Need a little *assistance?*',
+      intro: 'We help with account opening, benefits and community access.',
+    },
+    faqs: [
+      {
+        q: 'How do I open an account?',
+        a: 'Tap “Open Upstox account” to go to Upstox’s official account-opening page. Registration and KYC are completed directly with Upstox.',
+      },
+      {
+        q: 'How do I claim my benefits?',
+        a: 'After your account is active, submit the claim form on this page with your registered mobile number and account reference. We verify every request before benefits are issued.',
+      },
+      {
+        q: 'How long does verification take?',
+        a: 'Our team reviews requests and gets back to you within 48 hours. Upstox’s own KYC timelines are separate and handled by Upstox.',
+      },
+      {
+        q: 'Where can I access the VIP community?',
+        a: 'Join the free MBL Telegram community from any “Join Telegram” button.',
+      },
+      {
+        q: 'What if I haven’t received my benefits?',
+        a: 'If 48 hours have passed since you submitted the form, message us on WhatsApp with your name and registered mobile number. Never share passwords or OTPs.',
+      },
+    ],
+    disclosures: [
+      'MBL has an affiliate arrangement with Upstox and may receive compensation when you open an account using links on this page.',
+      'Upstox is solely responsible for its products, services, account opening and KYC.',
+      INDIA_RISK,
+      OFFER_TERMS,
+      'Details submitted through this page are used only to verify and process your benefit request. See our Privacy Policy.',
+      NOT_ADVICE,
+    ],
+    mobileCta: 'Open Upstox account',
+  },
+
+  /* ───────────────────────────── Lemonn ───────────────────────────── */
   {
     slug: 'lemonn',
-    name: 'LEMONN',
+    name: 'Lemonn',
     category: 'indian-markets',
     motif: 'arcs',
     seo: {
-      title: 'LEMONN × MBL — Open your account & unlock exclusive offers',
+      title: 'Lemonn × MBL — Open your account & unlock exclusive offers',
       description:
-        'Open your LEMONN account through Market Breakout Live, unlock current MBL exclusive offers and join the MBL VIP Trading Club. Terms apply.',
+        'Open your Lemonn account through Market Breakout Live, unlock current MBL exclusive offers and join the MBL VIP Trading Club. Terms apply.',
     },
     directory: {
       summary: 'Exclusive offers + VIP Trading Club',
@@ -102,36 +212,31 @@ export const PARTNERS: Partner[] = [
     hero: {
       eyebrow: 'Indian Markets',
       headline: 'Make your next market move *count.*',
-      sub: 'Open your LEMONN account through MBL to unlock exclusive offers and VIP Trading Club access.',
-      ctaLabel: 'Open LEMONN account',
+      sub: 'Open your Lemonn account through MBL to unlock exclusive benefits.',
+      ctaLabel: 'Open Lemonn account',
     },
     stepsHeading: 'Three steps. *No guesswork.*',
     steps: [
       {
         title: 'Open Account',
-        body: 'Sign up and complete KYC on LEMONN’s official page.',
+        body: 'Sign up and complete KYC on Lemonn using the link below.',
         action: { kind: 'account', label: 'Open account' },
       },
       {
-        title: 'Join VIP Trading Club',
-        body: 'Get live discussion and session updates with the MBL community.',
-        action: { kind: 'link', label: 'Join the VIP Club', link: 'vipClub' },
+        body: 'Complete your first F&O trade on Lemonn.',
       },
       {
-        title: 'Get Pro Intraday Course',
+        title: 'Claim Benefits',
+        body: 'Get Pro Intraday Trading Course.',
         action: { kind: 'link', label: 'Pro Intraday Course', link: 'proCourse' },
+        secondAction: { kind: 'link', label: 'Join the VIP Club', link: 'telegram' },
       },
     ],
+    stepsNote: 'You will get MRR indicator access directly on Lemonn. Search MRR in the indicator tab on Lemonn’s chart.',
     offer: {
-      heading: 'The current *LEMONN × MBL* campaign',
-      intro: 'Offer details and eligibility for LEMONN accounts opened through MBL.',
-      poster: { src: null, alt: 'LEMONN × MBL campaign poster', ratio: '4/5' },
-      details: [
-        { label: 'Offer', value: '[[Offer details — to be confirmed by LEMONN / MBL]]' },
-        { label: 'Who can claim', value: '[[Eligibility — e.g. new accounts opened via MBL link]]' },
-        { label: 'Validity', value: '[[Campaign start and end dates]]' },
-        { label: 'How it’s applied', value: '[[Automatic / on request — to be confirmed]]' },
-      ],
+      heading: 'The current *Lemonn × MBL* campaign',
+      poster: POSTERS.lemonn,
+      layout: 'frame',
     },
     claim: { kind: 'none' },
     help: {
@@ -141,7 +246,7 @@ export const PARTNERS: Partner[] = [
     faqs: [
       {
         q: 'How do I open an account?',
-        a: 'Tap “Open LEMONN account”. You’ll be taken to LEMONN’s official account-opening page, where you complete registration and KYC directly with LEMONN. MBL never sees or asks for your login details.',
+        a: 'Tap “Open Lemonn account”. You’ll be taken to Lemonn’s official account-opening page, where you complete registration and KYC directly with Lemonn. MBL never sees or asks for your login details.',
       },
       {
         q: 'How do I claim my benefits?',
@@ -149,37 +254,31 @@ export const PARTNERS: Partner[] = [
       },
       {
         q: 'How long does verification take?',
-        a: 'Account verification (KYC) is handled by LEMONN and follows its own timelines. For MBL offer queries, our team aims to respond within 48 hours.',
+        a: 'Account verification (KYC) is handled by Lemonn and follows its own timelines. For MBL offer queries, our team aims to respond within 48 hours.',
       },
       {
         q: 'Where can I access the VIP community?',
-        a: 'Use Step 02 on this page to join the MBL VIP Trading Club. [[Client to confirm whether VIP access requires an account opened via MBL.]]',
+        a: 'Use Step 03 on this page to join the MBL VIP Trading Club.',
       },
       {
         q: 'What if I haven’t received my benefits?',
-        a: 'Message MBL support on WhatsApp with your name, registered mobile number and the date you opened your account. We’ll check with LEMONN and update you. Never share passwords or OTPs.',
+        a: 'Message MBL support on WhatsApp with your name, registered mobile number and the date you opened your account. We’ll check with Lemonn and update you. Never share passwords or OTPs.',
       },
     ],
-    disclosures: [
-      'MBL has an affiliate arrangement with LEMONN and may receive compensation when you open an account using links on this page.',
-      'LEMONN is solely responsible for its products, services, account opening and KYC. [[LEMONN’s regulatory registration details — to be provided by the platform.]]',
-      INDIA_RISK,
-      OFFER_TERMS,
-      NOT_ADVICE,
-    ],
-    mobileCta: 'Open LEMONN account',
+    disclosures: [],
+    mobileCta: 'Open Lemonn account',
   },
 
-  /* ───────────────────────────── IND Money ───────────────────────────── */
+  /* ───────────────────────────── INDmoney ───────────────────────────── */
   {
     slug: 'ind',
-    name: 'IND Money',
+    name: 'INDmoney',
     category: 'indian-markets',
     motif: 'ascent',
     seo: {
-      title: 'IND Money × MBL — Open your account & claim your MBL benefits',
+      title: 'INDmoney × MBL — Open your account & claim your MBL benefits',
       description:
-        'Open your IND Money account through Market Breakout Live, explore the benefits available to the MBL community and submit your details to request them. Terms apply.',
+        'Open your INDmoney account through Market Breakout Live, explore the benefits available to the MBL community and submit your details to request them. Terms apply.',
     },
     directory: {
       summary: 'MBL benefits via quick claim form',
@@ -187,54 +286,41 @@ export const PARTNERS: Partner[] = [
     },
     hero: {
       eyebrow: 'Indian Markets',
-      headline: 'Open. Participate. *Unlock.*',
-      sub: 'Open your IND Money account, check your MBL benefits and claim them with one short form.',
-      ctaLabel: 'Open IND Money account',
+      headline: 'OPEN. TRADE. *UNLOCK.*',
+      sub: 'Open your INDmoney account, check your MBL benefits and claim them.',
+      ctaLabel: 'Open INDmoney account',
     },
     stepsHeading: 'Your next market move *starts here.*',
     steps: [
       {
         title: 'Open account',
-        body: 'Sign up and complete KYC on IND Money’s official page.',
+        body: 'Sign up and complete KYC on INDmoney using the link below.',
         action: { kind: 'account', label: 'Open account' },
       },
       {
         title: 'Claim your benefits',
-        body: 'Fill in a short form. We reply within 48 hours.',
-        action: { kind: 'scroll', label: 'Go to claim form', target: 'claim' },
+        body: 'Complete your first F&O trade on INDmoney.',
       },
       {
-        title: 'Join the community',
-        body: 'Learn and discuss with the free MBL Telegram community.',
-        action: { kind: 'link', label: 'Join Telegram', link: 'telegram' },
+        title: 'Claim Benefits',
+        body: 'Fill this short form. We reply within 48 hours.',
+        action: { kind: 'scroll', label: 'Fill Form', target: 'claim' },
       },
     ],
+    stepsNote: 'You will get MRR indicator access directly on INDmoney. Search MRR in the indicator tab on INDmoney’s chart.',
     offer: {
-      heading: 'The current *IND Money × MBL* campaign',
-      intro: 'Benefits are issued after your request is verified.',
-      poster: { src: null, alt: 'IND Money × MBL campaign poster', ratio: '16/9' },
-      details: [
-        { label: 'Offer', value: '[[Offer details — to be confirmed by IND Money / MBL]]' },
-        { label: 'Who can claim', value: '[[Eligibility rules]]' },
-        { label: 'Validity', value: '[[Campaign dates]]' },
-      ],
-    },
-    benefits: {
-      heading: 'Benefits for the *MBL community.*',
-      intro: 'Available benefits depend on the current campaign and IND Money’s terms. Each request is verified before benefits are issued.',
-      items: [
-        { title: '[[Benefit one]]', body: '[[Short description and conditions — to be confirmed by IND Money / MBL.]]' },
-        { title: '[[Benefit two]]', body: '[[Short description and conditions — to be confirmed by IND Money / MBL.]]' },
-        { title: 'MBL community access', body: 'Stay close to the live desk through the free MBL Telegram community. [[Confirm any IND Money-specific community perks.]]' },
-      ],
+      heading: 'The current *INDmoney × MBL* campaign',
+      poster: POSTERS.ind,
+      layout: 'showcase',
+      caveat: BENEFITS_CAVEAT,
     },
     claim: {
       kind: 'form',
       formId: 'ind-claim',
-      heading: 'Claim your *IND Money benefits.*',
-      intro: 'Takes under a minute. We only need details to match your IND Money account.',
+      heading: 'Claim your *INDmoney benefits.*',
+      intro: 'Takes under a minute. We only need details to match your INDmoney account.',
       nextSteps: [
-        'We match your details with IND Money’s records.',
+        'Your details get verified with INDmoney.',
         'Our team reviews your request within 48 hours.',
         'Eligible benefits are issued as per the campaign terms.',
       ],
@@ -246,7 +332,7 @@ export const PARTNERS: Partner[] = [
     faqs: [
       {
         q: 'How do I open an account?',
-        a: 'Tap “Open IND Money account” to go to IND Money’s official account-opening page. Registration and KYC are completed directly with IND Money.',
+        a: 'Tap “Open INDmoney account” to go to INDmoney’s official account-opening page. Registration and KYC are completed directly with INDmoney.',
       },
       {
         q: 'How do I claim my benefits?',
@@ -254,11 +340,11 @@ export const PARTNERS: Partner[] = [
       },
       {
         q: 'How long does verification take?',
-        a: 'Our team reviews requests and gets back to you within 48 hours. IND Money’s own KYC timelines are separate and handled by IND Money.',
+        a: 'Our team reviews requests and gets back to you within 48 hours. INDmoney’s own KYC timelines are separate and handled by INDmoney.',
       },
       {
         q: 'Where can I access the VIP community?',
-        a: 'Join the free MBL Telegram community from any “Join Telegram” button. [[Client to confirm whether IND Money customers receive VIP club access.]]',
+        a: 'Join the free MBL Telegram community from any “Join Telegram” button.',
       },
       {
         q: 'What if I haven’t received my benefits?',
@@ -266,26 +352,26 @@ export const PARTNERS: Partner[] = [
       },
     ],
     disclosures: [
-      'MBL has an affiliate arrangement with IND Money and may receive compensation when you open an account using links on this page.',
-      'IND Money is solely responsible for its products, services, account opening and KYC. [[IND Money’s regulatory registration details — to be provided by the platform.]]',
+      'MBL has an affiliate arrangement with INDmoney and may receive compensation when you open an account using links on this page.',
+      'INDmoney is solely responsible for its products, services, account opening and KYC.',
       INDIA_RISK,
       OFFER_TERMS,
       'Details submitted through this page are used only to verify and process your benefit request. See our Privacy Policy.',
       NOT_ADVICE,
     ],
-    mobileCta: 'Open IND Money account',
+    mobileCta: 'Open INDmoney account',
   },
 
-  /* ───────────────────────────── ELEFIN ───────────────────────────── */
+  /* ───────────────────────────── Elefin ───────────────────────────── */
   {
     slug: 'elefin',
-    name: 'ELEFIN',
+    name: 'Elefin',
     category: 'gold-crypto',
     motif: 'facets',
     seo: {
-      title: 'ELEFIN × MBL — Gold & crypto MBL benefits',
+      title: 'Elefin × MBL — Gold & crypto MBL benefits',
       description:
-        'Open your ELEFIN account through Market Breakout Live, complete the eligible deposit and claim MBL MBL benefits via Telegram. Eligibility and risk disclosures apply.',
+        'Open your Elefin account through Market Breakout Live, complete the eligible deposit and claim MBL benefits via Telegram. Eligibility and risk disclosures apply.',
     },
     directory: {
       summary: 'Gold & BTC benefits + VIP club',
@@ -294,120 +380,75 @@ export const PARTNERS: Partner[] = [
     hero: {
       eyebrow: 'Gold & Crypto',
       headline: 'Explore a world *beyond the markets.*',
-      sub: 'Open an ELEFIN account for gold and crypto, make the eligible deposit and claim your MBL benefits.',
-      ctaLabel: 'Open ELEFIN account',
+      sub: 'Open an Elefin account for gold and crypto, make the eligible deposit and claim your MBL benefits.',
+      ctaLabel: 'Open Elefin account',
     },
     stepsHeading: 'Your next move in *gold & crypto.*',
     steps: [
       {
         title: 'Open account',
-        body: 'Register and verify on ELEFIN’s official page.',
+        body: 'Register and verify on Elefin.',
         action: { kind: 'account', label: 'Open account' },
       },
       {
         title: 'Make Your Deposit',
-        body: `Minimum deposit ${ELEFIN_MIN_DEPOSIT}. Read the conditions first — a deposit alone may not qualify.`,
+        body: `Make a minimum deposit of ${ELEFIN_MIN_DEPOSIT}.`,
         action: { kind: 'scroll', label: 'Read the conditions', target: 'conditions' },
       },
       {
         title: 'Claim Gold & BTC VIP Club',
-        body: 'Message MBL on Telegram to claim your gold, BTC and VIP benefits.',
-        action: { kind: 'link', label: 'Claim on Telegram', link: 'telegramClaims' },
+        body: 'Message @MBLGoldBot on Telegram using the link below to claim your Gold & BTC VIP Club access.',
+        action: { kind: 'link', label: '@MBLGoldBot', link: 'telegramClaims' },
       },
     ],
     offer: {
-      heading: 'The current *ELEFIN × MBL* campaign',
+      heading: 'The current *Elefin × MBL* campaign',
       intro: 'The conditions below apply to every claim.',
-      poster: { src: null, alt: 'ELEFIN × MBL campaign poster', ratio: '4/5' },
-      details: [
-        { label: 'Benefits', value: 'Gold-related benefits · BTC-related benefits · MBL VIP Club access [[exact benefit values to be confirmed]]' },
-        { label: 'Minimum deposit', value: `${ELEFIN_MIN_DEPOSIT} [[subject to campaign terms]]` },
-        { label: 'Validity', value: '[[Campaign start and end dates]]' },
+      poster: POSTERS.elefin,
+      layout: 'stage',
+      cards: [
+        {
+          id: 'partner-change',
+          title: 'Elefin Partner Change Process',
+          body: 'Raise a request from the profile area → Suggest a Feature → Request Partner Change.',
+          code: { label: 'Partner Code', value: 'mbl' },
+        },
+        {
+          id: 'conditions',
+          title: 'Campaign Conditions',
+          body: 'Deposit must be made into an Elefin account opened through MBL’s link.',
+        },
       ],
+      caveat: BENEFITS_CAVEAT,
     },
-    benefits: {
-      heading: 'What eligible members *can claim.*',
-      intro: 'Benefits are issued after verification and only where the campaign conditions are met.',
-      items: [
-        { title: 'Gold-related benefits', body: '[[Benefit details and value — to be confirmed by ELEFIN / MBL.]]' },
-        { title: 'BTC-related benefits', body: '[[Benefit details and value — to be confirmed by ELEFIN / MBL.]]' },
-        { title: 'MBL VIP Club access', body: 'An invitation to the MBL VIP Club for eligible members. [[Confirm access duration and conditions.]]' },
-      ],
-    },
-    conditions: {
-      heading: 'Campaign *conditions.*',
-      highlight: { value: ELEFIN_MIN_DEPOSIT, label: 'Minimum eligible deposit' },
-      items: [
-        'Deposit must be made into an ELEFIN account opened through MBL’s link. [[Confirm]]',
-        '[[Whether the deposit must be maintained, and for how long.]]',
-        '[[Eligible countries / regions.]]',
-        '[[Campaign start and end dates.]]',
-        'Benefits are subject to verification by ELEFIN and MBL and are not guaranteed.',
-      ],
-    },
-    claim: {
-      kind: 'telegram',
-      heading: 'How claiming *works.*',
-      intro: 'Claims for ELEFIN are handled personally by the MBL team on Telegram.',
-      steps: [
-        'Message MBL on Telegram using the button below.',
-        'Share your ELEFIN account ID and the email or mobile used to register. [[Confirm required details]]',
-        'If asked, share a screenshot of your deposit confirmation — hide any balances or personal data you don’t need to share.',
-        'We verify with ELEFIN and confirm your eligible benefits.',
-      ],
-    },
+    claim: { kind: 'none' },
     help: {
       heading: 'Need a little *assistance?*',
       intro: 'We help with account opening, benefits and community access.',
     },
-    faqs: [
-      {
-        q: 'How do I open an account?',
-        a: 'Use “Open ELEFIN account” to go to ELEFIN’s official registration page and complete its verification steps there.',
-      },
-      {
-        q: `Is a ${ELEFIN_MIN_DEPOSIT} deposit enough to qualify?`,
-        a: `The current campaign communicates a minimum deposit of ${ELEFIN_MIN_DEPOSIT}. Other conditions — such as how long the deposit must be maintained — are set in the campaign terms. Please read the conditions on this page before depositing.`,
-      },
-      {
-        q: 'How do I claim my benefits?',
-        a: 'Message MBL on Telegram with your ELEFIN account details. After verification, eligible benefits are issued under the campaign terms.',
-      },
-      {
-        q: 'How long does verification take?',
-        a: 'Our team aims to respond within 48 hours. Verification with ELEFIN may occasionally take longer.',
-      },
-      {
-        q: 'Where can I access the VIP community?',
-        a: 'Eligible members receive an invitation to the MBL VIP Club after their claim is verified.',
-      },
-      {
-        q: 'What if I haven’t received my benefits?',
-        a: 'Message us on WhatsApp or Telegram with your ELEFIN account ID and the date of your deposit. Never share passwords, OTPs or recovery phrases.',
-      },
-    ],
+    faqs: [],
     disclosures: [
-      'MBL has an affiliate arrangement with ELEFIN and may receive compensation when you register or deposit using links on this page.',
-      'ELEFIN is an international platform. [[ELEFIN’s regulatory status and jurisdiction — to be provided by the platform.]] It may not be regulated by Indian authorities, and Indian investor-protection mechanisms may not apply.',
+      'MBL has an affiliate arrangement with Elefin and may receive compensation when you register or deposit using links on this page.',
+      'Elefin is an international platform. It may not be regulated by Indian authorities, and Indian investor-protection mechanisms may not apply.',
       OVERSEAS,
       CRYPTO_RISK,
       'Trading gold, crypto and leveraged products carries a high risk of loss. Never trade with money you cannot afford to lose.',
       OFFER_TERMS,
       NOT_ADVICE,
     ],
-    mobileCta: 'Open ELEFIN account',
+    mobileCta: 'Open Elefin account',
   },
 
-  /* ───────────────────────────── SHARK EXCHANGE ───────────────────────────── */
+  /* ───────────────────────────── Shark Exchange ───────────────────────────── */
   {
     slug: 'shark-exchange',
-    name: 'SHARK EXCHANGE',
+    name: 'Shark Exchange',
     category: 'gold-crypto',
     motif: 'fins',
     seo: {
-      title: 'SHARK EXCHANGE × MBL — First-trade MBL benefits',
+      title: 'Shark Exchange × MBL — First-trade MBL benefits',
       description:
-        'Open your SHARK EXCHANGE account through Market Breakout Live, complete your first qualifying trade and claim your MBL benefits with a short form. Risk disclosures apply.',
+        'Open your Shark Exchange account through Market Breakout Live, complete your first qualifying trade and claim your MBL benefits with a short form. Risk disclosures apply.',
     },
     directory: {
       summary: 'First-trade benefits',
@@ -416,20 +457,15 @@ export const PARTNERS: Partner[] = [
     hero: {
       eyebrow: 'Gold & Crypto',
       headline: 'Make your *first move.*',
-      sub: 'Open your SHARK EXCHANGE account, complete your first trade and claim your MBL benefits.',
-      ctaLabel: 'Open SHARK EXCHANGE account',
+      sub: 'Open your Shark Exchange account, complete your first trade and claim your MBL benefits.',
+      ctaLabel: 'Open Shark Exchange account',
     },
     stepsHeading: 'Start your *exchange journey.*',
     steps: [
       {
         title: 'Open account',
-        body: 'Register and verify on the official page.',
+        body: 'Register and verify on Shark Exchange.',
         action: { kind: 'account', label: 'Open account' },
-      },
-      {
-        title: 'Complete your first trade',
-        body: 'Make a qualifying first trade. [[Minimum size and eligible pairs TBC.]]',
-        action: { kind: 'scroll', label: 'See trade details', target: 'offer' },
       },
       {
         title: 'Claim your benefits',
@@ -438,22 +474,16 @@ export const PARTNERS: Partner[] = [
       },
     ],
     offer: {
-      heading: 'The current *SHARK EXCHANGE × MBL* campaign',
-      intro: 'Benefits are issued after your first trade is verified.',
-      poster: { src: null, alt: 'SHARK EXCHANGE × MBL campaign poster', ratio: '4/5' },
-      details: [
-        { label: 'Benefit', value: '[[First-trade benefit — to be confirmed by SHARK EXCHANGE / MBL]]' },
-        { label: 'Qualifying trade', value: '[[Minimum size, eligible pairs, time window]]' },
-        { label: 'Validity', value: '[[Campaign start and end dates]]' },
-      ],
+      heading: 'The current *Shark Exchange × MBL* campaign',
+      poster: POSTERS['shark-exchange'],
+      layout: 'panel',
     },
     claim: {
       kind: 'form',
       formId: 'shark-claim',
       heading: 'Claim your *first-trade benefits.*',
-      intro: 'We only need your account identifiers — never passwords.',
       nextSteps: [
-        'We verify your first trade with SHARK EXCHANGE.',
+        'Your details get verified with Shark Exchange.',
         'Our team reviews your request within 48 hours.',
         'Eligible benefits are issued as per the campaign terms.',
       ],
@@ -462,42 +492,17 @@ export const PARTNERS: Partner[] = [
       heading: 'Need a little *assistance?*',
       intro: 'We help with account opening, benefits and community access.',
     },
-    faqs: [
-      {
-        q: 'How do I open an account?',
-        a: 'Use “Open SHARK EXCHANGE account” to go to the official registration page and complete verification there.',
-      },
-      {
-        q: 'What counts as a first trade?',
-        a: 'A qualifying first trade is defined by SHARK EXCHANGE’s campaign terms. [[Minimum size and eligible pairs — to be confirmed.]]',
-      },
-      {
-        q: 'How do I claim my benefits?',
-        a: 'After your first qualifying trade, submit the claim form on this page with your exchange account ID. Add a transaction reference if you have one — it helps us verify faster.',
-      },
-      {
-        q: 'How long does verification take?',
-        a: 'Our team reviews requests and gets back to you within 48 hours.',
-      },
-      {
-        q: 'Where can I access the VIP community?',
-        a: 'Join the free MBL Telegram community from any “Join Telegram” button. [[Client to confirm whether SHARK EXCHANGE users receive VIP club access.]]',
-      },
-      {
-        q: 'What if I haven’t received my benefits?',
-        a: 'If 48 hours have passed since you submitted the form, message us on WhatsApp with your name and exchange account ID. Never share passwords, OTPs, private keys or recovery phrases.',
-      },
-    ],
+    faqs: [],
     disclosures: [
-      'MBL has an affiliate arrangement with SHARK EXCHANGE and may receive compensation when you register or trade using links on this page.',
-      'SHARK EXCHANGE is an international platform. [[Regulatory status, registrations and jurisdiction — to be provided by the platform.]] It may not be regulated by Indian authorities, and Indian investor-protection mechanisms may not apply.',
+      'MBL has an affiliate arrangement with Shark Exchange and may receive compensation when you register or trade using links on this page.',
+      'Shark Exchange is registered with India’s Financial Intelligence Unit (FIU-IND). This is an anti-money-laundering registration; it is not an endorsement of the platform and does not provide investor protection.',
       CRYPTO_RISK,
       'Gains on virtual digital assets may be subject to tax in India. Consult a qualified tax adviser.',
       OVERSEAS,
       OFFER_TERMS,
       NOT_ADVICE,
     ],
-    mobileCta: 'Open SHARK EXCHANGE account',
+    mobileCta: 'Open Shark Exchange account',
   },
 ];
 
@@ -514,7 +519,7 @@ export const CATEGORIES: Record<CategoryId, { id: CategoryId; index: string; nam
     id: 'gold-crypto',
     index: '02',
     name: 'Gold & Crypto',
-    description: 'Discover international platforms and MBL MBL benefits.',
+    description: 'Discover international platforms and MBL benefits.',
     cta: 'Explore Gold & Crypto',
     tag: 'International',
   },

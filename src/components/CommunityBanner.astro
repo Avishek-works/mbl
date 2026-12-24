@@ -12,7 +12,7 @@ const { location = 'community_banner' } = Astro.props;
 
 <section class="section section--tight community" aria-labelledby="community-title">
   <div class="container">
-    <div class="community__card">
+    <div class="community__card" data-reveal>
       <div class="community__trend" aria-hidden="true"><TrendMotif /></div>
       <div class="community__inner">
         <h2 id="community-title" class="display-s">The market moves. <em>We move together.</em></h2>
@@ -30,14 +30,15 @@ const { location = 'community_banner' } = Astro.props;
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    padding: clamp(1.1rem, 3vw, 1.75rem);
+    padding: clamp(1.4rem, 4vw, 2.75rem);
     background: var(--c-ink-3);
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-left: 4px solid var(--c-gold);
+    border-radius: 10px;
   }
-  .community__trend { position: absolute; right: 0; top: 10%; bottom: 10%; width: min(60%, 560px); color: var(--c-green); opacity: 0.22; z-index: -1; -webkit-mask-image: linear-gradient(to left, #000 30%, transparent); mask-image: linear-gradient(to left, #000 30%, transparent); }
-  .community__inner { display: grid; gap: 0.5rem; justify-items: start; max-width: 36rem; }
-  .community__inner :global(.btn) { margin-top: 0.25rem; }
+  .community__trend { position: absolute; right: 0; top: 10%; bottom: 10%; width: min(60%, 560px); color: var(--c-gold); opacity: 0.35; z-index: -1; -webkit-mask-image: linear-gradient(to left, #000 30%, transparent); mask-image: linear-gradient(to left, #000 30%, transparent); }
+  .community__inner { display: grid; gap: 0.65rem; justify-items: start; max-width: 36rem; }
+  .community__inner :global(.btn) { margin-top: 0.6rem; }
   @media (max-width: 640px) {
     .community__inner :global(.btn) { width: 100%; white-space: normal; text-align: center; }
     .community__trend { width: 100%; opacity: 0.12; }

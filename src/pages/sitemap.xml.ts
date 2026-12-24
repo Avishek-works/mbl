@@ -9,7 +9,7 @@ export const GET: APIRoute = ({ site }) => {
   const routes: { path: string; priority: string; freq: string }[] = [
     { path: '', priority: '1.0', freq: 'daily' },
     ...PARTNERS.map((p) => ({ path: `/partners/${p.slug}`, priority: '0.9', freq: 'weekly' })),
-    { path: '/our-journey', priority: '0.7', freq: 'monthly' },
+    { path: '/offers', priority: '0.7', freq: 'weekly' },
     { path: '/contact', priority: '0.6', freq: 'monthly' },
     { path: '/disclosures', priority: '0.3', freq: 'yearly' },
     { path: '/privacy-policy', priority: '0.2', freq: 'yearly' },

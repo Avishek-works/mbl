@@ -79,16 +79,17 @@ if (cta.track) {
     padding: 0 var(--gutter);
     font-family: inherit;
     font-size: 0.9375rem;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.01em;
     text-decoration: none;
-    color: #171717;
-    background: none;
+    color: var(--c-on-gold);
+    background: linear-gradient(var(--c-gold-hover), var(--c-gold-hover)) no-repeat center / 0% 100%;
     border: 0;
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: background-size 0.45s var(--ease);
   }
-  .bottom-cta__btn:hover { background: rgb(0 0 0 / 0.07); }
-  .bottom-cta__btn:focus-visible { outline: 2px solid #171717; outline-offset: -4px; }
-  .bottom-cta__btn :global(svg) { width: 15px; height: 15px; }
+  .bottom-cta__btn:hover, .bottom-cta__btn:active { background-size: 100% 100%; }
+  .bottom-cta__btn:focus-visible { outline: 2px solid var(--c-on-gold); outline-offset: -4px; }
+  .bottom-cta__btn :global(svg) { width: 15px; height: 15px; transition: transform 0.3s var(--ease); }
+  .bottom-cta__btn:hover :global(svg) { transform: translate(3px, -3px); }
 </style>

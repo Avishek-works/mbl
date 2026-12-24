@@ -1,22 +1,23 @@
 ---
 /**
  * The most important section: a two-tab market selector.
- * Indian Markets → LEMONN, IND Money   ·   Gold & Crypto → ELEFIN, SHARK EXCHANGE.
+ * Indian Markets → Upstox, Lemonn, INDmoney   ·   Gold & Crypto → Elefin, Shark Exchange.
  * Without JavaScript both panels are simply stacked (progressive enhancement).
  */
 import { CATEGORIES, partnersIn, type CategoryId } from '../../config/partners';
 import BrandLogo from '../BrandLogo.astro';
 import { BRAND_LOGOS } from '../../config/brands';
 import Icon from '../Icon.astro';
+import PartnerMotif from '../PartnerMotif.astro';
 
 const cats: CategoryId[] = ['indian-markets', 'gold-crypto'];
 ---
 
 <section id="partners" class="section partners" aria-labelledby="partners-title" data-tabs>
   <div class="container">
-    <header class="partners__head">
-      <h2 id="partners-title" class="display-m">Explore Benefits</h2>
-      <p class="lead">Choose a market, then a brand to open an account and avail your MBL offer.</p>
+    <header class="partners__head" data-reveal>
+      <h2 id="partners-title" class="display-m">Free VIP Access</h2>
+      <p class="lead">Explore exclusive benefits for you</p>
     </header>
 
     <div class="tabs" role="tablist" aria-label="Market category">
@@ -24,7 +25,6 @@ const cats: CategoryId[] = ['indian-markets', 'gold-crypto'];
         cats.map((id, i) => (
           <button class="tab" role="tab" type="button" id={`tab-${id}`} aria-controls={`panel-${id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={id} data-track="partner_tab_click" data-track-category={id}>
             <span class="tab__name">{CATEGORIES[id].name}</span>
-            <span class="tab__sub">{partnersIn(id).map((p) => p.name).join(' · ')}</span>
           </button>
         ))
       }
@@ -34,9 +34,10 @@ const cats: CategoryId[] = ['indian-markets', 'gold-crypto'];
       cats.map((id, i) => (
         <div class="panel" role="tabpanel" id={`panel-${id}`} aria-labelledby={`tab-${id}`} data-panel={id} tabindex="0" hidden={i !== 0 ? true : undefined}>
           <span id={id} class="panel__anchor" aria-hidden="true"></span>
-          <ul class="brands" role="list">
-            {partnersIn(id).map((p) => (
-              <li class="brand-card">
+          <ul class="brands" role="list" style={`--n:${partnersIn(id).length}`} data-count={partnersIn(id).length}>
+            {partnersIn(id).map((p, n) => (
+              <li class="brand-card" data-glow data-reveal style={`--d:${n * 90}ms`}>
+                <span class="brand-card__motif" aria-hidden="true"><PartnerMotif kind={p.motif} /></span>
                 <div class="brand-card__id">
                   <BrandLogo slug={p.slug} h={48} />
                   <div class="brand-card__text">
@@ -64,9 +65,21 @@ const cats: CategoryId[] = ['indian-markets', 'gold-crypto'];
 
 <style>
   .partners { scroll-margin-top: var(--header-h); }
-  .partners__head { display: grid; gap: 0.4rem; margin-bottom: 1.1rem; }
+  .partners__head { display: grid; gap: 0.5rem; margin-bottom: 1.4rem; }
 
-  .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem; padding: 0.3rem; background: var(--c-ink-2); border: 1px solid var(--line); border-radius: 12px; }
+  .tabs { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0.3rem; background: var(--c-ink-3); border: 1px solid var(--line); border-radius: 10px; }
+  /* Gold plate slides to the selected tab */
+  .tabs::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0.3rem auto 0.3rem 0.3rem;
+    width: calc(50% - 0.3rem);
+    background: var(--c-gold);
+    border-radius: 7px;
+    transition: transform 0.4s var(--ease);
+  }
+  .tabs:has(.tab:last-child[aria-selected='true'])::before { transform: translateX(100%); }
   .tab {
     display: grid;
     gap: 0.1rem;
@@ -74,47 +87,75 @@ const cats: CategoryId[] = ['indian-markets', 'gold-crypto'];
     min-height: 52px;
     padding: 0.45rem 0.75rem;
     text-align: center;
-    color: var(--text-3);
+    color: var(--text-2);
     background: transparent;
     border: 1px solid transparent;
-    border-radius: 9px;
+    border-radius: 7px;
     cursor: pointer;
-    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+    transition: color 0.3s;
   }
-  .tab:hover { background: var(--c-ink-3); color: #fff; }
-  .tab[aria-selected='true'] { background: var(--c-ink-4); color: #fff; box-shadow: inset 0 -2px 0 var(--c-red); }
-  .tab__name { font-size: 0.95rem; font-weight: 600; line-height: 1.2; }
-  .tab__sub { font-size: 0.75rem; font-weight: 400; opacity: 0.85; }
-  @media (max-width: 600px) { .tab__sub { display: none; } .tab { min-height: 48px; } }
+  .tab:hover { color: var(--c-gold); }
+  .tab[aria-selected='true'] { color: var(--c-on-gold); }
+  .tab__name { font-size: 1rem; font-weight: 700; line-height: 1.2; }
+  @media (max-width: 600px) { .tab { min-height: 48px; } }
 
-  .panel { position: relative; margin-top: 0.85rem; }
+  .panel { position: relative; margin-top: 1rem; }
   .panel__anchor { position: absolute; top: -5rem; }
   .js .panel:not([hidden]) { animation: panel-in 0.28s var(--ease); }
   @keyframes panel-in { from { opacity: 0; transform: translateY(6px); } }
 
-  .brands { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+  .brands { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 0.85rem; }
   .brand-card {
     position: relative;
     display: grid;
     gap: 0.7rem;
     align-content: start;
-    padding: 1rem 1.1rem;
+    padding: clamp(1.2rem, 2.4vw, 1.75rem);
+    overflow: hidden;
     background: var(--c-ink-3);
     border: 1px solid var(--line);
-    border-radius: 12px;
-    transition: border-color 0.2s, background-color 0.2s;
+    border-radius: 10px;
+    transition: border-color 0.3s, transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
   }
-  .brand-card:hover { border-color: var(--line-2); background: #242424; }
+  .brand-card > * { position: relative; }
+  .brand-card > .brand-card__btn { position: static; } /* lets its ::after cover the whole card */
+  /* Each brand keeps its own line pattern */
+  .brand-card__motif {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 46%;
+    color: var(--c-gold);
+    opacity: 0.22;
+    -webkit-mask-image: linear-gradient(to left, #000 20%, transparent);
+            mask-image: linear-gradient(to left, #000 20%, transparent);
+    transition: opacity 0.4s, transform 0.7s var(--ease);
+  }
+  .brand-card > .brand-card__motif { position: absolute; }
+  .brand-card :global(.blogo img) { transition: transform 0.4s var(--ease); transform-origin: left center; }
+  .brand-card__btn :global(svg) { transition: transform 0.3s var(--ease); }
+  @media (hover: hover) {
+    .brand-card:hover { border-color: var(--c-gold); transform: translateY(-4px); box-shadow: 0 18px 30px -20px #000; }
+    .brand-card:hover .brand-card__motif { opacity: 0.5; transform: translateX(-10px); }
+    .brand-card:hover :global(.blogo img) { transform: scale(1.06); }
+    .brand-card:hover .brand-card__btn { background-size: 100% 100%; }
+    .brand-card .brand-card__btn:hover { transform: none; box-shadow: none; }
+    .brand-card:hover .brand-card__btn :global(svg) { transform: translateX(5px); }
+  }
+  .brand-card:active { border-color: var(--c-gold); }
+  .brand-card .brand-card__btn:active { transform: none; }
   .brand-card__id { display: flex; align-items: center; gap: 0.85rem; min-height: 44px; }
   .brand-card__text { display: grid; gap: 0.3rem; justify-items: start; min-width: 0; }
-  .brand-card__name { font-size: clamp(1.5rem, 1.35rem + 0.6vw, 1.75rem); font-weight: 600; letter-spacing: 0.01em; line-height: 1.1; }
-  .brand-card__sum { color: var(--text-2); font-size: 0.9375rem; }
-  .brand-card__btn { justify-self: start; }
+  .brand-card__name { font-size: clamp(1.5rem, 1.35rem + 0.6vw, 1.75rem); font-weight: 700; letter-spacing: 0; line-height: 1.1; color: var(--c-ivory); }
+  .brand-card__sum { color: var(--text-2); font-size: 1rem; }
+  .brand-card__btn { justify-self: start; margin-top: 0.35rem; }
   /* the whole card is clickable; the visible button is the clear call to action */
-  .brand-card__btn::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 12px; }
-  .brand-card__btn:focus-visible::after { outline: 2px solid var(--c-ivory); outline-offset: 2px; }
+  .brand-card__btn::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 10px; }
+  .brand-card__btn:focus-visible::after { outline: 2px solid var(--c-gold); outline-offset: -4px; }
 
 
+  @media (max-width: 960px) {
+    .brands[data-count='3'] { grid-template-columns: 1fr; }
+  }
   @media (max-width: 700px) {
     .brands { grid-template-columns: 1fr; gap: 0.65rem; }
   }

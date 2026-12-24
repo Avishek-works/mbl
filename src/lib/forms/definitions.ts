@@ -7,7 +7,7 @@
  * seed / recovery phrases or full card / bank numbers.
  */
 
-export type FormId = 'contact' | 'ind-claim' | 'shark-claim';
+export type FormId = 'contact' | 'ind-claim' | 'shark-claim' | 'upstox-claim';
 export type Rule = 'name' | 'indianMobile' | 'email' | 'accountId' | 'txRef' | 'text' | 'message';
 
 export interface FieldDef {
@@ -31,6 +31,8 @@ export interface FormDef {
   id: FormId;
   partner?: string;
   submitLabel: string;
+  /** API route that verifies this form instantly. Leave out to use /api/submit. */
+  endpoint?: string;
   fields: FieldDef[];
   success: { title: string; message: string };
 }
@@ -57,7 +59,7 @@ export const FORMS: Record<FormId, FormDef> = {
           { value: 'account', label: 'Account opening help' },
           { value: 'community', label: 'Telegram / VIP community' },
           { value: 'collab', label: 'Collaboration or media' },
-          { value: 'other', label: 'Something else' },
+          { value: 'other', label: 'Other' },
         ],
       },
       { name: 'message', label: 'Message', type: 'textarea', required: true, rule: 'message', maxLength: 2000, span: 'full' },
@@ -74,11 +76,11 @@ export const FORMS: Record<FormId, FormDef> = {
     partner: 'ind',
     submitLabel: 'Submit request',
     fields: [
-      { name: 'fullName', label: 'Full name', type: 'text', required: true, rule: 'name', autocomplete: 'name', maxLength: 80, hint: 'As per your IND Money account.', span: 'full' },
+      { name: 'fullName', label: 'Full name', type: 'text', required: true, rule: 'name', autocomplete: 'name', maxLength: 80, hint: 'As per your INDmoney account.', span: 'full' },
       { name: 'mobile', label: 'Mobile number', type: 'tel', required: true, rule: 'indianMobile', autocomplete: 'tel-national', inputmode: 'tel', placeholder: '10-digit mobile', maxLength: 16, span: 'half' },
       {
         name: 'registeredMobile',
-        label: 'Registered mobile (IND Money)',
+        label: 'Registered mobile (INDmoney)',
         type: 'tel',
         required: true,
         rule: 'indianMobile',
@@ -88,13 +90,42 @@ export const FORMS: Record<FormId, FormDef> = {
         span: 'half',
         copyFrom: { field: 'mobile', label: 'Same as above' },
       },
-      { name: 'accountId', label: 'IND Money client / account ID', type: 'text', rule: 'accountId', maxLength: 40, hint: 'Optional — in your IND Money app profile. [[Client to confirm if required.]]', span: 'full' },
-      { name: 'consent', label: CONSENT_CLAIM('IND Money'), type: 'checkbox', required: true, span: 'full' },
+      { name: 'accountId', label: 'INDmoney client / account ID', type: 'text', rule: 'accountId', maxLength: 40, hint: 'Optional — in your INDmoney app profile.', span: 'full' },
+      { name: 'consent', label: CONSENT_CLAIM('INDmoney'), type: 'checkbox', required: true, span: 'full' },
     ],
     success: {
       title: 'Request received!',
       message: 'Congratulations! Your request has been received. Our team will review it and get back to you within 48 hours.',
     },
+  },
+
+  // Checked at once against the brand's sheet (src/lib/upstox). Both identifiers are collected because the sheet's
+  // matching column is not known yet; the UPSTOX_SHEET_*_COLUMN settings decide which one is used.
+  'upstox-claim': {
+    id: 'upstox-claim',
+    partner: 'upstox',
+    submitLabel: 'Submit request',
+    endpoint: '/api/upstox-claim',
+    fields: [
+      { name: 'fullName', label: 'Full name', type: 'text', required: true, rule: 'name', autocomplete: 'name', maxLength: 80, hint: 'As per your Upstox account.', span: 'full' },
+      { name: 'mobile', label: 'Mobile number', type: 'tel', required: true, rule: 'indianMobile', autocomplete: 'tel-national', inputmode: 'tel', placeholder: '10-digit mobile', maxLength: 16, span: 'half' },
+      {
+        name: 'registeredMobile',
+        label: 'Registered mobile (Upstox)',
+        type: 'tel',
+        required: true,
+        rule: 'indianMobile',
+        inputmode: 'tel',
+        placeholder: '10-digit mobile',
+        maxLength: 16,
+        span: 'half',
+        copyFrom: { field: 'mobile', label: 'Same as above' },
+      },
+      { name: 'accountId', label: 'Upstox client / account ID', type: 'text', required: true, rule: 'accountId', maxLength: 40, hint: 'In your Upstox app profile. Enter it exactly as shown.', span: 'full' },
+      { name: 'consent', label: CONSENT_CLAIM('Upstox'), type: 'checkbox', required: true, span: 'full' },
+    ],
+    // Fallback only: the wording shown comes from the server's answer.
+    success: { title: 'Verification Successful!', message: 'Your details have been verified. You can now join the MBL VIP Trading Club.' },
   },
 
   'shark-claim': {
@@ -105,10 +136,10 @@ export const FORMS: Record<FormId, FormDef> = {
       { name: 'fullName', label: 'Full name', type: 'text', required: true, rule: 'name', autocomplete: 'name', maxLength: 80, span: 'full' },
       { name: 'mobile', label: 'Mobile number', type: 'tel', required: true, rule: 'indianMobile', autocomplete: 'tel-national', inputmode: 'tel', placeholder: '10-digit mobile', maxLength: 16, span: 'half' },
       { name: 'email', label: 'Email', type: 'email', required: true, rule: 'email', autocomplete: 'email', inputmode: 'email', maxLength: 254, span: 'half' },
-      { name: 'accountId', label: 'SHARK EXCHANGE account ID / UID', type: 'text', required: true, rule: 'accountId', maxLength: 40, hint: 'Shown in your exchange profile. This is an identifier — not a password.', span: 'full' },
+      { name: 'accountId', label: 'Shark Exchange account ID / UID', type: 'text', required: true, rule: 'accountId', maxLength: 40, hint: 'Shown in your exchange profile. This is an identifier — not a password.', span: 'full' },
       { name: 'txRef', label: 'Transaction / order reference', type: 'text', rule: 'txRef', maxLength: 100, hint: 'Optional — speeds up verification.', span: 'full' },
-      { name: 'firstTrade', label: 'I have completed my first qualifying trade on SHARK EXCHANGE.', type: 'checkbox', required: true, span: 'full' },
-      { name: 'consent', label: CONSENT_CLAIM('SHARK EXCHANGE'), type: 'checkbox', required: true, span: 'full' },
+      { name: 'firstTrade', label: 'I have completed my first qualifying trade on Shark Exchange.', type: 'checkbox', required: true, span: 'full' },
+      { name: 'consent', label: CONSENT_CLAIM('Shark Exchange'), type: 'checkbox', required: true, span: 'full' },
     ],
     success: {
       title: 'Request received!',
@@ -177,7 +208,7 @@ export function validateForm(id: FormId, raw: Record<string, unknown>): Validati
     }
     const v = typeof input === 'string' ? input.trim() : '';
     if (!v) {
-      if (f.required) errors[f.name] = `${f.type === 'select' ? 'Please choose' : 'Please enter'} ${f.label.toLowerCase()}.`;
+      if (f.required) errors[f.name] = `${f.type === 'select' ? 'Please choose' : 'Please enter'} ${f.label[0].toLowerCase()}${f.label.slice(1)}.`;
       values[f.name] = '';
       continue;
     }

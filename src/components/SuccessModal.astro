@@ -1,6 +1,7 @@
 ---
 import { LINKS } from '../config/links';
 import Cta from './Cta.astro';
+import Icon from './Icon.astro';
 ---
 
 <dialog class="modal success-modal" data-success-modal aria-labelledby="success-title" aria-describedby="success-message">
@@ -15,8 +16,9 @@ import Cta from './Cta.astro';
     <p id="success-message" class="success__msg" data-success-message></p>
     <p class="success__ref" data-success-ref hidden>Reference <strong class="num-tab" data-success-ref-value></strong></p>
     <div class="success__actions">
-      <button class="btn btn--ivory" type="button" data-modal-close>Done</button>
-      <Cta href={LINKS.telegram} variant="line" iconLeft="telegram" icon="arrow-up-right" pendingLabel="The Telegram community link" track="telegram_join_click" trackData={{ location: 'success_modal' }}>Join the community</Cta>
+      <a class="btn btn--primary" data-success-action data-track="vip_club_click" data-track-location="success_modal" target="_blank" rel="noopener noreferrer" hidden><Icon name="telegram" /><span></span></a>
+      <button class="btn btn--primary" type="button" data-modal-close>Done</button>
+      <span data-success-community><Cta href={LINKS.telegram} variant="line" iconLeft="telegram" icon="arrow-up-right" pendingLabel="The Telegram community link" track="telegram_join_click" trackData={{ location: 'success_modal' }}>Join the community</Cta></span>
     </div>
   </div>
 </dialog>
@@ -30,16 +32,16 @@ import Cta from './Cta.astro';
     padding: clamp(2.2rem, 6vw, 3.25rem) clamp(1.5rem, 5vw, 3rem);
     text-align: center;
     background:
-      radial-gradient(120% 80% at 50% 0%, rgb(22 163 106 / 0.14), transparent 60%),
+      radial-gradient(120% 80% at 50% 0%, rgb(241 188 31 / 0.1), transparent 60%),
       var(--c-ink-2);
     border: 1px solid var(--line-2);
-    border-top: 3px solid var(--c-green);
+    border-top: 3px solid var(--c-gold);
     border-radius: 14px;
   }
   .success__mark { width: 92px; height: 92px; margin-bottom: 0.5rem; overflow: visible; }
-  .success__ring { fill: none; stroke: var(--c-green); stroke-width: 1.2; stroke-dasharray: 1; stroke-dashoffset: 1; transform: rotate(-90deg); transform-origin: center; }
-  .success__tick { fill: none; stroke: #2fcf8f; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-  .success__spark { fill: none; stroke: var(--c-green); stroke-width: 1.2; stroke-linecap: round; opacity: 0; }
+  .success__ring { fill: none; stroke: var(--c-gold); stroke-width: 1.2; stroke-dasharray: 1; stroke-dashoffset: 1; transform: rotate(-90deg); transform-origin: center; }
+  .success__tick { fill: none; stroke: var(--c-gold); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .success__spark { fill: none; stroke: var(--c-gold); stroke-width: 1.2; stroke-linecap: round; opacity: 0; }
   .success-modal[open] .success__ring { animation: draw 0.9s var(--ease) 0.1s forwards; }
   .success-modal[open] .success__tick { animation: draw 0.55s var(--ease) 0.75s forwards; }
   .success-modal[open] .success__spark { animation: spark 0.9s var(--ease) 1.1s forwards; }

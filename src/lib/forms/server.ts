@@ -76,7 +76,7 @@ export function hashIp(ip: string): string {
 }
 
 export function makeReference(formId: string): string {
-  const prefix = formId === 'ind-claim' ? 'IND' : formId === 'shark-claim' ? 'SHK' : 'MSG';
+  const prefix = formId === 'ind-claim' ? 'IND' : formId === 'shark-claim' ? 'SHK' : formId === 'upstox-claim' ? 'UPX' : 'MSG';
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const bytes = randomBytes(6);
   let code = '';
@@ -106,6 +106,8 @@ export async function verifyTurnstile(token: unknown, ip: string): Promise<boole
 
 export interface SubmissionRecord {
   reference: string;
+  /** Stays the same when a visitor retries, so storage can skip duplicates. */
+  submissionId: string | null;
   formId: string;
   partner: string | null;
   submittedAt: string;
@@ -119,10 +121,29 @@ async function fileDriver(rec: SubmissionRecord) {
   await appendFile(path.join(dir, `${rec.formId}.jsonl`), `${JSON.stringify(rec)}\n`, { encoding: 'utf8', mode: 0o600 });
 }
 
-async function webhookDriver(rec: SubmissionRecord) {
+/**
+ * Google Apps Script (integrations/google-sheets/Code.gs) differs from other webhooks:
+ * it cannot read request headers, so the secret goes in the body, and it answers
+ * HTTP 200 even when it fails, so only an explicit `ok: true` counts as saved.
+ */
+async function googleSheetsWebhook(url: string, secret: string, rec: SubmissionRecord): Promise<string> {
+  const { meta, ...data } = rec;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ...data, page: meta.page, secret }),
+    signal: AbortSignal.timeout(20_000),
+  });
+  const reply = (await res.json().catch(() => null)) as { ok?: boolean; reference?: string; error?: string } | null;
+  if (!res.ok || reply?.ok !== true) throw new Error(`Google Sheets: ${reply?.error ?? `unexpected reply (HTTP ${res.status})`}`);
+  return reply.reference || rec.reference;
+}
+
+async function webhookDriver(rec: SubmissionRecord): Promise<string> {
   const url = env('SUBMISSIONS_WEBHOOK_URL');
   if (!url) throw new Error('SUBMISSIONS_WEBHOOK_URL is not set');
   const token = env('SUBMISSIONS_WEBHOOK_SECRET');
+  if (new URL(url).hostname === 'script.google.com') return googleSheetsWebhook(url, token, rec);
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
@@ -130,15 +151,20 @@ async function webhookDriver(rec: SubmissionRecord) {
     signal: AbortSignal.timeout(8000),
   });
   if (!res.ok) throw new Error(`Webhook responded ${res.status}`);
+  return rec.reference;
 }
 
-/** Persists a submission. Throws if storage fails — the API then reports an error (never a false success). */
-export async function storeSubmission(rec: SubmissionRecord) {
+/**
+ * Persists a submission and returns its reference (the original one if a retry was already saved).
+ * Throws if storage fails — the API then reports an error (never a false success).
+ */
+export async function storeSubmission(rec: SubmissionRecord): Promise<string> {
   const driver = env('SUBMISSIONS_DRIVER', 'file');
   if (driver === 'webhook') return webhookDriver(rec);
   if (driver === 'file+webhook') {
     await fileDriver(rec);
     return webhookDriver(rec);
   }
-  return fileDriver(rec);
+  await fileDriver(rec);
+  return rec.reference;
 }

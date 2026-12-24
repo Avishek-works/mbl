@@ -21,11 +21,11 @@ export const LINKS = {
   telegram: 'https://t.me/addlist/P5KUfoiTKA44MDI9' as LinkValue,
   /** MBL public Telegram channel. */
   telegramChannel: 'https://t.me/marketbreakoutlive' as LinkValue,
-  /** Pro Intraday Course (LEMONN clients). */
+  /** Pro Intraday Course (Lemonn clients). */
   proCourse: 'https://mbl-trading-course.vercel.app/' as LinkValue,
   /** TODO(client): VIP Trading Club destination (Telegram group / bot / form). */
   vipClub: 'https://mbl-trading-club.vercel.app/' as LinkValue,
-  /** TODO(client): Telegram handle or bot used to claim ELEFIN benefits (may equal `telegram`). */
+  /** TODO(client): Telegram handle or bot used to claim Elefin benefits (may equal `telegram`). */
   telegramClaims: 'https://t.me/MBLGoldBot' as LinkValue,
 
   /** Other socials — shown only once a real URL is supplied. */
@@ -49,6 +49,7 @@ export const WHATSAPP = {
  * TODO(client): supply every value below.
  */
 export const PARTNER_LINKS: Record<string, { accountOpen: LinkValue; terms: LinkValue; website: LinkValue }> = {
+  upstox: { accountOpen: 'https://infperf.onelink.me/1W2f/98nws57q', terms: null, website: null },
   lemonn: { accountOpen: 'https://lemonn.co.in/affiliate-deeplink?data=um2yb4', terms: null, website: null },
   ind: { accountOpen: 'https://indmoney.onelink.me/RmHC/8hntpyma', terms: null, website: null },
   elefin: { accountOpen: 'https://partners.elefin.com/go/mbl', terms: null, website: null },

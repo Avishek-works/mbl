@@ -65,7 +65,17 @@ function paint() {
       // Before the first answer keep a neutral placeholder; afterwards hide assets with no real value.
       node.hidden = !has && answered;
       if (!has) return;
-      node.querySelector('[data-price]')!.textContent = formatPrice(q!.price, sym.dp, sym.currency);
+      const priceEl = node.querySelector<HTMLElement>('[data-price]')!;
+      const priceText = formatPrice(q!.price, sym.dp, sym.currency);
+      // Brief green / red flash when a price really moves (never on first fill)
+      delete node.dataset.tick;
+      const before = Number(node.dataset.last);
+      if (node.dataset.last && priceEl.textContent !== priceText) {
+        void node.offsetWidth; // restart the animation
+        node.dataset.tick = q!.price! > before ? 'up' : 'down';
+      }
+      node.dataset.last = String(q!.price);
+      priceEl.textContent = priceText;
       const chg = node.querySelector<HTMLElement>('[data-chg]')!;
       chg.hidden = q!.changePct == null;
       if (q!.changePct != null) node.querySelector('[data-pct]')!.textContent = formatPct(q!.changePct);

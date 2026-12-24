@@ -33,7 +33,7 @@ const ld = [
     ],
     Astro.site,
   ),
-  faqLd(p.faqs.map((f) => ({ q: plain(f.q), a: plain(f.a) }))),
+  ...(p.faqs.length ? [faqLd(p.faqs.map((f) => ({ q: plain(f.q), a: plain(f.a) })))] : []),
 ];
 const bar = resolveAction(p, { kind: 'account', label: 'Open account' }, 'bottom_bar');
 ---
@@ -50,13 +50,8 @@ const bar = resolveAction(p, { kind: 'account', label: 'Open account' }, 'bottom
 >
   <PartnerHero partner={p} />
   <StepJourney partner={p} />
-  <OfferSection partner={p} />
+  {p.offer.poster && <OfferSection partner={p} />}
   <ClaimSection partner={p} />
-  <HelpSection faqs={p.faqs} partnerSlug={p.slug} />
-  <Disclosures partner={p} />
+  {p.faqs.length > 0 && <HelpSection faqs={p.faqs} partnerSlug={p.slug} />}
+  {p.disclosures.length > 0 && <Disclosures partner={p} />}
 </BaseLayout>
-
-<style is:global>
-  .partner--indian-markets { --p-accent: var(--c-red); }
-  .partner--gold-crypto { --p-accent: var(--c-green); }
-</style>

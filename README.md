@@ -2,7 +2,7 @@
 
 This is a working prototype of the MBL website (round 3: simplified, mobile-first, trading-inspired). It has 6 core pages and 3 legal pages.
 The forms, campaign status, market strip and analytics events all work.
-Every placeholder is visible on screen and listed below.
+No placeholder text is shown to visitors; open items for the client are listed below.
 
 ---
 
@@ -17,6 +17,7 @@ npm run build          # build → dist/
 
 | Script | Purpose |
 |---|---|
+| `npm run posters` | Make the responsive web copies of the brand posters (`poster-originals/` → `public/posters/`). Resizes only, never crops |
 | `npm run og` | Regenerate the social sharing images and app icons in `/public` |
 | `node scripts/qa.mjs [url] [--full]` | Screenshots every page at 6 viewport sizes (1440, 1280, 820, 430, 390, 360). Reports console errors, horizontal overflow, broken links, heading order and missing alt text |
 | `node scripts/e2e.mjs [url]` | End-to-end tests: form validation, server-confirmed success, storage, double-submit, seed-phrase block, error state, empty offers state, mobile menu, media lightbox |
@@ -37,9 +38,10 @@ The only runtime dependencies are Astro and the self-hosted fonts.
 | What | File |
 |---|---|
 | **All links**: YouTube, Telegram, VIP club, WhatsApp number, email, socials, partner account-opening, terms and website URLs | `src/config/links.ts` |
-| Partner page content: headlines, steps, offer details, benefits, conditions, FAQs, disclosures | `src/config/partners.ts` |
-| ELEFIN minimum deposit (one constant, updates everywhere) | `ELEFIN_MIN_DEPOSIT` in `src/config/partners.ts` |
-| Offers and giveaways (live, upcoming and completed, run by dates) | `src/data/campaigns.ts` |
+| Partner page content: headlines, steps, info cards, FAQs, disclosures | `src/config/partners.ts` |
+| Elefin minimum deposit (one constant, updates everywhere) | `ELEFIN_MIN_DEPOSIT` in `src/config/partners.ts` |
+| Global disclaimer (exact client wording) and Risk Disclosure points | `src/config/legal.ts` |
+| Contests and giveaways (live, upcoming and completed, run by dates) | `src/data/campaigns.ts` |
 | Highlights gallery: previous giveaways, winners, videos, events | `src/data/highlights.ts` |
 | Founder bios, photos and quotes | `src/config/founders.ts` |
 | Story chapters and pillars | `src/data/story.ts` |
@@ -47,22 +49,23 @@ The only runtime dependencies are Astro and the self-hosted fonts.
 | Market strip symbols, market hours, exchange holidays | `src/config/market.ts` |
 | Form fields and validation (shared by browser and server) | `src/lib/forms/definitions.ts` |
 
-**Formatting in content strings:** `*word*` sets the word in red (use sparingly).
-`[[text]]` marks a placeholder and shows a visible **TBC** tag.
-Set `showDraftMarkers: false` in `src/config/site.ts` once all content is final.
+**Theme:** all colours are tokens at the top of `src/styles/global.css`. Gold is for CTAs, active states and highlights; green and red are only for market movement, plus red for live indicators and form errors. Each brand page stages its poster differently: `offer.layout` in `src/config/partners.ts`.
+
+**Formatting in content strings:** `*word*` sets the word in MBL gold (use sparingly).
+`[[text]]` marks a draft placeholder. Do not publish pages that contain one (`showDraftMarkers` in `src/config/site.ts` styles them while reviewing).
 
 **Images:** put files in `/public/images/…` and reference them as `/images/…`.
 
 | Image | Size |
 |---|---|
-| Campaign posters | 1080×1350 (4:5), or 16:9 for IND |
+| Brand posters | Any ratio; shown whole. Put the file in `poster-originals/`, run `npm run posters`, register it (with alt text) in `src/config/posters.ts` |
 
 ### Campaign rules
 Status is worked out automatically from `status`, `startDate` and `endDate`.
 The visitor's browser checks it again, so an expired campaign disappears without a rebuild.
-The homepage shows **one** featured item: a live offer first, then an upcoming one, then the latest ended one. With none at all it shows an empty state and a Join Telegram button. The `/offers` page lists current, upcoming and previous campaigns plus the photo/video highlights. Every card carries a LIVE / UPCOMING / ENDED label that the browser re-checks against the dates.
+The homepage shows the "Contest & Giveaways" section only while a contest is live; otherwise the whole section is hidden. The `/offers` page lists live, upcoming and previous contests, or "No Live Contests", plus photo/video highlights once `src/data/highlights.ts` has entries. Every card carries a LIVE / UPCOMING / ENDED label that the browser re-checks against the dates.
 
-To preview the empty state, add `?offers=empty` to `/` or `/offers`.
+To preview the state with nothing live, add `?offers=empty` to `/` or `/offers`.
 
 ---
 
@@ -70,21 +73,21 @@ To preview the empty state, add `?offers=empty` to `/` or `/offers`.
 
 | Page | URL | Highlights |
 |---|---|---|
-| Home | `/` | Compact offer strip with one button → NIFTY market strip → **choose your market** (two tabs: Indian Markets → LEMONN, IND · Gold & Crypto → ELEFIN, SHARK EXCHANGE) → one featured offer + "View all offers" → Watch Live → community → help channels. About / Our Journey / The Long Game / Highlights archive are removed. |
-| Offers & Giveaways | `/offers` | Current offers, upcoming, previous giveaways (status re-checked in the browser), photos and videos gallery, empty state |
-| Contact | `/contact` | Contact options (WhatsApp, email, Telegram, YouTube), partner help links, full contact form |
-| All partner pages | | One dark theme; compact hero; 3 short steps; poster + offer details + benefits + conditions grouped; claim form; WhatsApp-led help with collapsed FAQs; full disclosures |
-| LEMONN | `/partners/lemonn` | 3 steps: account → offers → VIP club; poster area; help and FAQ |
-| IND | `/partners/ind` | 3 steps: account → claim benefits (**claim form**, server-validated, success modal) → join the community |
-| ELEFIN | `/partners/elefin` | **Campaign conditions with the US$50 minimum deposit**; benefits; guided **Telegram claim** |
-| SHARK EXCHANGE | `/partners/shark-exchange` | First-trade journey; **manual claim form** that blocks seed and recovery phrases |
-| Legal | `/privacy-policy`, `/terms-and-conditions`, `/disclosures` | Draft templates, clearly marked for legal review |
+| Home | `/` | Hero (no button) → market strip → **Free VIP Access** (two tabs: Indian Markets → Upstox, Lemonn, IND · Gold & Crypto → Elefin, Shark Exchange) → Contest & Giveaways (only while live) → Watch Live → community → Need Help? Contact Us (opens WhatsApp). About / Our Journey / The Long Game / Highlights archive are removed. |
+| Contest & Giveaways | `/offers` | Live, upcoming and previous contests (status re-checked in the browser), or "No Live Contests" |
+| Contact | `/contact` | Compact contact options (WhatsApp, Telegram, YouTube), full contact form |
+| All partner pages | | One dark theme; compact hero; short steps; poster; then only the sections listed per brand below |
+| Lemonn | `/partners/lemonn` | 3 steps: account → first F&O trade → course and VIP Club buttons; MRR note; poster; FAQ; no brand-specific disclosure |
+| IND | `/partners/ind` | 3 steps: account → first F&O trade → **claim form** (server-validated, success modal); MRR note; poster; FAQ; disclosure |
+| Elefin | `/partners/elefin` | 3 steps: account → US$50 minimum deposit → **@MBLGoldBot**; poster with Partner Change Process and Campaign Conditions cards; disclosure |
+| Shark Exchange | `/partners/shark-exchange` | 2 steps: account → claim; poster; **manual claim form** that blocks seed and recovery phrases; disclosure |
+| Legal | `/privacy-policy`, `/terms-and-conditions`, `/disclosures` | Still need legal review (the on-page draft notice was removed at the client's request) |
 | 404 | any unknown URL | Branded page |
 
 Every page also has:
-- a compact header (Home · Offers & Giveaways · Indian Markets · Gold & Crypto · Watch Live · Contact) and a simple mobile drawer
+- a compact header (Home · Contest & Giveaways · Indian Markets · Gold & Crypto · Watch Live · Contact) and a simple mobile drawer
 - the LIVE / YouTube pill
-- a **fixed bottom CTA** ("AVAIL OFFERS ↗" on the homepage and Offers page, "Open <brand> account ↗" on partner pages) — a full-width bar on mobile, a small pill on desktop; it hides while a form field is focused
+- a **fixed bottom CTA** ("Get Free VIP Access ↗" on the homepage, "Avail offers ↗" on the Offers page, "Open <brand> account ↗" on partner pages) — a full-width bar on mobile, a small pill on desktop; it hides while a form field is focused
 - the WhatsApp floating button, which sits at the right end of the bottom bar
 - the footer, with the risk disclaimer and partner disclosure
 
@@ -97,7 +100,7 @@ Every page also has:
 - **Forms** (`POST /api/submit`) are validated on both the browser and the server. Spam protection has 4 layers: a hidden honeypot field, a signed time token, rate limiting and same-origin checks. Duplicate clicks are ignored. Success is shown **only after the server confirms the data was stored**. Every request gets a reference number such as `MBL-IND-XXXXXX`.
 - **Storage** has two options:
   - `file` (the default) appends to `.data/submissions/*.jsonl`. This file is outside the public site and excluded from git.
-  - `webhook` POSTs JSON to your CRM, Google Apps Script, Zapier, n8n and similar tools.
+  - `webhook` POSTs JSON to Google Sheets (see "Google Sheets setup" below), or to your CRM, Zapier, n8n and similar tools.
   - Choose with `SUBMISSIONS_DRIVER`. IP addresses are stored only as hashes.
 - **Market strip** (`GET /api/market`) uses a swappable adapter. It shows open / pre-open / closed status in IST, a last-updated timestamp, refreshes every 60 s while the market is open, and pauses when the tab is hidden.
 - **Analytics** sends each event to `dataLayer`, so it works with Google Tag Manager, and to GA4 when `PUBLIC_GA4_ID` is set. A consent banner appears only when GA4 is on. Events tracked:
@@ -115,12 +118,51 @@ Every page also has:
   - structured data: Organization, WebSite, BreadcrumbList, FAQPage, AboutPage and Person
   - `sitemap.xml`, `robots.txt` (which blocks `/api/`), clean URLs, semantic headings and alt text
 
+### Google Sheets setup
+Each form writes to its own tab: `Upstox`, `INDmoney`, `Shark Exchange` and `Contact`. The script is `integrations/google-sheets/Code.gs`.
+
+1. Open the sheet with the Google account that should own the integration. Go to **Extensions → Apps Script**, replace the sample code with `Code.gs` and save.
+2. **Project Settings → Script properties:** add `WEBHOOK_SECRET` with a long random value.
+3. In the editor, run `setup` once and approve access. The four tabs appear.
+4. **Deploy → New deployment → Web app.** Execute as **Me**, access **Anyone**. Copy the URL ending in `/exec`. This opens only the script to the internet, not the sheet.
+5. Set `SUBMISSIONS_DRIVER=webhook`, `SUBMISSIONS_WEBHOOK_URL` (the `/exec` URL) and `SUBMISSIONS_WEBHOOK_SECRET` (the same secret) in Vercel, then redeploy.
+6. Share the sheet only with people who handle requests: it holds personal data.
+
+`Status` and `Notes` are for the team; the website never fills them. Columns can be reordered and added, but do not rename the tabs or the script's headers. When form fields change in `definitions.ts`, update `TABS` in `Code.gs` too, then use **Deploy → Manage deployments → Edit → New version** (this keeps the URL).
+
+### Upstox verification
+The Upstox form is checked at once (`POST /api/upstox-claim`, code in `src/lib/upstox/`). Until it is configured, visitors see "Verification Temporarily Unavailable".
+
+| Sheet says | Visitor sees | Invite link |
+|---|---|---|
+| TRUE | Verification Successful + **Join VIP Club** | One per account, single use, 48 h |
+| FALSE, blank or no record, first time | Verification Pending, try again after 24 h | None |
+| The same, 24 h later | Verification Not Completed, try again after another 24 h | None |
+| Stale, empty, unreachable, renamed column, other value | Verification Temporarily Unavailable (not counted as an attempt) | None |
+
+An account that already has a link gets the same link again. After it expires no second one is made: create one by hand in Telegram if the request is genuine.
+
+**Setup** (variables are described in `.env.example`)
+1. **Google:** in a Google Cloud project, enable the *Google Sheets API* and *Google Drive API*, create a service account and a JSON key. Share the sheet with the service account's email as **Viewer**; keep general access "Restricted".
+2. **Sheet:** keep one fixed file, tab and header names, and replace the rows daily. Freshness uses the file's modified time, which any edit resets. For a stricter check, put the update date and time in a cell and set `UPSTOX_SHEET_UPDATED_CELL` (spreadsheet time zone must be India).
+3. **Telegram:** add the bot to the existing VIP group as an admin with the right to invite users.
+4. **Redis:** add Upstash Redis from the Vercel Marketplace. It holds claim records, the 24-hour clock, rate limits and the audit log. Turn eviction off.
+5. Add the `Upstox` tab by updating `Code.gs` (see above), so the team keeps a copy of each request.
+6. **Live check** on a preview deployment with `UPSTOX_VERIFICATION_ENABLED=true`: submit a TRUE account and join with the link, submit it again (same link), submit a FALSE and an unknown account (no link). Only then enable it in production.
+
+**Records** in Redis: `mbl:upstox:claim:*` (one per account) and `mbl:upstox:audit` (last 20,000 events). Vercel logs show the same events as `[upstox]` lines with account details masked.
+
+**Tests:** `npm run build && npm run test:upstox` runs every case above against stand-ins for Google, Telegram and Redis.
+
+**Poster:** save it as `poster-originals/upstox.png`, run `npm run posters`, then fill in `upstox` in `src/config/posters.ts`. The poster section appears by itself.
+
 ### Need keys or credentials (see `.env.example`)
 | Variable | Purpose |
 |---|---|
 | `PUBLIC_SITE_URL` | **Required before launch.** Canonical URLs, sitemap and social image URLs currently use a placeholder domain. |
 | `FORM_SECRET` | A long random string. Signs the anti-spam tokens. |
 | `SUBMISSIONS_DRIVER`, `SUBMISSIONS_WEBHOOK_URL`, `SUBMISSIONS_WEBHOOK_SECRET` | Where form submissions go in production. |
+| `UPSTOX_*`, `UPSTASH_REDIS_REST_*` | Upstox claim verification; see above. |
 | `INDIA_PROVIDER`, `MARKET_FEED_URL`, `MARKET_FEED_TOKEN`, `TWELVEDATA_API_KEY` | Live ticker: crypto is connected (Binance, no key); gold needs a Twelve Data key; Indian indices need a licensed vendor. No demo data — unconfigured tiles say so. See `MARKET-DATA.md`. |
 | `PUBLIC_GA4_ID` | Google Analytics 4. |
 | `PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile spam check. Optional but recommended. |
@@ -133,7 +175,7 @@ Every page also has:
 **Links.** These currently show a "coming soon" notice when clicked:
 - Telegram community
 - VIP Trading Club
-- Telegram claims handle (ELEFIN)
+- Telegram claims handle (Elefin)
 - WhatsApp number
 - Support email
 - For each of the 4 partners: account-opening URL, campaign terms URL and website
@@ -148,15 +190,15 @@ Every page also has:
 - Highlights: previous giveaway posters, winner photos (with consent), videos and event photos
 - A YouTube thumbnail for the On Air screen
 
-**Copy and facts** (shown with **TBC** tags):
+**Copy and facts** (not shown on the site until supplied):
 - Founder bios, focus areas and quotes
 - The Investographer chapter and its wording
 - When MBL launched
 - The live session schedule
 - Offer details, eligibility and validity for each partner
 - IND benefits
-- ELEFIN: whether the deposit must be maintained, eligible regions and dates
-- SHARK EXCHANGE: what counts as a qualifying first trade
+- Elefin: whether the deposit must be maintained, eligible regions and dates
+- Shark Exchange: what counts as a qualifying first trade
 - Whether VIP club access needs an account opened through MBL
 - Support hours
 - NSE/BSE holiday list in `src/config/market.ts`
@@ -181,16 +223,17 @@ Every page also has:
 
 **Built-in safeguards already in place:**
 - No guaranteed-return wording, fabricated testimonials, fake countdowns or invented figures
-- Affiliate disclosure on every partner page and in the footer
+- The global disclaimer on every page, repeated inside the Risk Disclosure dropdown
+- Affiliate disclosure in the footer of every page and on the IND, Elefin and Shark Exchange pages
 - ASCI's crypto/VDA disclaimer wording on the crypto pages
-- The SEBI "subject to market risks" line on the Indian partner pages
+- The SEBI "subject to market risks" line on the IND page and in the Risk Disclosure dropdown (removed from the Lemonn page body at the client's request)
 - FEMA/LRS and RBI Alert List notes for overseas platforms
 - Benefits always described as "subject to verification and partner terms"
 - No form asks for passwords, OTPs, PINs or recovery phrases
 
 **Still to confirm:**
-- MBL's **regulatory registration status**, if any. Every "not investment advice" line has a TBC marker.
+- MBL is stated to be **not registered with SEBI** (client wording). Counsel should confirm what that allows MBL to publish.
 - **SEBI rules on association between SEBI-registered firms (e.g. brokers) and unregistered finfluencers.** Partnerships with Indian brokers, affiliate payouts and any market commentary must be checked by counsel against SEBI's current circulars before launch.
 - Each partner's regulatory and registration details, and whether each international platform may legally be promoted to Indian residents.
-- Final wording of the Privacy Policy (DPDP Act 2023), Terms, Disclosures and giveaway rules.
+- Final wording of the Privacy Policy (DPDP Act 2023), Terms, Disclosures and giveaway rules. Missing: legal entity name and address, grievance officer, form-storage providers, retention periods, governing law, "last updated" dates.
 - Consent from any giveaway winner whose name or photo is published.

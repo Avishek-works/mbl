@@ -15,7 +15,8 @@ export default defineConfig({
   // API routes (forms, market data) opt out with `export const prerender = false`
   // and are served as Vercel serverless functions.
   output: 'static',
-  adapter: vercel(),
+  // Google Sheets can take several seconds to confirm a form submission.
+  adapter: vercel({ maxDuration: 30 }),
   trailingSlash: 'never',
   build: { format: 'file' },
   compressHTML: true,

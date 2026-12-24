@@ -1,7 +1,7 @@
 ---
 /**
  * Page-level market backdrop: a few thin, slowly drifting price lines and a sparse row of
- * red/green candles that keep "re-pricing" (bodies stretch and shrink). Decorative only —
+ * gold/grey candles that keep "re-pricing" (bodies stretch and shrink). Decorative only —
  * NOT market data. Fixed behind all content (z-index -1), low contrast, transform-only
  * animation, frozen when reduced motion is on. Opaque sections simply cover it, so it shows
  * through the open areas of the page only.
@@ -66,14 +66,14 @@ const candles = Array.from({ length: 16 }, (_, i) => {
   .mfield svg { width: 100%; height: 100%; max-width: none; }
   .mfield__run { animation: mf-run 90s linear infinite; will-change: transform; }
   .mfield__line { fill: none; stroke-width: 1.2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-  .mfield__line--a { stroke: var(--c-green); opacity: 0.16; }
-  .mfield__line--b { stroke: var(--c-red); opacity: 0.11; }
+  .mfield__line--a { stroke: var(--c-gold); opacity: 0.16; }
+  .mfield__line--b { stroke: var(--c-light); opacity: 0.08; }
   @keyframes mf-run { to { transform: translateX(-1440px); } }
 
   .mc { animation: mf-tick var(--t) ease-in-out var(--d) infinite alternate; transform-box: fill-box; transform-origin: center; }
   .mc line { stroke-width: 1; vector-effect: non-scaling-stroke; }
-  .mc--up line { stroke: var(--c-green); } .mc--up rect { fill: var(--c-green); }
-  .mc--down line { stroke: var(--c-red); } .mc--down rect { fill: var(--c-red); }
+  .mc--up line { stroke: var(--c-gold); } .mc--up rect { fill: var(--c-gold); }
+  .mc--down line { stroke: var(--c-muted); } .mc--down rect { fill: var(--c-muted); }
   .mfield__candles { opacity: 0.09; }
   @keyframes mf-tick {
     0% { transform: translateY(0) scaleY(1); }

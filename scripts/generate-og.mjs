@@ -15,29 +15,30 @@ const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Progra
 const css = `
 @font-face{font-family:'MR';src:url('${font('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2')}');font-weight:200 800}
 *{margin:0;box-sizing:border-box}
-body{width:1200px;height:630px;background:#101010;color:#F5F5F5;font-family:MR;overflow:hidden;position:relative}
+body{width:1200px;height:630px;background:#0D0D0D;color:#F0F0EE;font-family:MR;overflow:hidden;position:relative}
 .grid{position:absolute;inset:0;background-image:linear-gradient(to right,rgba(245,245,245,.05) 1px,transparent 1px);background-size:200px 100%}
 .glow{position:absolute;inset:0;background:radial-gradient(50% 70% at 85% 20%,var(--g),transparent 70%)}
-.top{position:absolute;left:72px;top:64px;display:flex;align-items:center;gap:16px}
+.top{position:absolute;left:72px;top:52px;display:flex;align-items:center;gap:16px}
 .name{font-family:MR;font-weight:800;font-size:30px}
-.live{font-family:MR;font-weight:700;font-size:13px;letter-spacing:.25em;color:#A5A5A5}
-.eyebrow{position:absolute;left:72px;top:200px;font-family:MR;font-weight:700;font-size:24px;letter-spacing:.02em;color:#A5A5A5}
+.live{font-family:MR;font-weight:700;font-size:13px;letter-spacing:.25em;color:#CCCCCC}
+.eyebrow{position:absolute;left:72px;top:200px;font-family:MR;font-weight:700;font-size:24px;letter-spacing:.02em;color:#CCCCCC}
 h1{position:absolute;left:72px;top:236px;width:900px;font-family:MR;font-weight:800;font-weight:500;font-size:80px;line-height:1.05;letter-spacing:-.025em}
-h1 em{color:#EE5A61;font-style:normal}
-.foot{position:absolute;left:72px;right:72px;bottom:60px;display:flex;justify-content:space-between;font-family:MR;font-weight:700;font-size:20px;letter-spacing:.02em;color:#A5A5A5;border-top:1px solid rgba(241,240,236,.15);padding-top:18px}
+h1 em{color:#F1BC1F;font-style:normal}
+.foot{position:absolute;left:72px;right:72px;bottom:60px;display:flex;justify-content:space-between;font-family:MR;font-weight:700;font-size:20px;letter-spacing:.02em;color:#CCCCCC;border-top:1px solid rgba(241,240,236,.15);padding-top:18px}
 svg.chart{position:absolute;left:0;right:0;bottom:110px;width:100%;height:170px}
 `;
-const mark = `<svg width="52" height="52" viewBox="0 0 40 40"><rect x=".75" y=".75" width="38.5" height="38.5" fill="none" stroke="#F5F5F5" stroke-opacity=".35"/><line x1="5" y1="17" x2="35" y2="17" stroke="#A5A5A5" stroke-dasharray="2 2.2"/><polyline points="5,29 10,23.5 14,26.5 19,21 23,25 27.5,19.5 33.5,8.5" fill="none" stroke="#F5F5F5" stroke-width="1.6" stroke-linejoin="round"/><circle cx="33.5" cy="8.5" r="2.3" fill="#DC3038"/></svg>`;
-const chart = `<svg class="chart" viewBox="0 0 1200 170" preserveAspectRatio="none"><line x1="0" y1="80" x2="1200" y2="80" stroke="rgba(241,240,236,.25)" stroke-dasharray="3 6"/><polyline fill="none" stroke="#16A36A" stroke-opacity=".7" stroke-width="1.5" points="0,130 60,112 110,124 170,100 230,118 290,95 350,120 410,104 470,126 530,98 590,112 650,92 710,116 770,100 830,88 860,60 900,70 950,40 1000,52 1060,22 1120,30 1200,8"/><circle cx="850" cy="80" r="4" fill="#DC3038"/></svg>`;
+const mark = `<img src="${pathToFileURL(path.join(root, 'public/brands/mbl-512.png')).href}" width="84" height="84" style="border-radius:50%">`; // official logo, unmodified
+const chart = `<svg class="chart" viewBox="0 0 1200 170" preserveAspectRatio="none"><line x1="0" y1="80" x2="1200" y2="80" stroke="rgba(241,240,236,.25)" stroke-dasharray="3 6"/><polyline fill="none" stroke="#F1BC1F" stroke-opacity=".7" stroke-width="1.5" points="0,130 60,112 110,124 170,100 230,118 290,95 350,120 410,104 470,126 530,98 590,112 650,92 710,116 770,100 830,88 860,60 900,70 950,40 1000,52 1060,22 1120,30 1200,8"/><circle cx="850" cy="80" r="4" fill="#F1BC1F"/></svg>`;
 
 const pages = [
-  { file: 'default', eyebrow: 'Live Indian market sessions · Free community', title: 'Exclusive trading <em>offers</em> for you.', g: 'rgba(22,163,106,.16)', foot: ['marketbreakoutlive', 'Offers · Live · Community'] },
-  { file: 'lemonn', eyebrow: 'Indian Markets Partner · LEMONN × MBL', title: 'Make your next market move <em>count.</em>', g: 'rgba(220,48,56,.18)', foot: ['Offers · VIP Trading Club', 'Terms apply'] },
-  { file: 'ind', eyebrow: 'Indian Markets Partner · IND Money × MBL', title: 'Open your account. <em>Claim your benefits.</em>', g: 'rgba(220,48,56,.18)', foot: ['MBL community benefits', 'Terms apply'] },
-  { file: 'elefin', eyebrow: 'Gold & Crypto Partner · ELEFIN × MBL', title: 'Explore a world <em>beyond the markets.</em>', g: 'rgba(22,163,106,.16)', foot: ['Gold · BTC · VIP Club', 'Risk & terms apply'] },
-  { file: 'shark-exchange', eyebrow: 'Gold & Crypto Partner · SHARK EXCHANGE × MBL', title: 'Make your <em>first move.</em>', g: 'rgba(22,163,106,.16)', foot: ['First-trade benefits', 'Risk & terms apply'] },
-  { file: 'offers', eyebrow: 'Offers & Giveaways', title: 'Exclusive offers for <em>Indian traders.</em>', g: 'rgba(22,163,106,.16)', foot: ['Current offers · Past giveaways', 'marketbreakoutlive'] },
-  { file: 'contact', eyebrow: 'Contact', title: 'Talk to the <em>MBL desk.</em>', g: 'rgba(22,163,106,.16)', foot: ['WhatsApp · Telegram · YouTube', 'marketbreakoutlive'] },
+  { file: 'default', eyebrow: 'Live Indian market sessions · Free community', title: 'Live Trading with <em>Ankit &amp; Srujan</em>', g: 'rgba(241,188,31,.10)', foot: ['marketbreakoutlive', 'Offers · Live · Community'] },
+  { file: 'upstox', eyebrow: 'Indian Markets Partner · Upstox × MBL', title: 'Open your account. <em>Claim your benefits.</em>', g: 'rgba(241,188,31,.10)', foot: ['MBL community benefits', 'Terms apply'] },
+  { file: 'lemonn', eyebrow: 'Indian Markets Partner · Lemonn × MBL', title: 'Make your next market move <em>count.</em>', g: 'rgba(241,188,31,.10)', foot: ['Offers · VIP Trading Club', 'Terms apply'] },
+  { file: 'ind', eyebrow: 'Indian Markets Partner · INDmoney × MBL', title: 'Open your account. <em>Claim your benefits.</em>', g: 'rgba(241,188,31,.10)', foot: ['MBL community benefits', 'Terms apply'] },
+  { file: 'elefin', eyebrow: 'Gold & Crypto Partner · Elefin × MBL', title: 'Explore a world <em>beyond the markets.</em>', g: 'rgba(241,188,31,.10)', foot: ['Gold · BTC · VIP Club', 'Risk & terms apply'] },
+  { file: 'shark-exchange', eyebrow: 'Gold & Crypto Partner · Shark Exchange × MBL', title: 'Make your <em>first move.</em>', g: 'rgba(241,188,31,.10)', foot: ['First-trade benefits', 'Risk & terms apply'] },
+  { file: 'offers', eyebrow: 'Offers & Giveaways', title: 'Exclusive offers for <em>Indian traders.</em>', g: 'rgba(241,188,31,.10)', foot: ['Current offers · Past giveaways', 'marketbreakoutlive'] },
+  { file: 'contact', eyebrow: 'Contact', title: 'Get in touch <em>with us</em>', g: 'rgba(241,188,31,.10)', foot: ['WhatsApp · Telegram · YouTube', 'marketbreakoutlive'] },
 ];
 
 await mkdir('public/og', { recursive: true });

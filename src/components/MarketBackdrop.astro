@@ -7,13 +7,12 @@
 import TrendMotif from './TrendMotif.astro';
 
 interface Props {
-  tone?: 'green' | 'red';
   class?: string;
 }
-const { tone = 'green', class: cls } = Astro.props;
+const { class: cls } = Astro.props;
 ---
 
-<div class:list={['mbd', `mbd--${tone}`, cls]} aria-hidden="true">
+<div class:list={['mbd', cls]} aria-hidden="true">
   <svg class="mbd__levels" viewBox="0 0 400 100" preserveAspectRatio="none" focusable="false">
     <line x1="0" x2="400" y1="22" y2="22" vector-effect="non-scaling-stroke" />
     <line x1="0" x2="400" y1="52" y2="52" vector-effect="non-scaling-stroke" />
@@ -34,8 +33,7 @@ const { tone = 'green', class: cls } = Astro.props;
   }
   .mbd__levels { position: absolute; inset: 0; width: 100%; height: 100%; }
   .mbd__levels line { stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 2 6; opacity: 0.55; }
-  .mbd__line { position: absolute; inset: 14% 0 14% 0; color: var(--c-green); opacity: 0.5; }
-  .mbd--red .mbd__line { color: var(--c-red); opacity: 0.45; }
+  .mbd__line { position: absolute; inset: 14% 0 14% 0; color: var(--c-gold); opacity: 0.45; }
   .mbd__candles { position: absolute; right: 26%; bottom: 8%; width: 110px; height: 42px; opacity: 0.5; }
   @media (max-width: 700px) {
     .mbd { width: 100%; opacity: 0.55; }
