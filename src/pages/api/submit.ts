@@ -41,7 +41,8 @@ export const POST: APIRoute = async ({ request, clientAddress, url }) => {
   }
 
   const { formId, values, token, website, idempotencyKey, turnstileToken, page } = body as Record<string, any>;
-  if (!isFormId(formId) || typeof values !== 'object' || values === null) return json(400, { ok: false, error: 'bad_request' });
+  // Forms with their own endpoint are verified there and must not be accepted here.
+  if (!isFormId(formId) || FORMS[formId].endpoint || typeof values !== 'object' || values === null) return json(400, { ok: false, error: 'bad_request' });
 
   // Honeypot: humans never see or fill the "website" field. Pretend success, store nothing.
   if (typeof website === 'string' && website.trim() !== '') return json(200, { ok: true, reference: makeReference(formId) });

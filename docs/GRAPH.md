@@ -12,7 +12,7 @@ Extensions are dropped after `→`. For reverse dependencies and affected pages:
 - **Cta.astro** (92) The one link/button primitive used for every CTA → components/Icon
 - **FaqAccordion.astro** (72) Accessible FAQ accordion built on native <details> → config/partners, lib/text
 - **Footer.astro** (135) Site footer: nav, contact, socials, risk disclosure → components/Icon, components/Logo, components/RiskDisclosure, config/links, config/partners, config/site
-- **Form.astro** (164) Renders any form from src/lib/forms/definitions.ts → components/Icon, lib/forms/definitions, lib/text, scripts/forms
+- **Form.astro** (183) Renders any form from src/lib/forms/definitions.ts → components/Icon, lib/forms/definitions, lib/text, scripts/forms
 - **Header.astro** (383) Site header: nav, brand dropdowns, live pill, IST clock, mobile drawer → components/BrandLogo, components/Cta, components/Icon, components/Logo, config/links, config/partners, config/site
 - **HelpSection.astro** (28) Brand-page FAQ: compact, collapsed by default → components/FaqAccordion, config/partners, config/site
 - **Icon.astro** (77) Inline SVG icon set
@@ -23,7 +23,7 @@ Extensions are dropped after `→`. For reverse dependencies and affected pages:
 - **PartnerMotif.astro** (106) Abstract, market-inspired background motifs
 - **PosterArt.astro** (89) Campaign poster slot → components/BreakoutChart, config/posters
 - **RiskDisclosure.astro** (51) Global disclaimer (always visible) + Risk Disclosure dropdown, in the footer of every page → components/Icon, config/legal, lib/text
-- **SuccessModal.astro** (62) Form success <dialog>, opened by openSuccess() in scripts/ui.ts → components/Cta, config/links
+- **SuccessModal.astro** (64) Form success <dialog>, opened by openSuccess() in scripts/ui.ts → components/Cta, components/Icon, config/links
 - **Ticker.astro** (127) Live market strip: NIFTY 50 · BANK NIFTY · SENSEX · GOLD (XAU/USD) · BTC · ETH → config/market, scripts/ticker
 - **TrendMotif.astro** (62) Subtle trading motif: a rising-and-falling price line (optionally with candles)
 
@@ -34,25 +34,25 @@ Extensions are dropped after `→`. For reverse dependencies and affected pages:
 - **OfferStrip.astro** (27) First screen: one short message → components/MarketBackdrop
 - **OffersPreview.astro** (39) Homepage "Contest & Giveaways": shows the live contest, and nothing at all when none is live → components/home/CampaignCard, data/campaigns, lib/campaigns, scripts/campaigns
 - **OnAir.astro** (106) Watch Live → components/Cta, components/Icon, config/links, scripts/onair
-- **PartnerTabs.astro** (162) The most important section: a two-tab market selector → components/BrandLogo, components/Icon, components/PartnerMotif, config/brands, config/partners, scripts/tabs
+- **PartnerTabs.astro** (165) The most important section: a two-tab market selector → components/BrandLogo, components/Icon, components/PartnerMotif, config/brands, config/partners, scripts/tabs
 
 ## components/partner/
-- **ClaimSection.astro** (66) Claim step — a verified form (INDmoney, Shark Exchange) → components/Form, config/partners, lib/text
+- **ClaimSection.astro** (66) Claim step — a verified form (Upstox, INDmoney, Shark Exchange) → components/Form, config/partners, lib/text
 - **Disclosures.astro** (57) Partner risk lines (visible) + full disclosures (expandable) → components/Icon, config/legal, config/links, config/partners, lib/text
 - **OfferExtras.astro** (33) Compact info cards beside the poster (`offer.cards` in partners.ts) → config/partners
-- **OfferSection.astro** (125) Campaign poster, alone or with info cards beside it → components/PartnerMotif, components/PosterArt, components/partner/OfferExtras, components/partner/actions, config/partners, config/posters, lib/text
+- **OfferSection.astro** (126) Campaign poster, alone or with info cards beside it → components/PartnerMotif, components/PosterArt, components/partner/OfferExtras, components/partner/actions, config/partners, config/posters, lib/text
 - **PartnerHero.astro** (78) Partner page hero → components/BrandLogo, components/Cta, components/MarketBackdrop, components/PartnerMotif, components/partner/actions, config/partners, data/campaigns, lib/campaigns, lib/text
-- **StepJourney.astro** (117) Step journey: big numbers, a short title, one line, and at most one action each → components/Cta, components/Icon, components/partner/actions, config/links, config/partners
+- **StepJourney.astro** (112) Step journey: big numbers, a short title, one line, and up to two actions each → components/Cta, components/Icon, components/partner/actions, config/partners
 - **actions.ts** (55) Resolves a partner step action into a concrete CTA (href, tracking, pending label) → config/links, config/partners
 
 ## config/
-- **brands.ts** (29) Official brand logo files (supplied by the client; see public/brands) → config/partners
+- **brands.ts** (31) Official brand logo files (supplied by the client; see public/brands) → config/partners
 - **legal.ts** (40) Shared disclosure wording — one place, used by the footer, brand pages and /disclosures
-- **links.ts** (76) All outbound links, WhatsApp number, PARTNER_LINKS
+- **links.ts** (77) All outbound links, WhatsApp number, PARTNER_LINKS
 - **market.ts** (49) Market strip configuration
-- **partners.ts** (447) PARTNERS: all partner-page content + types → config/posters
-- **posters.ts** (46) Brand campaign posters (client artwork) → config/partners
-- **site.ts** (54) Global brand + site settings → config/links
+- **partners.ts** (535) PARTNERS: all partner-page content + types → config/posters
+- **posters.ts** (51) Brand campaign posters (client artwork) → config/partners
+- **site.ts** (55) Global brand + site settings → config/links, config/partners
 
 ## data/
 - **campaigns.ts** (55) CAMPAIGNS: offers & giveaways content → config/partners
@@ -69,7 +69,7 @@ Extensions are dropped after `→`. For reverse dependencies and affected pages:
 - **text.ts** (32) rich() / plain() / escapeHtml(): *gold* and [[TBC]] content markup → config/site
 
 ## lib/forms/
-- **definitions.ts** (202) Form definitions + validation — shared by the browser (instant feedback) and the server (authoritative)
+- **definitions.ts** (233) Form definitions + validation — shared by the browser (instant feedback) and the server (authoritative)
 - **server.ts** (171) Server-only helpers for form handling: anti-spam tokens, rate limiting, idempotency and storage drivers → lib/env
 
 ## lib/market/
@@ -79,13 +79,20 @@ Extensions are dropped after `→`. For reverse dependencies and affected pages:
 - **session.ts** (99) Indian market session helper (pure — safe in browser and server)
 - **types.ts** (36) Market data types → config/market
 
+## lib/upstox/
+- **claim.ts** (179) The Upstox claim decision: sheet check → 24-hour retry rule → one Telegram invite per account → lib/forms/server, lib/upstox/config, lib/upstox/sheet, lib/upstox/store, lib/upstox/telegram
+- **config.ts** (86) Upstox verification settings → lib/env
+- **sheet.ts** (131) Reads the private Upstox verification sheet through a Google service account → lib/forms/definitions, lib/upstox/config
+- **store.ts** (75) Upstox claim records, locks, rate limits and audit log in Redis (Upstash REST API) → lib/upstox/config
+- **telegram.ts** (45) Creates invite links to the VIP group through the Telegram Bot API → lib/upstox/config
+
 ## pages/
 - **404.astro** (28) Not-found page → components/BreakoutChart, components/Cta, layouts/BaseLayout
 - **contact.astro** (107) Contact channels + contact form → components/Cta, components/Form, components/Icon, config/links, config/site, layouts/BaseLayout, lib/seo
 - **disclosures.astro** (65) Legal: disclosures → config/legal, config/partners, layouts/LegalLayout
 - **index.astro** (27) Home page → components/CommunityBanner, components/Ticker, components/home/ChannelsContact, components/home/OfferStrip, components/home/OffersPreview, components/home/OnAir, components/home/PartnerTabs, layouts/BaseLayout
 - **offers.astro** (92) Contest & Giveaways: live, upcoming and previous contests, plus photo/video highlights once there are any → components/Cta, components/TrendMotif, components/home/CampaignCard, components/home/HighlightsGallery, config/links, data/campaigns, data/highlights, layouts/BaseLayout, lib/campaigns, lib/seo, scripts/campaigns
-- **privacy-policy.astro** (105) Legal: privacy policy → config/site, layouts/LegalLayout
+- **privacy-policy.astro** (106) Legal: privacy policy → config/site, layouts/LegalLayout
 - **robots.txt.ts** (11) robots.txt
 - **sitemap.xml.ts** (25) sitemap.xml (route list is hand-written) → config/partners
 - **terms-and-conditions.astro** (53) Legal: terms → layouts/LegalLayout
@@ -94,7 +101,8 @@ Extensions are dropped after `→`. For reverse dependencies and affected pages:
 - **form-token.ts** (10) GET signed anti-spam token → lib/forms/server
 - **live-status.ts** (81) YouTube status for the "Watch Live" section and the header pill → lib/env
 - **market.ts** (18) GET market snapshot + session state → config/market, lib/market/index, lib/market/session
-- **submit.ts** (100) POST form submission: origin, rate limit, honeypot, token, validate, store → lib/forms/definitions, lib/forms/server
+- **submit.ts** (101) POST form submission: origin, rate limit, honeypot, token, validate, store → lib/forms/definitions, lib/forms/server
+- **upstox-claim.ts** (90) POST the Upstox claim form: checks the private sheet and, if eligible, returns a VIP invite link → lib/forms/definitions, lib/forms/server, lib/upstox/claim, lib/upstox/config, lib/upstox/sheet
 
 ## pages/partners/
 - **[slug].astro** (58) Shared partner page template → components/HelpSection, components/partner/ClaimSection, components/partner/Disclosures, components/partner/OfferSection, components/partner/PartnerHero, components/partner/StepJourney, components/partner/actions, config/partners, layouts/BaseLayout, lib/seo, lib/text
@@ -102,13 +110,13 @@ Extensions are dropped after `→`. For reverse dependencies and affected pages:
 ## scripts/
 - **analytics.ts** (62) Provider-agnostic analytics
 - **campaigns.ts** (93) Re-evaluates campaign status in the browser so LIVE / UPCOMING / ENDED stay correct between builds → lib/campaigns, scripts/analytics
-- **forms.ts** (194) Progressive form handling for every <form data-form="…"> → lib/forms/definitions, scripts/analytics, scripts/ui ⇢ pages/api/form-token, pages/api/submit
+- **forms.ts** (219) Progressive form handling for every <form data-form="…"> → lib/forms/definitions, scripts/analytics, scripts/ui ⇢ pages/api/form-token
 - **gallery.ts** (48) Highlights gallery: horizontal track controls, "view all" grid toggle, media lightbox → scripts/ui
 - **main.ts** (218) Site-wide behaviour: header, menus, drawer, dialogs, reveals, pending links, analytics, live status → scripts/analytics, scripts/ui ⇢ pages/api/live-status
 - **onair.ts** (56) Watch Live: asks /api/live-status what is really on the channel and presents it truthfully → scripts/analytics ⇢ pages/api/live-status
 - **tabs.ts** (42) Partner selector: ARIA tabs, arrow-key navigation, #indian-markets / #gold-crypto deep links → scripts/analytics
 - **ticker.ts** (295) Market strip → config/market, lib/market/format, lib/market/session ⇢ pages/api/market
-- **ui.ts** (87) Shared UI helpers: toasts, media modal, success modal
+- **ui.ts** (98) Shared UI helpers: toasts, media modal, success modal
 
 ## styles/
 - **global.css** (573) MARKET BREAKOUT LIVE — DESIGN SYSTEM (round 6) Modern Indian trading community: dark, readable, one sans family
@@ -116,10 +124,10 @@ Extensions are dropped after `→`. For reverse dependencies and affected pages:
 ## DOM hooks (script ↔ markup)
 Not visible in imports: renaming a `data-*` attribute on one side can break the other. Matched by attribute name, so generic names (e.g. `data-label`) may over-link; query the file for the exact attributes.
 - **scripts/analytics.ts** ↔ components/ConsentBanner
-- **scripts/campaigns.ts** ↔ components/BottomCta, components/Ticker, components/home/CampaignCard, components/home/OffersPreview, pages/offers
+- **scripts/campaigns.ts** ↔ components/BottomCta, components/Ticker, components/home/CampaignCard, components/home/OffersPreview, components/home/PartnerTabs, pages/offers
 - **scripts/forms.ts** ↔ components/Form, components/home/HighlightsGallery
 - **scripts/gallery.ts** ↔ components/Form, components/home/HighlightsGallery
-- **scripts/main.ts** ↔ components/BottomCta, components/BreakoutChart, components/CommunityBanner, components/Cta, components/Footer, components/Header, components/MediaModal, components/SuccessModal, components/home/CampaignCard, components/home/ChannelsContact, components/home/HighlightsGallery, components/home/OffersPreview, components/home/OnAir, components/home/PartnerTabs, components/partner/ClaimSection, components/partner/OfferSection, components/partner/StepJourney, pages/contact
+- **scripts/main.ts** ↔ components/BottomCta, components/BreakoutChart, components/CommunityBanner, components/Cta, components/Footer, components/Form, components/Header, components/MediaModal, components/SuccessModal, components/home/CampaignCard, components/home/ChannelsContact, components/home/HighlightsGallery, components/home/OffersPreview, components/home/OnAir, components/home/PartnerTabs, components/partner/ClaimSection, components/partner/OfferSection, components/partner/StepJourney, pages/contact
 - **scripts/onair.ts** ↔ components/home/OnAir
 - **scripts/tabs.ts** ↔ components/home/PartnerTabs
 - **scripts/ticker.ts** ↔ components/Header, components/Ticker
@@ -128,6 +136,8 @@ Not visible in imports: renaming a `data-*` attribute on one side can break the 
 ## Environment variables
 - `FORM_SECRET`: lib/forms/server
 - `INDIA_PROVIDER`: lib/market/index
+- `KV_REST_API_TOKEN`: lib/upstox/config
+- `KV_REST_API_URL`: lib/upstox/config
 - `MARKET_FEED_TOKEN`: lib/market/index
 - `MARKET_FEED_URL`: lib/market/index
 - `PUBLIC_GA4_ID`: layouts/BaseLayout
@@ -138,5 +148,18 @@ Not visible in imports: renaming a `data-*` attribute on one side can break the 
 - `SUBMISSIONS_WEBHOOK_URL`: lib/forms/server
 - `TURNSTILE_SECRET_KEY`: lib/forms/server
 - `TWELVEDATA_API_KEY`: lib/market/index
+- `UPSTASH_REDIS_REST_TOKEN`: lib/upstox/config
+- `UPSTASH_REDIS_REST_URL`: lib/upstox/config
+- `UPSTOX_GOOGLE_CLIENT_EMAIL`: lib/upstox/config
+- `UPSTOX_GOOGLE_PRIVATE_KEY`: lib/upstox/config
+- `UPSTOX_SHEET_ID`: lib/upstox/config
+- `UPSTOX_SHEET_ID_COLUMN`: lib/upstox/config
+- `UPSTOX_SHEET_MOBILE_COLUMN`: lib/upstox/config
+- `UPSTOX_SHEET_TAB`: lib/upstox/config
+- `UPSTOX_SHEET_UPDATED_CELL`: lib/upstox/config
+- `UPSTOX_SHEET_VERIFIED_COLUMN`: lib/upstox/config
+- `UPSTOX_TELEGRAM_BOT_TOKEN`: lib/upstox/config
+- `UPSTOX_TELEGRAM_CHAT_ID`: lib/upstox/config
+- `UPSTOX_VERIFICATION_ENABLED`: lib/upstox/config
 - `YOUTUBE_API_KEY`: pages/api/live-status
 - `YOUTUBE_CHANNEL_ID`: pages/api/live-status

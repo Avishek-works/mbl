@@ -12,7 +12,8 @@ const browser = await chromium.launch({ executablePath: exe });
 const _newPage = browser.newPage.bind(browser);
 browser.newPage = (o = {}) => _newPage({ reducedMotion: 'reduce', ...o });
 const DISCLAIMER = 'Market Breakout Live (MBL) is not registered with SEBI. All content, including live trading sessions, market analysis and trade discussions, is strictly for educational purposes only and does not constitute financial or investment advice. Trading and investing involve market risks. Please consult your financial advisor before making any financial decision.';
-const HAS_FAQ = ['lemonn', 'ind'];
+const HAS_FAQ = ['upstox', 'lemonn', 'ind'];
+const INDIAN = '/partners/upstox,/partners/lemonn,/partners/ind';
 const results = [];
 const check = (name, ok, extra = '') => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name} ${extra}`); };
 
@@ -102,7 +103,8 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   await page.goto(`${base}/`, { waitUntil: 'networkidle' });
   check('Home: Indian Markets tab selected by default', (await page.locator('#tab-indian-markets').getAttribute('aria-selected')) === 'true');
-  check('Home: only Lemonn + IND visible', (await page.locator('[data-panel="indian-markets"] .brand-card').count()) === 2 && (await page.locator('[data-panel="gold-crypto"]').isHidden()));
+  const indian = (await page.locator('[data-panel="indian-markets"] .brand-card__btn').evaluateAll((els) => els.map((e) => e.getAttribute('href')))).join();
+  check('Home: Upstox, Lemonn, IND visible in that order', indian === INDIAN && (await page.locator('[data-panel="gold-crypto"]').isHidden()));
   await page.locator('#tab-gold-crypto').click();
   check('Home: Gold & Crypto tab shows Elefin + SHARK only', (await page.locator('[data-panel="gold-crypto"] .brand-card:visible').count()) === 2 && (await page.locator('[data-panel="indian-markets"]').isHidden()));
   const hrefs = await page.locator('[data-panel="gold-crypto"] .brand-card__btn').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
@@ -131,7 +133,7 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   const ist = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date()).toUpperCase();
   check('Header: IST clock matches Asia/Kolkata time', clock.trim() === ist || /^\d\d:\d\d [AP]M$/.test(clock.trim()), `${clock} vs ${ist}`);
   const bar = page.locator('[data-bottom-cta-link]');
-  check('Bottom CTA: visible on home, label "Avail offers"', (await bar.isVisible()) && /avail offers/i.test((await bar.textContent()) ?? ''));
+  check('Bottom CTA: visible on home, label "Get Free VIP Access"', (await bar.isVisible()) && /get free vip access/i.test((await bar.textContent()) ?? ''));
   await bar.click();
   await page.waitForTimeout(400);
   check('Bottom CTA: scrolls to partner section', (await page.evaluate(() => document.getElementById('partners').getBoundingClientRect().top)) < 200);
@@ -141,10 +143,10 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.locator('[data-drawer] [data-menu-toggle]').first().click();
   await page.waitForTimeout(400);
   const dl = await page.locator('[data-drawer] #dmenu-indian-markets a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
-  check('Mobile nav: Indian Markets expands to Lemonn + IND in place', dl.join() === '/partners/lemonn,/partners/ind', dl.join());
+  check('Mobile nav: Indian Markets expands to Upstox, Lemonn, IND in place', dl.join() === INDIAN, dl.join());
   const rowH = await page.locator('[data-drawer] #dmenu-indian-markets a').first().evaluate((e) => e.getBoundingClientRect().height);
   check('Mobile nav: submenu rows are touch-sized (>=48px)', rowH >= 48, String(rowH));
-  await page.locator('[data-drawer] #dmenu-indian-markets a').nth(1).click();
+  await page.locator('[data-drawer] #dmenu-indian-markets a').nth(2).click();
   await page.waitForURL('**/partners/ind');
   check('Mobile nav: tapping IND goes straight to its page', /\/partners\/ind$/.test(page.url()));
   await page.goto(`${base}/`, { waitUntil: 'networkidle' });
@@ -180,7 +182,7 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
 }
 
 // 7. Partner pages: bottom CTA + single dark theme
-for (const slug of ['lemonn', 'ind', 'elefin', 'shark-exchange']) {
+for (const slug of ['upstox', 'lemonn', 'ind', 'elefin', 'shark-exchange']) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   await page.goto(`${base}/partners/${slug}`, { waitUntil: 'networkidle' });
   const label = ((await page.locator('[data-bottom-cta] .bottom-cta__btn').textContent()) ?? '').trim();
@@ -198,7 +200,7 @@ for (const slug of ['lemonn', 'ind', 'elefin', 'shark-exchange']) {
   await page.goto(`${base}/`, { waitUntil: 'networkidle' });
   await page.locator('.nav [data-menu-toggle]').first().click();
   const items = await page.locator('#menu-indian-markets a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
-  check('Desktop nav: click Indian Markets → Lemonn + IND dropdown', items.join() === '/partners/lemonn,/partners/ind' && page.url() === `${base}/`, items.join());
+  check('Desktop nav: click Indian Markets → Upstox, Lemonn, IND dropdown', items.join() === INDIAN && page.url() === `${base}/`, items.join());
   await page.mouse.click(700, 500);
   check('Desktop nav: outside click closes dropdown', await page.locator('#menu-indian-markets').isHidden());
   await page.locator('.nav [data-menu-toggle]').nth(1).click();
@@ -208,7 +210,7 @@ for (const slug of ['lemonn', 'ind', 'elefin', 'shark-exchange']) {
   await page.goBack({ waitUntil: 'networkidle' });
   check('Back button returns to home', page.url() === `${base}/`, page.url());
   check('Header: logo is the official MBL image, no brand-name text', (await page.locator('.site-header .brand img').count()) === 1 && !/Market Breakout/.test((await page.locator('.site-header .brand').textContent()) ?? ''));
-  for (const slug of ['lemonn', 'ind', 'elefin', 'shark-exchange']) {
+  for (const slug of ['upstox', 'lemonn', 'ind', 'elefin', 'shark-exchange']) {
     await page.goto(`${base}/partners/${slug}`, { waitUntil: 'networkidle' });
     const logo = page.locator('.phero .blogo img');
     const dims = await logo.evaluate((i) => ({ w: i.naturalWidth, rw: i.getBoundingClientRect().width, rh: i.getBoundingClientRect().height, nh: i.naturalHeight }));
@@ -227,7 +229,7 @@ for (const slug of ['lemonn', 'ind', 'elefin', 'shark-exchange']) {
   const hh = (await page.locator('body').innerText()).toLowerCase();
   check('Home: no word "partner" visible', !/\bpartners?\b/.test(hh));
   const cards = await page.locator('[data-panel="indian-markets"] .brand-card .blogo img').evaluateAll((els) => els.map((e) => e.naturalWidth > 0));
-  check('Home: brand cards show logos', cards.length === 2 && cards.every(Boolean));
+  check('Home: brand cards show logos', cards.length === 3 && cards.every(Boolean));
   await page.close();
 }
 
@@ -258,7 +260,7 @@ for (const slug of ['lemonn', 'ind', 'elefin', 'shark-exchange']) {
   check('Risk disclosure: open shows disclaimer + all risk points', full.includes(DISCLAIMER) && ['Returns are not guaranteed', 'Securities & derivatives', 'Gold & leveraged products', 'Crypto', 'International platforms', 'Not advice · no guarantees'].every((x) => full.includes(x)));
   await page.locator('.risk__box summary').click();
   check('Risk disclosure: closes again', await page.locator('.risk__full').isHidden());
-  for (const path of ['/', '/offers', '/contact', '/partners/lemonn', '/partners/ind', '/partners/elefin', '/partners/shark-exchange', '/privacy-policy', '/terms-and-conditions', '/disclosures', '/no-such-page']) {
+  for (const path of ['/', '/offers', '/contact', '/partners/upstox', '/partners/lemonn', '/partners/ind', '/partners/elefin', '/partners/shark-exchange', '/privacy-policy', '/terms-and-conditions', '/disclosures', '/no-such-page']) {
     await page.goto(base + path, { waitUntil: 'domcontentloaded' });
     const d = page.locator('[data-disclaimer]');
     const body = await page.locator('body').innerText();
@@ -269,12 +271,23 @@ for (const slug of ['lemonn', 'ind', 'elefin', 'shark-exchange']) {
   check('Contact: Mon–Fri 9 AM–9 PM IST, no "Offer help"', /Monday – Friday: 9:00 AM – 9:00 PM IST/.test(await page.locator('body').innerText()) && !/offer help/i.test(await page.locator('body').innerText()));
   check('No support-email entry on Contact/Footer', !/support@|mailto:/i.test(await page.content()) && !/email/i.test(await page.locator('.ways, footer').allInnerTexts().then((x) => x.join(' '))));
   check('Contact: WhatsApp link kept', (await page.locator('a[href^="https://wa.me/917620843618"]').count()) >= 1);
-  for (const slug of ['lemonn', 'ind', 'elefin', 'shark-exchange']) {
+  for (const slug of ['upstox', 'lemonn', 'ind', 'elefin', 'shark-exchange']) {
     await page.goto(`${base}/partners/${slug}`, { waitUntil: 'networkidle' });
     const t = await page.locator('body').innerText();
     check(`${slug}: no "Offer help"/"Need a hand" panel`, !/offer help|need a (little|hand)/i.test(t));
     const prim = await page.locator('main .btn--primary, .phero .btn--primary').first().evaluate((e) => getComputedStyle(e).backgroundColor);
     check(`${slug}: in-page primary CTA gold`, prim === 'rgb(241, 188, 31)', prim);
+    check(`${slug}: security line removed`, !/never asks for passwords/i.test(t));
+    if (slug === 'upstox') {
+      check('upstox: no INDmoney content', !/ind ?money/i.test(await page.locator('main').innerText()) && !/upstocks/i.test(t));
+      if (!(await page.locator('.offer__poster').count())) { console.log('SKIP  upstox: poster not supplied yet'); continue; }
+    }
+    if (slug === 'lemonn') {
+      const steps = page.locator('.step');
+      check('lemonn: step 2 is only the F&O line', (await steps.nth(1).locator('.step__body').innerText()).replace('Step 2:', '').trim() === 'Complete your first F&O trade on Lemonn.' && (await steps.nth(1).locator('a, button').count()) === 0);
+      const links = await steps.nth(2).locator('a').evaluateAll((els) => els.map((x) => `${x.textContent.trim()}>${x.href}`));
+      check('lemonn: step 3 has the course and VIP Club buttons', links.length === 2 && /^Pro Intraday Course.*mbl-trading-course/s.test(links[0]) && /^Join the VIP Club.*t\.me\/addlist/s.test(links[1]), links.join(' | '));
+    }
     const po = await page.locator('.offer__poster').boundingBox();
     const cards = page.locator('.ocard');
     if (slug === 'elefin') check('elefin: poster left of exactly two info cards, in order', (await cards.locator('h3').allInnerTexts()).join('|') === 'Elefin Partner Change Process|Campaign Conditions' && po.x < (await cards.first().boundingBox()).x);

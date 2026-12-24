@@ -22,7 +22,12 @@ const files = (name: string) => ({
   height: 1254,
 });
 
-export const POSTERS: Record<PartnerSlug, PosterDef> = {
+export const POSTERS = {
+  /**
+   * TODO(client): Upstox poster. When it arrives: save it as poster-originals/upstox.png, run `npm run posters`,
+   * then replace null with { ...files('upstox'), alt: '<what the poster says>' }. The section then appears by itself.
+   */
+  upstox: null as PosterDef | null,
   lemonn: {
     ...files('lemonn'),
     alt: 'Lemonn poster. Total value ₹1,26,999, free: Pro Intraday Trading Course ₹21,999, MRR Indicator ₹80,000, VIP Trading Club ₹25,000. Step 1: open a Lemonn account via our link. Step 2: complete KYC and place your first F&O trade.',
@@ -40,6 +45,6 @@ export const POSTERS: Record<PartnerSlug, PosterDef> = {
     ...files('shark-exchange'),
     alt: 'Shark Exchange poster. Exclusive offer: unlock Crypto Trading VIP Club. Step 1: sign up using our link. Step 2: complete your first trade. Referral code MBL. Shark Exchange is an FIU-registered platform.',
   },
-};
+} satisfies Record<PartnerSlug, PosterDef | null>;
 
-export const posterFor = (src?: string | null): PosterDef | undefined => Object.values(POSTERS).find((p) => p.src === src);
+export const posterFor = (src?: string | null): PosterDef | undefined => Object.values<PosterDef | null>(POSTERS).find((p) => !!p && p.src === src) ?? undefined;

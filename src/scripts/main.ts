@@ -96,10 +96,10 @@ if (pill) {
     .catch(() => {});
 }
 
-/* ── Typing on a small screen: tuck the bottom bar and WhatsApp button away ── */
+/* ── Typing on a small screen: tuck the bottom bar away. The form's button counts too, or the bar returns under the finger and swallows the tap ── */
 const small = matchMedia('(max-width: 899px)');
 document.addEventListener('focusin', (e) => {
-  if (small.matches && (e.target as HTMLElement).matches('input, textarea, select')) {
+  if (small.matches && (e.target as HTMLElement).matches('input, textarea, select, form button')) {
     document.body.classList.add('is-typing');
   }
 });

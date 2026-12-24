@@ -19,6 +19,8 @@ export interface BrandLogoDef {
 }
 
 export const BRAND_LOGOS: Record<PartnerSlug, BrandLogoDef> = {
+  // White-on-purple version from the client's logo sheet (assets.upstox.com, the-story-of-up-3.gif), trimmed to the wordmark.
+  upstox: { src: '/brands/upstox.png', width: 420, height: 160, kind: 'wordmark', tile: true, alt: 'Upstox logo' },
   // NOTE: the supplied Lemonn file is cropped (the "L" and last "n" are cut off), so only its
   // fruit mark is used. TODO(client): send the complete Lemonn logo.
   lemonn: { src: '/brands/lemonn-mark.png', width: 341, height: 420, kind: 'mark', alt: 'Lemonn logo' },

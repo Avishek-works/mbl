@@ -13,7 +13,7 @@
 
 import { POSTERS } from './posters';
 
-export type PartnerSlug = 'lemonn' | 'ind' | 'elefin' | 'shark-exchange';
+export type PartnerSlug = 'upstox' | 'lemonn' | 'ind' | 'elefin' | 'shark-exchange';
 export type CategoryId = 'indian-markets' | 'gold-crypto';
 
 export type StepAction =
@@ -22,14 +22,15 @@ export type StepAction =
   | { kind: 'link'; label: string; link: 'vipClub' | 'telegram' | 'telegramClaims' | 'proCourse' };
 
 export interface PartnerStep {
-  title: string;
+  /** Leave out for a step that shows only its `body` line. */
+  title?: string;
   /** Optional one-liner under the title. */
   body?: string;
   note?: string;
   /** Omit for a step that is information only. */
   action?: StepAction;
-  /** Optional secondary text link under the step button. */
-  extra?: { label: string; link: 'proCourse' };
+  /** Optional second button beside the first. */
+  secondAction?: StepAction;
 }
 
 export interface Faq {
@@ -55,13 +56,12 @@ export interface Partner {
   steps: PartnerStep[];
   /** Short highlighted note directly under the steps. */
   stepsNote?: string;
-  /** Shows "MBL never asks for passwords…" under the steps (the client removed it on some pages). */
-  stepsSafety: boolean;
   offer: {
     /** Visually hidden when the poster stands alone (no cards). */
     heading: string;
     intro?: string;
-    poster: { src: string | null; alt: string };
+    /** null = artwork not supplied yet: the poster section stays off the page. */
+    poster: { src: string | null; alt: string } | null;
     /**
      * How the poster is staged on this brand's page (the artwork is always shown whole):
      *   frame: gold corner brackets · showcase: gold side rails · panel: set into a charcoal card
@@ -74,7 +74,7 @@ export interface Partner {
     caveat?: string;
   };
   claim:
-    | { kind: 'form'; formId: 'ind-claim' | 'shark-claim'; heading: string; intro?: string; nextSteps: string[] }
+    | { kind: 'form'; formId: 'ind-claim' | 'shark-claim' | 'upstox-claim'; heading: string; intro?: string; nextSteps: string[] }
     | { kind: 'none' };
   help: { heading: string; intro: string };
   /** Empty = no FAQ section on the page. */
@@ -101,6 +101,99 @@ const OVERSEAS =
 
 
 export const PARTNERS: Partner[] = [
+  /* ───────────────────────────── Upstox ───────────────────────────── */
+  {
+    slug: 'upstox',
+    name: 'Upstox',
+    category: 'indian-markets',
+    motif: 'ascent',
+    seo: {
+      title: 'Upstox × MBL — Open your account & claim your MBL benefits',
+      description:
+        'Open your Upstox account through Market Breakout Live, explore the benefits available to the MBL community and submit your details to request them. Terms apply.',
+    },
+    directory: {
+      summary: 'MBL benefits via quick claim form',
+      journey: ['Open account', 'Explore benefits', 'Submit details'],
+    },
+    hero: {
+      eyebrow: 'Indian Markets',
+      headline: 'OPEN. TRADE. *UNLOCK.*',
+      sub: 'Open your Upstox account, check your MBL benefits and claim them.',
+      ctaLabel: 'Open Upstox account',
+    },
+    stepsHeading: 'Your next market move *starts here.*',
+    steps: [
+      {
+        title: 'Open account',
+        body: 'Sign up and complete KYC on Upstox using the link below.',
+        action: { kind: 'account', label: 'Open account' },
+      },
+      {
+        title: 'Claim your benefits',
+        body: 'Complete your first F&O trade on Upstox.',
+      },
+      {
+        title: 'Claim Benefits',
+        body: 'Fill this short form. We reply within 48 hours.',
+        action: { kind: 'scroll', label: 'Fill Form', target: 'claim' },
+      },
+    ],
+    stepsNote: 'You will get MRR indicator access directly on Upstox. Search MRR in the indicator tab on Upstox’s chart.',
+    offer: {
+      heading: 'The current *Upstox × MBL* campaign',
+      poster: POSTERS.upstox,
+      layout: 'showcase',
+      caveat: BENEFITS_CAVEAT,
+    },
+    claim: {
+      kind: 'form',
+      formId: 'upstox-claim',
+      heading: 'Claim your *Upstox benefits.*',
+      intro: 'Takes under a minute. We only need details to match your Upstox account.',
+      nextSteps: [
+        'Your details get verified with Upstox.',
+        'Our team reviews your request within 48 hours.',
+        'Eligible benefits are issued as per the campaign terms.',
+      ],
+    },
+    help: {
+      heading: 'Need a little *assistance?*',
+      intro: 'We help with account opening, benefits and community access.',
+    },
+    faqs: [
+      {
+        q: 'How do I open an account?',
+        a: 'Tap “Open Upstox account” to go to Upstox’s official account-opening page. Registration and KYC are completed directly with Upstox.',
+      },
+      {
+        q: 'How do I claim my benefits?',
+        a: 'After your account is active, submit the claim form on this page with your registered mobile number and account reference. We verify every request before benefits are issued.',
+      },
+      {
+        q: 'How long does verification take?',
+        a: 'Our team reviews requests and gets back to you within 48 hours. Upstox’s own KYC timelines are separate and handled by Upstox.',
+      },
+      {
+        q: 'Where can I access the VIP community?',
+        a: 'Join the free MBL Telegram community from any “Join Telegram” button.',
+      },
+      {
+        q: 'What if I haven’t received my benefits?',
+        a: 'If 48 hours have passed since you submitted the form, message us on WhatsApp with your name and registered mobile number. Never share passwords or OTPs.',
+      },
+    ],
+    disclosures: [
+      'MBL has an affiliate arrangement with Upstox and may receive compensation when you open an account using links on this page.',
+      'Upstox is solely responsible for its products, services, account opening and KYC.',
+      INDIA_RISK,
+      OFFER_TERMS,
+      'Details submitted through this page are used only to verify and process your benefit request. See our Privacy Policy.',
+      NOT_ADVICE,
+    ],
+    mobileCta: 'Open Upstox account',
+  },
+
   /* ───────────────────────────── Lemonn ───────────────────────────── */
   {
     slug: 'lemonn',
@@ -130,18 +223,16 @@ export const PARTNERS: Partner[] = [
         action: { kind: 'account', label: 'Open account' },
       },
       {
-        title: 'Join VIP Trading Club',
         body: 'Complete your first F&O trade on Lemonn.',
-        action: { kind: 'link', label: 'Join the VIP Club', link: 'telegram' },
       },
       {
         title: 'Claim Benefits',
         body: 'Get Pro Intraday Trading Course.',
         action: { kind: 'link', label: 'Pro Intraday Course', link: 'proCourse' },
+        secondAction: { kind: 'link', label: 'Join the VIP Club', link: 'telegram' },
       },
     ],
     stepsNote: 'You will get MRR indicator access directly on Lemonn. Search MRR in the indicator tab on Lemonn’s chart.',
-    stepsSafety: false,
     offer: {
       heading: 'The current *Lemonn × MBL* campaign',
       poster: POSTERS.lemonn,
@@ -167,7 +258,7 @@ export const PARTNERS: Partner[] = [
       },
       {
         q: 'Where can I access the VIP community?',
-        a: 'Use Step 02 on this page to join the MBL VIP Trading Club.',
+        a: 'Use Step 03 on this page to join the MBL VIP Trading Club.',
       },
       {
         q: 'What if I haven’t received my benefits?',
@@ -217,7 +308,6 @@ export const PARTNERS: Partner[] = [
       },
     ],
     stepsNote: 'You will get MRR indicator access directly on INDmoney. Search MRR in the indicator tab on INDmoney’s chart.',
-    stepsSafety: true,
     offer: {
       heading: 'The current *INDmoney × MBL* campaign',
       poster: POSTERS.ind,
@@ -311,7 +401,6 @@ export const PARTNERS: Partner[] = [
         action: { kind: 'link', label: '@MBLGoldBot', link: 'telegramClaims' },
       },
     ],
-    stepsSafety: false,
     offer: {
       heading: 'The current *Elefin × MBL* campaign',
       intro: 'The conditions below apply to every claim.',
@@ -384,7 +473,6 @@ export const PARTNERS: Partner[] = [
         action: { kind: 'scroll', label: 'Go to claim form', target: 'claim' },
       },
     ],
-    stepsSafety: true,
     offer: {
       heading: 'The current *Shark Exchange × MBL* campaign',
       poster: POSTERS['shark-exchange'],

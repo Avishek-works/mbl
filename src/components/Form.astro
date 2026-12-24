@@ -115,6 +115,20 @@ const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undef
 
   <p class="form__status" data-form-status role="alert" hidden></p>
 
+  {
+    def.endpoint && (
+      <div class="form__result" data-form-result role="status" tabindex="-1" hidden>
+        <h3 class="form__result-title" data-result-title></h3>
+        <p data-result-message></p>
+        <p class="form__result-ref" data-result-ref hidden>Reference <strong class="num-tab"></strong></p>
+        <a class="btn btn--primary" data-result-link data-track="vip_club_click" data-track-location="claim_result" target="_blank" rel="noopener noreferrer" hidden>
+          <Icon name="telegram" />
+          <span>Join VIP Club</span>
+        </a>
+      </div>
+    )
+  }
+
   <div class="form__footer">
     <button type="submit" class:list={['btn', 'btn--lg', 'btn--primary', 'form__submit']}>
       <span class="spinner" aria-hidden="true"></span>
@@ -151,6 +165,11 @@ const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undef
     background: color-mix(in srgb, var(--error) 9%, transparent);
     color: var(--text);
   }
+  .form__result { display: grid; justify-items: start; gap: 0.6rem; padding: 1rem 1.1rem; font-size: 0.9375rem; line-height: 1.5; color: var(--text-2); background: var(--c-gold-wash); border: 1px solid var(--c-gold-line); border-radius: 10px; scroll-margin-top: calc(var(--header-h) + 1rem); }
+  .form__result[hidden] { display: none; }
+  .form__result-title { font-size: 1.125rem; font-weight: 700; color: var(--c-ivory); }
+  .form__result-ref { font-size: 0.875rem; color: var(--text-3); }
+  .form__result-ref strong { color: var(--c-ivory); }
   .form__footer { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
   .form__submit .spinner { display: none; }
   .form__submit:global(.is-loading) .spinner { display: block; }

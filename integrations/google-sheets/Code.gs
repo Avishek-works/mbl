@@ -27,6 +27,16 @@ var TABS = {
       ['Consent', 'consent'],
     ],
   },
+  'upstox-claim': {
+    name: 'Upstox',
+    fields: [
+      ['Full name', 'fullName'],
+      ['Mobile', 'mobile'],
+      ['Registered mobile', 'registeredMobile'],
+      ['Account ID', 'accountId'],
+      ['Consent', 'consent'],
+    ],
+  },
   'shark-claim': {
     name: 'Shark Exchange',
     fields: [

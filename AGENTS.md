@@ -1,6 +1,6 @@
 # MBL website: agent guide
 
-Marketing site for Market Breakout Live (Indian trading community, partner offers). Astro 7 static pages + 4 Vercel serverless API routes. TypeScript, plain CSS, no UI framework, CMS or database.
+Marketing site for Market Breakout Live (Indian trading community, partner offers). Astro 7 static pages + 5 Vercel serverless API routes. TypeScript, plain CSS, no UI framework or CMS. The only database is Redis for Upstox claims.
 
 ## Finding things cheaply
 1. Use the task table below. It usually names the one or two files you need.
@@ -24,6 +24,7 @@ Skip: `node_modules/`, `dist/`, `.astro/`, `qa-output/`, `package-lock.json`, im
 | Logos / posters | `config/brands.ts` / `config/posters.ts` |
 | Form fields and validation | `lib/forms/definitions.ts` |
 | Form submit, spam checks, storage | `pages/api/submit.ts`, `lib/forms/server.ts` |
+| Upstox claim verification (sheet lookup, retry rule, Telegram invites, Redis records) | `lib/upstox/*`, `pages/api/upstox-claim.ts` (setup: README "Upstox verification") |
 | Google Sheets tabs and columns (deployed by hand, README "Google Sheets setup") | `integrations/google-sheets/Code.gs` (repo root) |
 | Ticker symbols, hours, holidays / data providers | `config/market.ts` / `lib/market/providers.ts` (background: `MARKET-DATA.md`) |
 | Colours, type, buttons, spacing | `styles/global.css` (tokens at top) |
@@ -33,10 +34,11 @@ Skip: `node_modules/`, `dist/`, `.astro/`, `qa-output/`, `package-lock.json`, im
 ## Flows
 - **Partner page:** `PARTNERS` → `getStaticPaths` → Hero, StepJourney, OfferSection, ClaimSection, HelpSection, Disclosures. `components/partner/actions.ts` turns each step action into a link plus tracking.
 - **Form:** `definitions.ts` → `Form.astro` → `scripts/forms.ts` → `GET /api/form-token` → `POST /api/submit` → `storeSubmission()` (`file` or `webhook`) → success modal.
+- **Upstox form:** same up to the token, then `POST /api/upstox-claim` (`endpoint` in `definitions.ts`) → `lib/upstox/claim.ts` → `sheet.ts`, `store.ts`, `telegram.ts` → result panel in the form.
 - **Ticker:** `scripts/ticker.ts` → `GET /api/market` → `lib/market/index.ts` → providers. BTC/ETH also stream from Binance in the browser.
 - **Watch Live:** `scripts/onair.ts` and the header pill (`main.ts`) → `GET /api/live-status` → YouTube.
 
-Partners: `lemonn` and `ind` are `indian-markets`; `elefin` and `shark-exchange` are `gold-crypto`. Claims: `ind` and `shark-exchange` use forms, `elefin` uses Telegram, `lemonn` has none.
+Partners: `upstox`, `lemonn` and `ind` (in that order) are `indian-markets`; `elefin` and `shark-exchange` are `gold-crypto`. Claims: `ind` and `shark-exchange` use forms, `upstox` a form verified instantly, `elefin` uses Telegram, `lemonn` has none.
 
 ## Rules
 - Never invent links, offer amounts, eligibility, winners, registration numbers or market data. An unknown link is `null` (renders a "coming soon" control).
@@ -50,10 +52,11 @@ Partners: `lemonn` and `ind` are `indian-markets`; `elefin` and `shark-exchange`
 
 ## Commands
 `npm run dev` (port 4321) · `npm run build` · `npm run posters` · `npm run og` (after partner name or headline changes).
-Checks need the dev server and local Chrome or Edge: `node scripts/e2e.mjs`, `node scripts/qa.mjs --pages=/,/offers --vp=mobile`. There is no `preview` support or unit test suite.
+Checks need the dev server and local Chrome or Edge: `node scripts/e2e.mjs`, `node scripts/qa.mjs --pages=/,/offers --vp=mobile`. There is no `preview` support; `node scripts/serve-build.mjs <port>` serves the last build. Upstox logic: `npm run build && npm run test:upstox` (no credentials needed).
 
 ## Gotchas
 - The `file` storage driver cannot work on Vercel (read-only disk); production needs `SUBMISSIONS_DRIVER=webhook`.
-- Rate limiting and duplicate protection are in memory, per function instance.
+- Rate limiting and duplicate protection are in memory, per function instance (Upstox uses Redis instead).
+- `upstox` has no poster yet: `POSTERS.upstox` is `null` and its page leaves the poster section out.
 - `README.md` is partly outdated: `config/founders.ts` and `data/story.ts` no longer exist, and several links it lists as missing are now set.
 - `pages/sitemap.xml.ts` has a hand-written route list. As of 2026-12-24 it still lists the removed `/our-journey` and omits `/offers`.

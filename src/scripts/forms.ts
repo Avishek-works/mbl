@@ -89,12 +89,29 @@ document.querySelectorAll<HTMLFormElement>('form[data-form]').forEach((form) => 
     status.hidden = !msg;
   };
 
+  /* ── instant verification answer (forms with their own endpoint) ── */
+  const result = form.querySelector<HTMLElement>('[data-form-result]');
+  const showResult = (d: { title: string; message: string; reference?: string; inviteLink?: string } | null) => {
+    if (!result) return;
+    result.hidden = !d;
+    if (!d) return;
+    result.querySelector<HTMLElement>('[data-result-title]')!.textContent = d.title;
+    result.querySelector<HTMLElement>('[data-result-message]')!.textContent = d.message;
+    const ref = result.querySelector<HTMLElement>('[data-result-ref]')!;
+    ref.hidden = !d.reference;
+    ref.querySelector('strong')!.textContent = d.reference ?? '';
+    const link = result.querySelector<HTMLAnchorElement>('[data-result-link]')!;
+    link.hidden = !d.inviteLink;
+    if (d.inviteLink) link.href = d.inviteLink;
+    result.focus();
+  };
+
   const setBusy = (b: boolean) => {
     busy = b;
     submitBtn.disabled = b;
     form.setAttribute('aria-busy', String(b));
     submitBtn.classList.toggle('is-loading', b);
-    btnLabel.textContent = b ? 'Submitting…' : def.submitLabel;
+    btnLabel.textContent = b ? (def.endpoint ? 'Verifying…' : 'Submitting…') : def.submitLabel;
   };
 
   form.addEventListener('focusout', (e) => {
@@ -120,6 +137,7 @@ document.querySelectorAll<HTMLFormElement>('form[data-form]').forEach((form) => 
     e.preventDefault();
     if (busy) return;
     setStatus('');
+    showResult(null);
 
     const v = values();
     const check = validateForm(formId, v);
@@ -143,7 +161,7 @@ document.querySelectorAll<HTMLFormElement>('form[data-form]').forEach((form) => 
       if (age < MIN_TOKEN_AGE) await wait(MIN_TOKEN_AGE - age);
 
       const turnstile = form.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]')?.value;
-      const res = await fetch('/api/submit', {
+      const res = await fetch(def.endpoint ?? '/api/submit', {
         method: 'POST',
         headers: { 'content-type': 'application/json', accept: 'application/json' },
         body: JSON.stringify({
@@ -157,6 +175,13 @@ document.querySelectorAll<HTMLFormElement>('form[data-form]').forEach((form) => 
         }),
       });
       const data = await res.json().catch(() => ({}));
+
+      if (def.endpoint && data.status) {
+        track('form_submit', { form_id: formId, status: data.status, partner: def.partner ?? '' });
+        showResult(data);
+        if (data.inviteLink) openSuccess(data.title, data.message, data.reference, { label: 'Join VIP Club', href: data.inviteLink });
+        return;
+      }
 
       if (res.ok && data.ok) {
         track('form_submit', { form_id: formId, status: 'success', partner: def.partner ?? '' });

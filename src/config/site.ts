@@ -1,5 +1,6 @@
 /** Global brand + site settings. */
 import { LINKS } from './links';
+import type { PartnerSlug } from './partners';
 
 export const SITE = {
   name: 'Market Breakout Live',
@@ -31,7 +32,7 @@ export type NavItem = {
   /** Mark the item active for these path prefixes (in addition to an exact match). */
   match?: string[];
   /** Brand pages shown in a dropdown / submenu under this item (partner slugs). */
-  brands?: ('lemonn' | 'ind' | 'elefin' | 'shark-exchange')[];
+  brands?: PartnerSlug[];
   /** Opens off-site in a new tab. */
   external?: boolean;
 };
@@ -40,7 +41,7 @@ export type NavItem = {
 export const NAV: NavItem[] = [
   { label: 'Home', href: '/' },
   { label: 'Contest & Giveaways', href: '/offers' },
-  { label: 'Indian Markets', href: '/#indian-markets', match: ['/partners/lemonn', '/partners/ind'], brands: ['lemonn', 'ind'] },
+  { label: 'Indian Markets', href: '/#indian-markets', match: ['/partners/upstox', '/partners/lemonn', '/partners/ind'], brands: ['upstox', 'lemonn', 'ind'] },
   { label: 'Gold & Crypto', href: '/#gold-crypto', match: ['/partners/elefin', '/partners/shark-exchange'], brands: ['elefin', 'shark-exchange'] },
   { label: 'Watch Live', href: LINKS.youtube, external: true },
   { label: 'Contact', href: '/contact' },

@@ -11,6 +11,7 @@
     "og": "node scripts/generate-og.mjs",
     "posters": "node scripts/generate-posters.mjs",
     "qa": "node scripts/qa.mjs",
+    "test:upstox": "node scripts/test-upstox.mjs",
     "graph": "node scripts/graph.mjs"
   },
   "engines": {

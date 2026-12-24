@@ -15,7 +15,8 @@ interface Props {
   partner: Partner;
 }
 const { partner: p } = Astro.props;
-const { poster, layout } = p.offer;
+const { layout } = p.offer;
+const poster = p.offer.poster!; // the page leaves this section out while there is no poster
 const spot = posterFor(poster.src)?.hotspot;
 const open = resolveAction(p, { kind: 'account', label: p.hero.ctaLabel }, 'poster');
 const solo = !p.offer.cards; // poster on its own: heading is for screen readers only

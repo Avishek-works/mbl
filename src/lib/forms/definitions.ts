@@ -7,7 +7,7 @@
  * seed / recovery phrases or full card / bank numbers.
  */
 
-export type FormId = 'contact' | 'ind-claim' | 'shark-claim';
+export type FormId = 'contact' | 'ind-claim' | 'shark-claim' | 'upstox-claim';
 export type Rule = 'name' | 'indianMobile' | 'email' | 'accountId' | 'txRef' | 'text' | 'message';
 
 export interface FieldDef {
@@ -31,6 +31,8 @@ export interface FormDef {
   id: FormId;
   partner?: string;
   submitLabel: string;
+  /** API route that verifies this form instantly. Leave out to use /api/submit. */
+  endpoint?: string;
   fields: FieldDef[];
   success: { title: string; message: string };
 }
@@ -95,6 +97,35 @@ export const FORMS: Record<FormId, FormDef> = {
       title: 'Request received!',
       message: 'Congratulations! Your request has been received. Our team will review it and get back to you within 48 hours.',
     },
+  },
+
+  // Checked at once against the brand's sheet (src/lib/upstox). Both identifiers are collected because the sheet's
+  // matching column is not known yet; the UPSTOX_SHEET_*_COLUMN settings decide which one is used.
+  'upstox-claim': {
+    id: 'upstox-claim',
+    partner: 'upstox',
+    submitLabel: 'Submit request',
+    endpoint: '/api/upstox-claim',
+    fields: [
+      { name: 'fullName', label: 'Full name', type: 'text', required: true, rule: 'name', autocomplete: 'name', maxLength: 80, hint: 'As per your Upstox account.', span: 'full' },
+      { name: 'mobile', label: 'Mobile number', type: 'tel', required: true, rule: 'indianMobile', autocomplete: 'tel-national', inputmode: 'tel', placeholder: '10-digit mobile', maxLength: 16, span: 'half' },
+      {
+        name: 'registeredMobile',
+        label: 'Registered mobile (Upstox)',
+        type: 'tel',
+        required: true,
+        rule: 'indianMobile',
+        inputmode: 'tel',
+        placeholder: '10-digit mobile',
+        maxLength: 16,
+        span: 'half',
+        copyFrom: { field: 'mobile', label: 'Same as above' },
+      },
+      { name: 'accountId', label: 'Upstox client / account ID', type: 'text', required: true, rule: 'accountId', maxLength: 40, hint: 'In your Upstox app profile. Enter it exactly as shown.', span: 'full' },
+      { name: 'consent', label: CONSENT_CLAIM('Upstox'), type: 'checkbox', required: true, span: 'full' },
+    ],
+    // Fallback only: the wording shown comes from the server's answer.
+    success: { title: 'Verification Successful!', message: 'Your details have been verified. You can now join the MBL VIP Trading Club.' },
   },
 
   'shark-claim': {

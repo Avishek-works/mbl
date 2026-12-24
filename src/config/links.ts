@@ -49,6 +49,7 @@ export const WHATSAPP = {
  * TODO(client): supply every value below.
  */
 export const PARTNER_LINKS: Record<string, { accountOpen: LinkValue; terms: LinkValue; website: LinkValue }> = {
+  upstox: { accountOpen: 'https://infperf.onelink.me/1W2f/98nws57q', terms: null, website: null },
   lemonn: { accountOpen: 'https://lemonn.co.in/affiliate-deeplink?data=um2yb4', terms: null, website: null },
   ind: { accountOpen: 'https://indmoney.onelink.me/RmHC/8hntpyma', terms: null, website: null },
   elefin: { accountOpen: 'https://partners.elefin.com/go/mbl', terms: null, website: null },

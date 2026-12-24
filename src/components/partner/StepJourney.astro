@@ -1,8 +1,7 @@
 ---
-/** Step journey: big numbers, a short title, one line, and at most one action each. */
+/** Step journey: big numbers, a short title, one line, and up to two actions each. */
 import type { Partner } from '../../config/partners';
 import { resolveAction } from './actions';
-import { LINKS } from '../../config/links';
 import Cta from '../Cta.astro';
 import Icon from '../Icon.astro';
 
@@ -19,19 +18,26 @@ const { partner: p } = Astro.props;
     <ol class="steps__list" role="list" style={`--n:${p.steps.length}`}>
       {
         p.steps.map((s, i) => {
-          const a = s.action && resolveAction(p, s.action, `step_${i + 1}`);
+          const actions = [s.action, s.secondAction].flatMap((x) => (x ? [resolveAction(p, x, `step_${i + 1}`)] : []));
           return (
             <li class="step" data-reveal style={`--d:${i * 110}ms`}>
               <span class="step__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
               <div class="step__body">
-                <h3 class="step__title">
-                  <span class="sr-only">Step {i + 1}: </span>
-                  {s.title}
-                </h3>
-                {s.body && <p class="step__text">{s.body}</p>}
-                {a && (
-                  <div class="step__cta">
-                    {a.scrollTo ? (
+                {s.title && (
+                  <h3 class="step__title">
+                    <span class="sr-only">Step {i + 1}: </span>
+                    {s.title}
+                  </h3>
+                )}
+                {s.body && (
+                  <p class="step__text">
+                    {!s.title && <span class="sr-only">Step {i + 1}: </span>}
+                    {s.body}
+                  </p>
+                )}
+                {actions.length > 0 && (
+                  <div class:list={['step__cta', actions.length > 1 && 'step__cta--pair']}>
+                    {actions.map((a) => a.scrollTo ? (
                       <a class="btn btn--ghost btn--sm" href={a.href!} data-scroll-to={a.scrollTo}>
                         <span>{a.label}</span>
                         <Icon name="arrow-down" />
@@ -40,12 +46,7 @@ const { partner: p } = Astro.props;
                       <Cta href={a.href} variant={i === 0 ? 'primary' : 'ghost'} size="sm" icon={a.icon} iconLeft={a.iconLeft} sponsored={a.sponsored} pendingLabel={a.pendingLabel} track={a.track} trackData={a.trackData}>
                         {a.label}
                       </Cta>
-                    )}
-                    {s.extra && (
-                      <Cta href={LINKS[s.extra.link]} variant="line" icon="arrow-up-right" pendingLabel={s.extra.label} track="partner_extra_click" trackData={{ partner: p.slug, location: `step_${i + 1}` }}>
-                        {s.extra.label}
-                      </Cta>
-                    )}
+                    ))}
                   </div>
                 )}
               </div>
@@ -59,13 +60,6 @@ const { partner: p } = Astro.props;
       <p class="steps__note" data-steps-note>
         <Icon name="chart" size={22} />
         <span>{p.stepsNote}</span>
-      </p>
-    )}
-
-    {p.stepsSafety && (
-      <p class="steps__safe">
-        <Icon name="shield" size={16} />
-        MBL never asks for passwords, OTPs, PINs or recovery phrases.
       </p>
     )}
 
@@ -99,11 +93,12 @@ const { partner: p } = Astro.props;
   .step__text { color: var(--text-2); font-size: 0.9375rem; line-height: 1.5; }
   .step__cta { padding-top: 0.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; }
   .step__cta :global(.btn) { white-space: normal; text-align: center; }
+  /* Two buttons: side by side when they fit, otherwise stacked at equal width */
+  .step__cta--pair { gap: 0.6rem; }
+  .step__cta--pair :global(.btn) { flex: 1 1 12rem; max-width: 18rem; }
 
   .steps__note { display: grid; grid-template-columns: auto 1fr; gap: 0.75rem; align-items: center; margin-top: 1rem; padding: 0.85rem 1.1rem; font-size: 1rem; font-weight: 600; line-height: 1.45; color: var(--c-ivory); background: var(--c-gold-wash); border: 1px solid var(--c-gold-line); border-radius: 10px; }
   .steps__note :global(svg) { color: var(--c-gold); }
-  .steps__safe { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.8rem; font-size: 0.8125rem; color: var(--text-3); }
-  .steps__safe :global(svg) { flex: none; }
 
   @media (max-width: 900px) {
     .steps__list { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }

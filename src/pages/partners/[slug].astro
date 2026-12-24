@@ -50,7 +50,7 @@ const bar = resolveAction(p, { kind: 'account', label: 'Open account' }, 'bottom
 >
   <PartnerHero partner={p} />
   <StepJourney partner={p} />
-  <OfferSection partner={p} />
+  {p.offer.poster && <OfferSection partner={p} />}
   <ClaimSection partner={p} />
   {p.faqs.length > 0 && <HelpSection faqs={p.faqs} partnerSlug={p.slug} />}
   {p.disclosures.length > 0 && <Disclosures partner={p} />}

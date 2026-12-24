@@ -76,7 +76,7 @@ export function hashIp(ip: string): string {
 }
 
 export function makeReference(formId: string): string {
-  const prefix = formId === 'ind-claim' ? 'IND' : formId === 'shark-claim' ? 'SHK' : 'MSG';
+  const prefix = formId === 'ind-claim' ? 'IND' : formId === 'shark-claim' ? 'SHK' : formId === 'upstox-claim' ? 'UPX' : 'MSG';
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const bytes = randomBytes(6);
   let code = '';

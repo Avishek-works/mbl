@@ -32,6 +32,7 @@ const chart = `<svg class="chart" viewBox="0 0 1200 170" preserveAspectRatio="no
 
 const pages = [
   { file: 'default', eyebrow: 'Live Indian market sessions · Free community', title: 'Live Trading with <em>Ankit &amp; Srujan</em>', g: 'rgba(241,188,31,.10)', foot: ['marketbreakoutlive', 'Offers · Live · Community'] },
+  { file: 'upstox', eyebrow: 'Indian Markets Partner · Upstox × MBL', title: 'Open your account. <em>Claim your benefits.</em>', g: 'rgba(241,188,31,.10)', foot: ['MBL community benefits', 'Terms apply'] },
   { file: 'lemonn', eyebrow: 'Indian Markets Partner · Lemonn × MBL', title: 'Make your next market move <em>count.</em>', g: 'rgba(241,188,31,.10)', foot: ['Offers · VIP Trading Club', 'Terms apply'] },
   { file: 'ind', eyebrow: 'Indian Markets Partner · INDmoney × MBL', title: 'Open your account. <em>Claim your benefits.</em>', g: 'rgba(241,188,31,.10)', foot: ['MBL community benefits', 'Terms apply'] },
   { file: 'elefin', eyebrow: 'Gold & Crypto Partner · Elefin × MBL', title: 'Explore a world <em>beyond the markets.</em>', g: 'rgba(241,188,31,.10)', foot: ['Gold · BTC · VIP Club', 'Risk & terms apply'] },
