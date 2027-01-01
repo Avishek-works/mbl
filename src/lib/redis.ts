@@ -6,12 +6,24 @@ export interface RedisConfig {
   token: string;
 }
 
-/** Vercel's Redis integration sets either pair of names. Null = no Redis connected. */
-export function redisConfig(): RedisConfig | null {
-  const url = env('UPSTASH_REDIS_REST_URL') || env('KV_REST_API_URL');
-  const token = env('UPSTASH_REDIS_REST_TOKEN') || env('KV_REST_API_TOKEN');
-  return url && token ? { url, token } : null;
+/** Vercel's Redis integration sets either pair of names. A URL is never combined with the other pair's token. */
+const PAIRS = [
+  ['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN'],
+  ['KV_REST_API_URL', 'KV_REST_API_TOKEN'],
+] as const;
+
+/** The settings, or the names (never the values) of what is missing or invalid. */
+export function readRedisConfig(): { config: RedisConfig | null; missing: string[]; invalid: string[] } {
+  const pair = PAIRS.find((names) => names.every((n) => env(n)));
+  if (!pair) return { config: null, missing: PAIRS[0].filter((n) => !env(n)), invalid: [] };
+  const [url, token] = pair.map((n) => env(n));
+  // The REST address starts with https://, unlike the redis:// one shown beside it in the dashboard.
+  if (!URL.canParse(url) || new URL(url).protocol !== 'https:') return { config: null, missing: [], invalid: [pair[0]] };
+  return { config: { url, token }, missing: [], invalid: [] };
 }
+
+/** Null = no usable Redis settings. */
+export const redisConfig = (): RedisConfig | null => readRedisConfig().config;
 
 export function redisClient({ url, token }: RedisConfig, timeoutMs = 4000) {
   return async function redis<T>(...command: (string | number)[]): Promise<T> {

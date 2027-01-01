@@ -27,6 +27,7 @@ export interface Claim {
 const PREFIX = 'mbl:upstox:';
 const LOCK_SECONDS = 60; // longer than the function's 30 s limit
 const AUDIT_MAX = 20_000;
+const COPIES_MAX = 20_000;
 
 export function claimStore(config: RedisConfig) {
   const redis = redisClient(config);
@@ -47,6 +48,11 @@ export function claimStore(config: RedisConfig) {
       return async () => {
         await redis('EVAL', "if redis.call('GET',KEYS[1])==ARGV[1] then return redis.call('DEL',KEYS[1]) end return 0", 1, name, owner);
       };
+    },
+    /** Form copies that could not reach the forms sheet, so none is lost. */
+    async keepCopy(record: unknown): Promise<void> {
+      await redis('RPUSH', `${PREFIX}copies`, JSON.stringify(record));
+      await redis('LTRIM', `${PREFIX}copies`, -COPIES_MAX, -1);
     },
     async audit(entry: Record<string, unknown>): Promise<void> {
       await redis('RPUSH', `${PREFIX}audit`, JSON.stringify(entry));

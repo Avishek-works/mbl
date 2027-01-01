@@ -3,11 +3,13 @@ import { createHash } from 'node:crypto';
 import type { APIRoute } from 'astro';
 import { clientIp, json, methodNotAllowed, pagePath, readForm, visitorKey } from '../../lib/api';
 import { validateForm } from '../../lib/forms/definitions';
-import { hashIp, makeReference, storeSubmission, verifyFormToken, verifyTurnstile } from '../../lib/forms/server';
+import { hashIp, makeReference, storeSubmission, verifyFormToken, verifyTurnstile, type SubmissionRecord } from '../../lib/forms/server';
 import { logSecurity } from '../../lib/log';
+import { redisConfig } from '../../lib/redis';
 import { logUpstox, processClaim, REPLIES, type ClaimReply } from '../../lib/upstox/claim';
 import { upstoxConfig } from '../../lib/upstox/config';
 import { normaliseUcc } from '../../lib/upstox/sheet';
+import { claimStore } from '../../lib/upstox/store';
 
 export const prerender = false;
 
@@ -19,7 +21,7 @@ const answer = (reply: ClaimReply) =>
 
 export const POST: APIRoute = async (context) => {
   const body = await readForm(context, 'claim', { status: 'rate_limited', title: 'Too Many Attempts' });
-  if (body instanceof Response) return body;
+  if (body instanceof Response) return body.status === 503 ? answer(REPLIES.unavailable()) : body;
   const { request } = context;
   const ip = clientIp(context);
   const visitor = visitorKey(ip);
@@ -47,29 +49,33 @@ export const POST: APIRoute = async (context) => {
   const ipHash = hashIp(ip);
 
   /**
-   * Keeps the full request in the team's usual forms storage, like the other brands. Never affects the outcome.
+   * Keeps the full request in the team's usual forms storage, like the other brands, or in Redis if that fails.
+   * Never affects the outcome.
    * The ID is the same for every submission of one UCC code, so the forms sheet keeps a single row.
    */
   const keepCopy = async (reference: string) => {
     const submissionId = `${FORM}:${createHash('sha256').update(ucc).digest('hex').slice(0, 32)}`;
+    const record: SubmissionRecord = {
+      reference,
+      submissionId,
+      formId: FORM,
+      partner: 'upstox',
+      submittedAt: new Date().toISOString(),
+      values: form.values,
+      meta: { ipHash, userAgent: (request.headers.get('user-agent') ?? '').slice(0, 200), page: pagePath(body.page) },
+    };
     try {
-      await storeSubmission({
-        reference,
-        submissionId,
-        formId: FORM,
-        partner: 'upstox',
-        submittedAt: new Date().toISOString(),
-        values: form.values,
-        meta: { ipHash, userAgent: (request.headers.get('user-agent') ?? '').slice(0, 200), page: pagePath(body.page) },
-      });
+      await storeSubmission(record);
     } catch (err) {
-      logUpstox('copy_failed', { error: (err as Error).message }, 'error');
+      const redis = redisConfig();
+      const kept = !!redis && (await claimStore(redis).keepCopy(record).then(() => true, () => false));
+      logUpstox('copy_failed', { reference, error: (err as Error).message, keptInRedis: kept }, 'error');
     }
   };
 
   const settings = upstoxConfig();
-  if ('problems' in settings) {
-    logUpstox('not_configured', { missing: settings.problems }, 'error');
+  if (!('config' in settings)) {
+    logUpstox('not_configured', settings, 'error');
     await keepCopy(makeReference(FORM));
     return answer(REPLIES.unavailable());
   }

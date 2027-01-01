@@ -13,11 +13,14 @@ import type { FormId } from './definitions';
 /* ───────────── signed time tokens (bot friction) ───────────── */
 
 let devSecret: string | null = null;
+const configuredSecret = () => env('FORM_SECRET').replace(/^change-me-to-a-long-random-string$/, '');
+/** On Vercel the secret must be set: instances with different secrets refuse each other's tokens and count visitors separately. */
+export const formSecretMissing = (): boolean => !!process.env.VERCEL && !configuredSecret();
 function secret(): string {
-  const s = env('FORM_SECRET');
-  if (s && s !== 'change-me-to-a-long-random-string') return s;
+  const s = configuredSecret();
+  if (s) return s;
   // Fallback: random per process. Fine for dev; on Vercel another instance would refuse the token.
-  if (!devSecret && process.env.VERCEL) logSecurity('form_secret_missing', { effect: 'form submissions can fail at random' }, 'error');
+  if (!devSecret && process.env.VERCEL) logSecurity('form_secret_missing', { missing: ['FORM_SECRET'], effect: 'form submissions can fail at random' }, 'error');
   devSecret ??= randomBytes(32).toString('hex');
   return devSecret;
 }
@@ -119,6 +122,7 @@ export interface SubmissionRecord {
   meta: { ipHash: string; userAgent: string; page: string | null };
 }
 
+/** Local development only: see storageDriver(). */
 async function fileDriver(rec: SubmissionRecord) {
   const dir = path.resolve(process.cwd(), env('SUBMISSIONS_DIR', '.data/submissions'));
   await mkdir(dir, { recursive: true, mode: 0o700 });
@@ -158,12 +162,20 @@ async function webhookDriver(rec: SubmissionRecord): Promise<string> {
   return rec.reference;
 }
 
+/** Vercel's disk is read-only and not shared, so files are never used there, whatever the setting says. */
+function storageDriver(): string {
+  const chosen = env('SUBMISSIONS_DRIVER');
+  if (!process.env.VERCEL) return chosen || 'file';
+  if (chosen && chosen !== 'webhook') logSecurity('file_storage_ignored', { variable: 'SUBMISSIONS_DRIVER', using: 'webhook' }, 'error');
+  return 'webhook';
+}
+
 /**
  * Persists a submission and returns its reference (the original one if a retry was already saved).
  * Throws if storage fails — the API then reports an error (never a false success).
  */
 export async function storeSubmission(rec: SubmissionRecord): Promise<string> {
-  const driver = env('SUBMISSIONS_DRIVER', 'file');
+  const driver = storageDriver();
   if (driver === 'webhook') return webhookDriver(rec);
   if (driver === 'file+webhook') {
     await fileDriver(rec);

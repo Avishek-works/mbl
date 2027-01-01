@@ -4,7 +4,8 @@
  * Prefixed UPSTOX_ so no other brand can share its sheet, bot or group by accident.
  */
 import { env } from '../env';
-import { redisConfig, type RedisConfig } from '../redis';
+import { formSecretMissing } from '../forms/server';
+import { readRedisConfig, type RedisConfig } from '../redis';
 
 export interface UpstoxConfig {
   sheet: {
@@ -40,21 +41,28 @@ const REQUIRED = [
 ] as const;
 
 /** Returns the settings, or the names (never the values) of what is missing or invalid. */
-export function upstoxConfig(): { config: UpstoxConfig } | { problems: string[] } {
-  const problems: string[] = [];
+export function upstoxConfig(): { config: UpstoxConfig } | { missing: string[]; invalid: string[] } {
+  const missing: string[] = [];
+  const invalid: string[] = [];
   const number = (key: string, fallback: number, min: number, max: number, whole = false) => {
     const raw = env(key);
     const n = raw ? Number(raw) : fallback;
-    if (!Number.isFinite(n) || n < min || n > max || (whole && !Number.isInteger(n))) problems.push(key);
+    if (!Number.isFinite(n) || n < min || n > max || (whole && !Number.isInteger(n))) invalid.push(key);
     return n;
   };
 
   // The off switch: stays off until the real sheet and bot have been tested together.
-  if (env('UPSTOX_VERIFICATION_ENABLED') !== 'true') problems.push('UPSTOX_VERIFICATION_ENABLED');
-  for (const key of REQUIRED) if (!env(key)) problems.push(key);
+  const enabled = env('UPSTOX_VERIFICATION_ENABLED');
+  if (!enabled) missing.push('UPSTOX_VERIFICATION_ENABLED');
+  else if (enabled.toLowerCase() !== 'true') invalid.push('UPSTOX_VERIFICATION_ENABLED (not "true")');
+  for (const key of REQUIRED) if (!env(key)) missing.push(key);
+  if (formSecretMissing()) missing.push('FORM_SECRET');
+  // The ID alone, not the sheet's whole address.
+  if (!/^[\w-]*$/.test(env('UPSTOX_SHEET_ID'))) invalid.push('UPSTOX_SHEET_ID');
 
-  const redis = redisConfig();
-  if (!redis) problems.push('UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN');
+  const redis = readRedisConfig();
+  missing.push(...redis.missing);
+  invalid.push(...redis.invalid);
 
   const config: UpstoxConfig = {
     sheet: {
@@ -75,7 +83,7 @@ export function upstoxConfig(): { config: UpstoxConfig } | { problems: string[] 
       expiryHours: number('UPSTOX_INVITE_EXPIRY_HOURS', 48, 1, 8760),
       memberLimit: number('UPSTOX_INVITE_MEMBER_LIMIT', 1, 1, 99999, true),
     },
-    redis: redis!,
+    redis: redis.config!,
   };
-  return problems.length ? { problems } : { config };
+  return missing.length || invalid.length ? { missing, invalid } : { config };
 }
