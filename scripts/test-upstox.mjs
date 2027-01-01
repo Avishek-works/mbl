@@ -28,6 +28,7 @@ const row = (ucc, active, traded, rest = {}) => ['Influencer Name', traded, ucc,
 async function world() {
   const g = { rows: [], cell: null, status: 200, sts: 200, iam: 200, delay: 0, reads: 0, audience: `https:${PROVIDER}`, headers: HEADERS };
   const tg = { ok: true, delay: 0 };
+  const forms = { ok: true, rows: [] };
   const redis = new Map(); const lists = new Map(); const invites = []; const revoked = [];
 const redisDo = ([cmd, key, ...a]) => {
   if (cmd === 'GET') return redis.get(key) ?? null;
@@ -75,13 +76,15 @@ const mock = createServer(async (req, res) => {
     invites.push({ ...b, invite_link });
     return send({ ok: true, result: { ...b, invite_link } });
   }
+  if (host === 'script.google.com') { if (!forms.ok) return send({ ok: false, error: 'unauthorized' }); const b = JSON.parse(body); forms.rows.push(b); return send({ ok: true, reference: b.reference }); }
+  if (host === 'redis.test' && (redis.down || req.headers.authorization !== 'Bearer r')) return send({ error: 'WRONGPASS' }, 401);
   if (host === 'redis.test') { try { return send({ result: redisDo(JSON.parse(body)) }); } catch (e) { return send({ error: e.message }, 400); } }
   send({}, 404);
 });
 await new Promise((r) => mock.listen(0, '127.0.0.1', r));
 const record = (id) => JSON.parse(redis.get(`mbl:upstox:claim:id=${id}`));
 return {
-  g, tg, redis, invites, revoked, record,
+  g, tg, redis, lists, forms, invites, revoked, record,
   url: `http://127.0.0.1:${mock.address().port}`,
   dir: mkdtempSync(path.join(tmpdir(), 'mbl-upstox-')),
   edit: (id, o) => redis.set(`mbl:upstox:claim:id=${id}`, JSON.stringify({ ...record(id), ...o })),
@@ -320,8 +323,82 @@ scenario(async (w) => {
   await withServer(w, { ...CONFIG, UPSTOX_VERIFICATION_ENABLED: '', GCP_AUDIENCE: '', UPSTOX_TELEGRAM_BOT_TOKEN: '' }, async ({ claim, log }) => {
     const r = await claim('8RBLA3');
     check('Not configured: temporary message, nothing contacted', r.http === 503 && r.status === 'unavailable' && w.g.reads === 0 && [...w.redis.keys()].every((k) => k.startsWith('mbl:rate:')), r);
+    check('Not configured: no invented names', !/UPSTASH|GCP_PROJECT_NUMBER|FORM_SECRET/.test(log()), log());
     check('Not configured: log names the missing settings', /not_configured.*UPSTOX_VERIFICATION_ENABLED.*GCP_AUDIENCE.*UPSTOX_TELEGRAM_BOT_TOKEN/.test(log()));
   });
+});
+
+/* 5 ── on Vercel: read-only disk, several instances */
+const VERCEL = { VERCEL: '1', MOCK_READ_ONLY_DISK: '1', SUBMISSIONS_DIR: '', SUBMISSIONS_DRIVER: '' };
+const SHEET_COPY = { SUBMISSIONS_WEBHOOK_URL: 'https://script.google.com/macros/s/x/exec', SUBMISSIONS_WEBHOOK_SECRET: 'FORMS-SECRET' };
+for (const driver of ['', 'file', 'file+webhook']) scenario(async (w) => {
+  w.g.rows = ROWS();
+  await withServer(w, { ...CONFIG, ...VERCEL, ...SHEET_COPY, SUBMISSIONS_DRIVER: driver }, async ({ claim, log }) => {
+    const r = await claim('8RBLA3');
+    check(`Vercel, SUBMISSIONS_DRIVER="${driver}": verified, copy in the forms sheet, disk not touched`, r.status === 'verified' && w.forms.rows.length === 1 && w.forms.rows[0].values.accountId === '8RBLA3' && !/EROFS|copy_failed/.test(log()), log());
+    check(`Vercel, SUBMISSIONS_DRIVER="${driver}": a file setting is reported`, /file_storage_ignored/.test(log()) === !!driver);
+  });
+});
+scenario(async (w) => {
+  w.g.rows = ROWS();
+  await withServer(w, { ...CONFIG, ...VERCEL }, async ({ claim, log }) => {
+    const r = await claim('8RBLA3');
+    const kept = (w.lists.get('mbl:upstox:copies') ?? []).map((x) => JSON.parse(x));
+    check('Vercel without a webhook: verified, copy kept in Redis', r.status === 'verified' && kept.length === 1 && kept[0].values.accountId === '8RBLA3' && kept[0].reference === r.reference, kept);
+    check('Vercel without a webhook: log names the variable', /copy_failed.*SUBMISSIONS_WEBHOOK_URL is not set.*"keptInRedis":true/.test(log()) && !/EROFS/.test(log()), log());
+  });
+});
+scenario(async (w) => {
+  w.g.rows = ROWS(); w.forms.ok = false;
+  await withServer(w, { ...CONFIG, ...VERCEL, ...SHEET_COPY }, async ({ claim, log }) => {
+    const r = await claim('8RBLA3');
+    check('Forms sheet refuses the copy: kept in Redis, logged without secrets', r.status === 'verified' && w.lists.get('mbl:upstox:copies')?.length === 1 && /copy_failed/.test(log()) && !/FORMS-SECRET|8RBLA3/.test(log()), log());
+  });
+});
+
+/* 6 ── settings */
+for (const [name, env, list, names] of [
+  ['the settings from the production log', { UPSTOX_VERIFICATION_ENABLED: '', UPSTOX_SHEET_ID: '', UPSTOX_SHEET_TAB: '', UPSTASH_REDIS_REST_URL: '', UPSTASH_REDIS_REST_TOKEN: '' }, 'missing', ['UPSTOX_VERIFICATION_ENABLED', 'UPSTOX_SHEET_ID', 'UPSTOX_SHEET_TAB', 'UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN']],
+  ['only the Redis token', { UPSTASH_REDIS_REST_TOKEN: ' ' }, 'missing', ['UPSTASH_REDIS_REST_TOKEN']],
+  ['a token from the other pair', { UPSTASH_REDIS_REST_TOKEN: '', KV_REST_API_TOKEN: 'r' }, 'missing', ['UPSTASH_REDIS_REST_TOKEN']],
+  ['FORM_SECRET', { FORM_SECRET: 'change-me-to-a-long-random-string' }, 'missing', ['FORM_SECRET']],
+  ['redis:// address', { UPSTASH_REDIS_REST_URL: 'rediss://default:HIDDEN@redis.test:6379' }, 'invalid', ['UPSTASH_REDIS_REST_URL']],
+  ['switched off', { UPSTOX_VERIFICATION_ENABLED: 'false' }, 'invalid', ['UPSTOX_VERIFICATION_ENABLED (not "true")']],
+  ['whole sheet address as ID', { UPSTOX_SHEET_ID: 'https://docs.google.com/spreadsheets/d/HIDDEN/edit' }, 'invalid', ['UPSTOX_SHEET_ID']],
+]) scenario(async (w) => {
+  await withServer(w, { ...CONFIG, ...VERCEL, KV_REST_API_URL: '', KV_REST_API_TOKEN: '', ...env }, async ({ claim, log }) => {
+    const r = await claim('8RBLA3');
+    const line = /\[upstox\] (\{"event":"not_configured".*\})/.exec(log());
+    const said = line ? JSON.parse(line[1]) : {};
+    check(`Settings, ${name}: 503, exact names logged, no values`, r.http === 503 && r.status === 'unavailable' && said[list]?.join() === names.join() && !said[list === 'missing' ? 'invalid' : 'missing'].length && !/HIDDEN/.test(log()) && !w.g.reads, log());
+  });
+});
+scenario(async (w) => {
+  w.g.rows = ROWS();
+  const padded = Object.fromEntries(Object.entries({ ...CONFIG, ...SHEET_COPY }).map(([k, v]) => [k, ` ${v}\n`]));
+  await withServer(w, { ...padded, ...VERCEL }, async ({ claim, log }) => check('Spaces and line breaks around values do no harm', (await claim('8RBLA3')).status === 'verified', log()));
+});
+scenario(async (w) => {
+  w.g.rows = ROWS();
+  await withServer(w, { ...CONFIG, ...VERCEL, ...SHEET_COPY, UPSTASH_REDIS_REST_URL: '', UPSTASH_REDIS_REST_TOKEN: '', KV_REST_API_URL: 'https://redis.test', KV_REST_API_TOKEN: 'r' }, async ({ claim }) => check('KV_REST_API_* names work too', (await claim('8RBLA3')).status === 'verified'));
+});
+
+/* 7 ── rate limits across instances, and Redis trouble */
+scenario(async (w) => {
+  w.g.rows = ROWS();
+  const env = { ...CONFIG, ...VERCEL, ...SHEET_COPY };
+  await withServer(w, env, (a) => withServer(w, env, async (b) => {
+    const codes = [];
+    for (let i = 0; i < 10; i++) codes.push((await (i % 2 ? a : b).claim(`ZR00${i}`, { keepRate: true })).http);
+    check('Two instances share the Upstox limit: 8 pass, then 429', codes.join() === '200,200,200,200,200,200,200,200,429,429', codes);
+    a.freeRates();
+    w.redis.down = true;
+    const reads = w.g.reads;
+    const r = await a.claim('8RBLA3');
+    check('Redis failing: refused as a technical error, not counted per instance', r.http === 503 && r.status === 'unavailable' && !!r.title && !w.invites.length && w.g.reads === reads && /rate_limit_store_failed.*request refused/.test(a.log()), r);
+    w.redis.down = false;
+    check('Redis back: works again', (await a.claim('8RBLA3')).status === 'verified');
+  }));
 });
 
 // Four at a time keeps the machine responsive

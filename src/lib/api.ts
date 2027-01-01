@@ -38,10 +38,11 @@ export function visitorKey(ip: string): string {
   return hashIp(groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':'));
 }
 
-/** Returns a 429 reply when the visitor is over the limit, otherwise null. `extra` adds fields the form expects. */
+/** Returns a 429 reply when the visitor is over the limit (503 if a strict limit cannot be counted), otherwise null. `extra` adds fields the form expects. */
 export async function limitVisitor(name: LimitName, context: APIContext, extra: Record<string, unknown> = {}): Promise<Response | null> {
-  const { limited, retryAfter } = await rateLimit(name, visitorKey(clientIp(context)));
+  const { limited, retryAfter, failed } = await rateLimit(name, visitorKey(clientIp(context)));
   if (!limited) return null;
+  if (failed) return json(503, { ok: false, error: 'unavailable' });
   return json(
     429,
     { ok: false, error: 'rate_limited', message: `Too many attempts. Please try again in ${waitText(retryAfter)}.`, ...extra },

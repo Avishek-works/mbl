@@ -106,8 +106,9 @@ export async function processClaim(config: UpstoxConfig, input: { ucc: string; i
 
   const account = createHash('sha256').update(who.accountId).digest('hex').slice(0, 24);
   for (const [name, id] of [['upstox', input.visitor], ['upstox-account', account]] as const) {
-    const { limited, retryAfter } = await rateLimit(name, id);
+    const { limited, retryAfter, failed } = await rateLimit(name, id);
     if (!limited) continue;
+    if (failed) return REPLIES.unavailable(); // logged by rateLimit
     await audit('rate_limited', { limit: name });
     return REPLIES.rateLimited(retryAfter);
   }

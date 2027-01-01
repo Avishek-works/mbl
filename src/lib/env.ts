@@ -6,5 +6,6 @@ import { getSecret } from 'astro:env/server';
 
 export function env(key: string, fallback = ''): string {
   const v = getSecret(key) ?? process.env[key];
-  return typeof v === 'string' && v.length > 0 ? v : fallback;
+  // A space or line break pasted along with a value would break tokens, URLs and "true".
+  return (typeof v === 'string' && v.trim()) || fallback;
 }

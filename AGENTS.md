@@ -59,8 +59,8 @@ Partners: `upstox`, `lemonn` and `ind` (in that order) are `indian-markets`; `el
 Checks need the dev server and local Chrome or Edge: `node scripts/e2e.mjs`, `node scripts/qa.mjs --pages=/,/offers --vp=mobile`. There is no `preview` support; `node scripts/serve-build.mjs <port>` serves the last build. Upstox logic: `npm run build && npm run test:upstox` (no credentials needed). Security and headers: `npm run test:security` (also needs a build). Every outbound link, clicked: `node scripts/test-links.mjs <url>`; its list is the client's, kept apart from `config/links.ts` on purpose.
 
 ## Gotchas
-- The `file` storage driver cannot work on Vercel (read-only disk); production needs `SUBMISSIONS_DRIVER=webhook`.
-- Rate limits and duplicate protection use Redis when `UPSTASH_REDIS_REST_*` or `KV_REST_API_*` is set; otherwise they fall back to memory per function instance.
+- Never write to disk in a request: Vercel's is read-only. The `file` storage driver is for local use; on Vercel `webhook` is always used and needs `SUBMISSIONS_WEBHOOK_URL`.
+- Rate limits and duplicate protection use Redis when `UPSTASH_REDIS_REST_*` or `KV_REST_API_*` is set; otherwise they fall back to memory per function instance and log an error. The Upstox limits (`strict`) refuse the request instead if Redis fails.
 - `upstox` has no poster yet: `POSTERS.upstox` is `null` and its page leaves the poster section out.
 - `README.md` is partly outdated: `config/founders.ts` and `data/story.ts` no longer exist, and several links it lists as missing are now set.
 - `pages/sitemap.xml.ts` has a hand-written route list.

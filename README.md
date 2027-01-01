@@ -101,7 +101,7 @@ Every page also has:
 - **Storage** has two options:
   - `file` (the default) appends to `.data/submissions/*.jsonl`. This file is outside the public site and excluded from git.
   - `webhook` POSTs JSON to Google Sheets (see "Google Sheets setup" below), or to your CRM, Zapier, n8n and similar tools.
-  - Choose with `SUBMISSIONS_DRIVER`. IP addresses are stored only as hashes.
+  - Choose with `SUBMISSIONS_DRIVER`. On Vercel the disk is read-only, so `webhook` is always used there. IP addresses are stored only as hashes.
 - **Market strip** (`GET /api/market`) uses a swappable adapter. It shows open / pre-open / closed status in IST, a last-updated timestamp, refreshes every 60 s while the market is open, and pauses when the tab is hidden.
 - **Analytics** sends each event to `dataLayer`, so it works with Google Tag Manager, and to GA4 when `PUBLIC_GA4_ID` is set. A consent banner appears only when GA4 is on. Events tracked:
   - `partner_account_open`
@@ -153,7 +153,7 @@ A UCC code that already has a link gets the same link again, as long as the shee
 4. **Redis:** add Upstash Redis from the Vercel Marketplace. It holds claim records, rate limits and the audit log. Turn eviction off.
 5. **Live check:** the Google permission covers only Vercel's *production* environment, so a preview deployment cannot read the sheet. Use `vercel deploy --prod --skip-domain`: a production deployment that the public domain does not point to. With `UPSTOX_VERIFICATION_ENABLED=true`, try one UCC code for each row of the table, and a good one twice (same link). Promote it only after that.
 
-**If it says "Temporarily Unavailable"**, search the Vercel logs for `[upstox]`. `not_configured` lists missing variables. `sheet_unavailable` has a `kind`: `google_auth` (sign-in; "audience" in the text means `GCP_AUDIENCE` does not match the provider), `sheets_api` (403 = sheet not shared, 404 = wrong ID, 400 = wrong tab), `timeout` or `sheet_data`. `invite_failed` is Telegram.
+**If it says "Temporarily Unavailable"**, search the Vercel logs for `[upstox]`. `not_configured` lists missing and invalid variables by name. `copy_failed` means the team's copy did not reach the forms sheet; `keptInRedis` says whether it is in the list `mbl:upstox:copies` instead. `sheet_unavailable` has a `kind`: `google_auth` (sign-in; "audience" in the text means `GCP_AUDIENCE` does not match the provider), `sheets_api` (403 = sheet not shared, 404 = wrong ID, 400 = wrong tab), `timeout` or `sheet_data`. `invite_failed` is Telegram.
 
 **Local development:** `npm run dev` cannot sign in to Google, so the form shows "Temporarily Unavailable"; use the tests below. To read a test sheet locally, grant the same role to the project's *development* environment, then `vercel env pull .env` and export `VERCEL_OIDC_TOKEN` from it in the shell. Never create a key for this.
 

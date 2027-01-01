@@ -1,20 +1,21 @@
 /**
  * Rate limits, counted in Redis so every serverless instance shares them. Server-only.
- * If Redis is missing or down, each instance counts for itself: weaker, but real visitors are not locked out.
+ * If Redis is missing or down, each instance counts for itself and logs an error: weaker, but real visitors are
+ * not locked out. The `strict` Upstox limits protect invite links: if Redis fails, those requests are refused.
  * Change a limit with its environment variable: comma-separated "requests/seconds" pairs, e.g. "10/60,40/3600".
  */
 import { env } from './env';
 import { logSecurity } from './log';
-import { redisClient, redisConfig } from './redis';
+import { readRedisConfig, redisClient } from './redis';
 
 const LIMITS = {
   /** Contact, INDmoney and Shark Exchange forms, per visitor. */
   submit: { variable: 'RATE_LIMIT_SUBMIT', fallback: '10/60,40/3600' },
   /** Every request to the Upstox endpoint, valid or not, per visitor. */
-  claim: { variable: 'RATE_LIMIT_CLAIM', fallback: '20/600' },
+  claim: { variable: 'RATE_LIMIT_CLAIM', fallback: '20/600', strict: true },
   /** Upstox checks that reach the sheet and Telegram, per visitor and per Upstox account. */
-  upstox: { variable: 'RATE_LIMIT_UPSTOX', fallback: '8/600,40/86400' },
-  'upstox-account': { variable: 'RATE_LIMIT_UPSTOX_ACCOUNT', fallback: '10/3600' },
+  upstox: { variable: 'RATE_LIMIT_UPSTOX', fallback: '8/600,40/86400', strict: true },
+  'upstox-account': { variable: 'RATE_LIMIT_UPSTOX_ACCOUNT', fallback: '10/3600', strict: true },
   /** Form tokens, per visitor. */
   token: { variable: 'RATE_LIMIT_TOKEN', fallback: '60/600' },
   /** Ticker and live status, per visitor. Mostly answered by the CDN and server cache, so counted per instance. */
@@ -59,23 +60,31 @@ function countInMemory(keys: string[], rules: Rule[]): number[] {
 
 let warned = false;
 
-/** Counts one request by `who` (already hashed). `retryAfter` is in seconds, 0 = allowed. */
-export async function rateLimit(name: LimitName, who: string): Promise<{ limited: boolean; retryAfter: number }> {
+/**
+ * Counts one request by `who` (already hashed). `retryAfter` is in seconds, 0 = allowed.
+ * `failed`: a strict limit could not be counted, so the request is refused for a technical reason.
+ */
+export async function rateLimit(name: LimitName, who: string): Promise<{ limited: boolean; retryAfter: number; failed?: boolean }> {
   const rules = rulesFor(name);
   const now = Date.now();
   const keys = rules.map((r) => `mbl:rate:${name}:${who}:${r.seconds}:${Math.floor(now / (r.seconds * 1000))}`);
 
   let counts: number[] | null = null;
-  const redis = name === 'feed' ? null : redisConfig();
-  if (redis) {
+  const strict = 'strict' in LIMITS[name];
+  const { config: redis, missing, invalid } = readRedisConfig();
+  if (name === 'feed') {
+    // counted per instance on purpose
+  } else if (redis) {
     try {
-      counts = await redisClient(redis, 1500)<number[]>('EVAL', COUNT, keys.length, ...keys, ...rules.map((r) => r.seconds));
+      counts = await redisClient(redis, strict ? 3000 : 1500)<number[]>('EVAL', COUNT, keys.length, ...keys, ...rules.map((r) => r.seconds));
     } catch (err) {
-      logSecurity('rate_limit_store_failed', { error: (err as Error).message }, 'error');
+      logSecurity('rate_limit_store_failed', { limit: name, effect: strict ? 'request refused' : 'counted per instance', error: (err as Error).message }, 'error');
+      if (strict) return { limited: true, retryAfter: 60, failed: true };
     }
-  } else if (name !== 'feed' && process.env.VERCEL && !warned) {
+  } else if (process.env.VERCEL && !warned) {
+    // The Upstox endpoint needs Redis and answers "unavailable" without it, so nothing is weaker there.
     warned = true;
-    logSecurity('rate_limit_store_missing', { effect: 'limits are counted per instance only' }, 'error');
+    logSecurity('rate_limit_store_missing', { missing, invalid, effect: 'limits are counted per instance only' }, 'error');
   }
   counts ??= countInMemory(keys, rules);
 
