@@ -7,7 +7,7 @@ import { hashIp, makeReference, storeSubmission, verifyFormToken, verifyTurnstil
 import { logSecurity } from '../../lib/log';
 import { logUpstox, processClaim, REPLIES, type ClaimReply } from '../../lib/upstox/claim';
 import { upstoxConfig } from '../../lib/upstox/config';
-import { normaliseAccountId } from '../../lib/upstox/sheet';
+import { normaliseUcc } from '../../lib/upstox/sheet';
 
 export const prerender = false;
 
@@ -43,16 +43,15 @@ export const POST: APIRoute = async (context) => {
 
   const form = validateForm(FORM, body.values);
   if (!form.ok) return json(422, { ok: false, error: 'validation', errors: form.errors });
-  const accountId = normaliseAccountId(String(form.values.accountId));
-  const mobile = String(form.values.registeredMobile);
+  const ucc = normaliseUcc(form.values.accountId);
   const ipHash = hashIp(ip);
 
   /**
    * Keeps the full request in the team's usual forms storage, like the other brands. Never affects the outcome.
-   * The ID is the same for every submission of one account, so the forms sheet keeps a single row.
+   * The ID is the same for every submission of one UCC code, so the forms sheet keeps a single row.
    */
   const keepCopy = async (reference: string) => {
-    const submissionId = `${FORM}:${createHash('sha256').update(`${accountId}|${mobile}`).digest('hex').slice(0, 32)}`;
+    const submissionId = `${FORM}:${createHash('sha256').update(ucc).digest('hex').slice(0, 32)}`;
     try {
       await storeSubmission({
         reference,
@@ -78,7 +77,7 @@ export const POST: APIRoute = async (context) => {
   let copy: Promise<void> | undefined;
   let reply: ClaimReply;
   try {
-    reply = await processClaim(settings.config, { accountId, mobile, ipHash, visitor, onNew: (reference) => (copy = keepCopy(reference)) });
+    reply = await processClaim(settings.config, { ucc, ipHash, visitor, onNew: (reference) => (copy = keepCopy(reference)) });
   } catch (err) {
     logUpstox('claim_failed', { error: (err as Error).message }, 'error');
     reply = REPLIES.unavailable();

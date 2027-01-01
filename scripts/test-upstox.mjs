@@ -6,7 +6,6 @@
  */
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
-import { createVerify, generateKeyPairSync } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -20,10 +19,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const HOUR = 3_600_000;
 
 /* ── stand-ins ── */
-const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048, publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
-const HEADERS = ['Name', 'Client Code', 'Phone', 'Trade Ready'];
+const jwt = (claims) => ['{"alg":"RS256"}', JSON.stringify({ sub: 'owner:team:project:mbl:environment:production', exp: Math.floor(Date.now() / 1000) + 7200, ...claims }), 'sig'].map((x) => Buffer.from(x).toString('base64url')).join('.');
+const TEAM = 'https://vercel.com/team';
+const PROVIDER = '//iam.googleapis.com/projects/123/locations/global/workloadIdentityPools/pool/providers/prov';
+// Column order differs from the client's list on purpose: columns are found by name.
+const HEADERS = ['Influencer', 'FnO Trade Done', 'UCC code', 'UCC date', 'KYC Complete', 'Account Open', 'Cash Trade Done', 'FnO  active', 'Grade', 'Grade Stage'];
+const row = (ucc, active, traded, rest = {}) => ['Influencer Name', traded, ucc, '01 Jan 2027', rest.kyc ?? 'Yes', rest.open ?? '-', '-', active, 'D', 'Early'];
 async function world() {
-  const g = { rows: [], modified: Date.now() - HOUR, cell: null, status: 200, reads: 0, headers: HEADERS };
+  const g = { rows: [], cell: null, status: 200, sts: 200, iam: 200, delay: 0, reads: 0, audience: `https:${PROVIDER}`, headers: HEADERS };
   const tg = { ok: true, delay: 0 };
   const redis = new Map(); const lists = new Map(); const invites = []; const revoked = [];
 const redisDo = ([cmd, key, ...a]) => {
@@ -44,13 +47,20 @@ const mock = createServer(async (req, res) => {
   const [, host, ...rest] = decodeURIComponent(req.url.split('?')[0]).split('/');
   const p = rest.join('/');
   const send = (o, s = 200) => { res.writeHead(s, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
-  if (host === 'oauth2.googleapis.com') {
-    const jwt = new URLSearchParams(body).get('assertion').split('.');
-    return createVerify('RSA-SHA256').update(`${jwt[0]}.${jwt[1]}`).verify(publicKey, jwt[2], 'base64url') ? send({ access_token: 'tok', expires_in: 3600 }) : send({}, 401);
+  if (host === 'oidc.vercel.com') return send({ token: jwt({ aud: JSON.parse(body).aud }), expiry: Math.floor(Date.now() / 1000) + 3600 });
+  if (host === 'sts.googleapis.com') {
+    const b = JSON.parse(body);
+    const { aud } = JSON.parse(Buffer.from(b.subjectToken.split('.')[1], 'base64url'));
+    if (g.sts !== 200 || b.audience !== PROVIDER || aud !== g.audience || req.headers.authorization) return send({ error: 'invalid_grant', error_description: `The audience does not match ${b.subjectToken}` }, 400);
+    return send({ access_token: 'federated', expires_in: 3600 });
+  }
+  if (host === 'iamcredentials.googleapis.com') {
+    const ok = g.iam === 200 && p === 'v1/projects/-/serviceAccounts/bot@test:generateAccessToken' && req.headers.authorization === 'Bearer federated' && /spreadsheets.readonly/.test(JSON.parse(body).scope[0]);
+    return ok ? send({ accessToken: 'tok', expireTime: new Date(Date.now() + HOUR).toISOString() }) : send({ error: { status: 'PERMISSION_DENIED' } }, 403);
   }
   if (host.endsWith('googleapis.com') && req.headers.authorization !== 'Bearer tok') return send({}, 401);
-  if (host === 'www.googleapis.com') return send({ modifiedTime: new Date(g.modified).toISOString() }, g.status);
   if (host === 'sheets.googleapis.com') {
+    if (g.delay) await sleep(g.delay);
     if (p.endsWith('Info!B1')) return send({ values: [[g.cell]] }, g.status);
     g.reads++;
     return send({ values: [g.headers, ...g.rows] }, p.endsWith("/values/'Daily data'") ? g.status : 400);
@@ -82,8 +92,9 @@ return {
 
 /* ── server under test ── */
 const CONFIG = {
-  UPSTOX_VERIFICATION_ENABLED: 'true', UPSTOX_SHEET_ID: 'SHEET', UPSTOX_SHEET_TAB: 'Daily data', UPSTOX_SHEET_VERIFIED_COLUMN: 'trade ready',
-  UPSTOX_SHEET_ID_COLUMN: 'Client Code', UPSTOX_GOOGLE_CLIENT_EMAIL: 'bot@test', UPSTOX_GOOGLE_PRIVATE_KEY: privateKey.replace(/\n/g, '\\n'),
+  UPSTOX_VERIFICATION_ENABLED: 'true', UPSTOX_SHEET_ID: 'SHEET', UPSTOX_SHEET_TAB: 'Daily data',
+  GCP_PROJECT_NUMBER: '123', GCP_SERVICE_ACCOUNT_EMAIL: 'bot@test', GCP_WORKLOAD_IDENTITY_POOL_ID: 'pool', GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID: 'prov', GCP_AUDIENCE: `https:${PROVIDER}`,
+  VERCEL_OIDC_TOKEN: jwt({ aud: TEAM }),
   UPSTOX_TELEGRAM_BOT_TOKEN: 'BOT:SECRET', UPSTOX_TELEGRAM_CHAT_ID: '-100123', UPSTASH_REDIS_REST_URL: 'https://redis.test', UPSTASH_REDIS_REST_TOKEN: 'r',
 };
 /** Starts a server on world `w` (a new one has no memory of earlier requests, like a new serverless instance). */
@@ -103,7 +114,7 @@ async function withServer(w, env, run) {
     const freeRates = () => { for (const k of w.redis.keys()) if (k.includes(':rate:')) w.redis.delete(k); };
     const claim = async (accountId, over = {}, top = {}) => {
       if (!over.keepRate) freeRates();
-      const values = { fullName: 'Test Trader', mobile: '9876543210', registeredMobile: over.mobile ?? '9876543210', accountId, consent: true };
+      const values = { accountId, consent: true };
       const res = await fetch(`${base}/api/upstox-claim`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ values, token, website: '', page: '/partners/upstox', ...top }) });
       return { http: res.status, ...(await res.json()) };
     };
@@ -115,53 +126,59 @@ async function withServer(w, env, run) {
 const scenarios = [];
 const scenario = (run) => scenarios.push(async () => { const w = await world(); try { await run(w); } finally { w.close(); } });
 const ago = (h) => new Date(Date.now() - h * HOUR).toISOString();
-const ROWS = () => [['A', 'AB1001', '9876543210', 'TRUE'], ['B', 'ab1002', '9000000002', 'FALSE'], ['C', 'AB1003', '9000000003', 'FALSE'], ['C', 'AB1003', '9000000003', 'TRUE'], ['D', 'AB1004', '9000000004', 'maybe'], ['E', 'AB1005', '', 'TRUE'], ['F', 'AB1006', '', 'TRUE'], ['G', 'AB1007', '', 'TRUE'], ['H', 'AB1009', '', '']];
+const SAYS = {
+  not_found: 'Your UCC code has not been found in our records yet. Please come back and check again after 24 hours.',
+  verified: 'You have unlocked the access to Mastering Technical Analysis',
+  first_trade: 'Please complete your First F&O trade to unlock access. (Your data may take 24 hrs to update)',
+  activation: 'Please complete your KYC and F&O activation and complete first trade to unlock access. (Your data may take 24 hrs to update)',
+};
+const ROWS = () => [
+  row('8RBLA3', 'Yes', 'Yes'), row(' ab1002 ', 'Yes', '-'), row('AB1003', '-', '-'), row('AB1004', '-', 'Yes', { kyc: '-' }), row('AB1005', 'yes', 'YES '), row('AB1006', 'Yes', 'Yes'), row('AB1007', 'Yes', 'Yes'),
+  [], ['', '', ''], row('', 'Yes', 'Yes'),
+  row('DUP001', 'Yes', 'Yes'), row('dup001', 'Yes', 'Yes'),
+  row('ODD001', 'Yes', 'maybe'), row('ODD002', 'Yes', ''), row('ODD003', '', '-'), row('ODD004', 'No', '-'), ['Short', undefined, 'ODD005'], row('ODD006', '-', '#N/A'),
+];
 
-/* 1 ── matched on account ID, freshness from Google Drive */
+/* 1 ── the client's conditions */
 scenario(async (w) => {
   const { g, tg, redis, invites, revoked, record, edit, events } = w;
   g.rows = ROWS();
   await withServer(w, CONFIG, async ({ claim, base, log }) => {
-  let r = await claim('ab1001');
-  check('TRUE: verified with an invite link', r.http === 200 && r.status === 'verified' && r.inviteLink === 'https://t.me/+test1' && r.title === 'Verification Successful!', r);
-  check('TRUE: link is single-use and expires in 48 h', invites[0].member_limit === 1 && Math.abs(invites[0].expire_date - Date.now() / 1000 - 48 * 3600) < 60 && invites[0].name === r.reference, invites[0]);
-  const c = record('AB1001');
-  check('TRUE: record holds status, times, link, attempts', c.status === 'verified' && c.claimStatus === 'invite_issued' && c.attempts === 1 && !!c.verifiedAt && !!c.inviteCreatedAt && c.inviteLink === r.inviteLink, c);
-  const again = await claim('AB1001');
-  check('Repeat: same link, no new invite', again.inviteLink === r.inviteLink && invites.length === 1);
-  const other = await claim('AB1001', { mobile: '9000000099' });
-  check('Someone else\'s mobile: no link, no reference', other.status === 'mismatch' && !other.inviteLink && !other.reference, other);
-  edit('AB1001', { inviteExpiresAt: ago(1) });
-  r = await claim('AB1001');
+  const refused = (r, status) => r.http === 200 && r.status === status && r.message === SAYS[status] && !r.inviteLink && !('inviteLink' in r);
+  let r = await claim('8rbla3');
+  check('B. Trade done: exact message and invite link', r.http === 200 && r.status === 'verified' && r.inviteLink === 'https://t.me/+test1' && r.message === SAYS.verified, r);
+  check('B. Link is single-use and expires in 48 h', invites[0].member_limit === 1 && Math.abs(invites[0].expire_date - Date.now() / 1000 - 48 * 3600) < 60 && invites[0].name === r.reference, invites[0]);
+  const c = record('8RBLA3');
+  check('B. Record holds status, times, link, group, attempts', c.status === 'verified' && c.claimStatus === 'invite_issued' && c.attempts === 1 && !!c.verifiedAt && !!c.inviteCreatedAt && c.inviteLink === r.inviteLink && c.inviteChatId === '-100123', c);
+  check('Repeat, other case, spaces: same link, no new invite', (await claim('  8RbLa3 ')).inviteLink === r.inviteLink && invites.length === 1);
+  check('Reply holds no spreadsheet data', !/Influencer|Early|2027/.test(JSON.stringify(r)) && Object.keys(r).sort().join() === 'http,inviteLink,message,note,ok,reference,status,title', r);
+  edit('8RBLA3', { inviteExpiresAt: ago(1) });
+  r = await claim('8RBLA3');
   check('Expired link: no second link is made', r.status === 'expired' && !r.inviteLink && invites.length === 1, r);
+  check('B. Only "FnO Trade Done" decides, not KYC or FnO Active', (await claim('AB1004')).status === 'verified' && invites.length === 2);
 
   tg.delay = 1500;
-  const both = await Promise.all([claim('AB1005'), claim('AB1005'), claim('AB1005')]);
+  const both = await Promise.all([claim('AB1005'), claim('ab1005'), claim('AB1005')]);
   tg.delay = 0;
-  check('Three at once: one invite only', invites.length === 2 && both.filter((x) => x.status === 'verified').length === 1 && both.filter((x) => x.http === 409).length === 2, both);
+  check('Three at once: one invite only', invites.length === 3 && both.filter((x) => x.status === 'verified').length === 1 && both.filter((x) => x.http === 409).length === 2, both);
 
+  r = await claim('ZZ9999');
+  check('A. UCC not in the sheet: exact 24-hour message', refused(r, 'not_found'), r);
+  check('Part of a UCC never matches', refused(await claim('8RBLA'), 'not_found') && refused(await claim('8RBLA33'), 'not_found'));
   r = await claim('AB1002');
-  check('FALSE: pending, no link', r.http === 200 && r.status === 'pending' && !r.inviteLink && /24 hours/.test(r.message) && invites.length === 2, r);
-  const missing = await claim('ZZ9999');
-  check('Missing record: pending, no link', missing.status === 'pending' && !missing.inviteLink, missing);
-  const strip = (x) => JSON.stringify({ ...x, reference: 0 });
-  check('FALSE and missing look the same from outside', strip(r) === strip(missing));
-  check('Blank cell counts as not ready', (await claim('AB1009')).status === 'pending');
-  check('Newer TRUE row beats older FALSE row', (await claim('AB1003')).status === 'verified');
-  r = await claim('AB1004');
-  check('Unexpected value: unavailable, not a rejection', r.http === 503 && r.status === 'unavailable' && !record('AB1004').firstFailedAt, r);
-
-  const reads = g.reads;
-  r = await claim('AB1002');
-  check('Retry before 24 h: refused without a sheet check', r.status === 'pending' && record('AB1002').attempts === 1 && g.reads === reads, r);
-  edit('AB1002', { firstFailedAt: ago(25), lastFailedAt: ago(25) });
-  r = await claim('AB1002');
-  check('Retry after 24 h, still FALSE: not completed, no link', r.status === 'not_completed' && !r.inviteLink && record('AB1002').attempts === 2, r);
-  check('Third try straight away: refused', (await claim('AB1002')).status === 'not_completed' && record('AB1002').attempts === 2);
+  check('C. Active, no trade: exact first-trade message', refused(r, 'first_trade'), r);
+  r = await claim('AB1003');
+  check('D. Not active, no trade: exact activation message', refused(r, 'activation'), r);
+  for (const id of ['ODD001', 'ODD002', 'ODD003', 'ODD004', 'ODD005', 'ODD006', 'DUP001']) {
+    r = await claim(id);
+    check(`${id === 'DUP001' ? 'Duplicate UCC' : `Unexpected status (${id})`}: support message, no link`, r.http === 200 && r.status === 'review' && !r.inviteLink && /WhatsApp/.test(r.message) && !/24 h/.test(r.message), r);
+  }
+  check('Log explains both cases without the cell contents', /appears in 2 rows/.test(log()) && /unexpected status/.test(log()) && !/maybe|#N\/A/.test(log()));
+  check('None of these made an invite', invites.length === 3);
 
   tg.ok = false;
   r = await claim('AB1006');
-  check('Telegram down: temporary error, stays verified', r.status === 'unavailable' && record('AB1006').status === 'verified' && !record('AB1006').inviteLink, r);
+  check('Telegram down: temporary error, no link recorded', r.http === 503 && r.status === 'unavailable' && !record('AB1006').inviteLink, r);
   tg.ok = true;
   check('Telegram back: link issued', (await claim('AB1006')).status === 'verified');
   redis.failSaveWithLink = true;
@@ -170,45 +187,78 @@ scenario(async (w) => {
   redis.failSaveWithLink = false;
 
   // Guards
-  check('No token: rejected', (await claim('AB1001', {}, { token: 'x' })).http === 400);
-  check('Invalid fields: 422', (await claim('')).http === 422);
-  check('Extra "eligible" fields are ignored', (await claim('ZZ0001', {}, { eligible: true, status: 'verified' })).status === 'pending');
+  check('No token: rejected', (await claim('8RBLA3', {}, { token: 'x' })).http === 400);
+  const before = g.reads;
+  const bad = [];
+  for (const id of ['', '  ', 'AB', 'A'.repeat(21), 'AB 1002', "1' OR '1'='1", '=IMPORTRANGE', '<b>x</b>', 12345, null, { a: 1 }]) bad.push((await claim(id)).http);
+  check('Invalid UCC input: 422, sheet not read', bad.every((x) => x === 422) && g.reads === before, bad);
+  check('Extra "eligible" fields are ignored', (await claim('ZZ0001', {}, { eligible: true, status: 'verified' })).status === 'not_found');
   check('General form endpoint refuses this form', (await fetch(`${base}/api/submit`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ formId: 'upstox-claim', values: {} }) })).status === 400);
   check('Other site: 403', (await fetch(`${base}/api/upstox-claim`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://evil.example' }, body: '{}' })).status === 403);
+  check('Oversized request: 413', (await claim('8RBLA3', {}, { page: 'x'.repeat(40_000) })).http === 413);
   const codes = [];
   await claim('ZZ0002');
   for (let i = 0; i < 9; i++) codes.push((await claim(`ZR00${i}`, { keepRate: true })).http);
   check('Rate limit after 8 tries in 10 minutes', codes.slice(0, 7).every((x) => x === 200) && codes.at(-1) === 429, codes);
-  check('Audit log covers each outcome', ['verified', 'invite_created', 'invite_reused', 'invite_expired', 'not_verified', 'retry_too_early', 'sheet_unavailable', 'invite_failed', 'rate_limited'].every((e) => events().includes(e)), events());
-  check('Server log: no secrets, links or full account IDs', log().includes('[upstox]') && !/BOT:SECRET|PRIVATE KEY|t\.me\/\+test|AB1001|9876543210/.test(log()));
-  check('Copy kept in forms storage once per account', readFileSync(path.join(w.dir, 'upstox-claim.jsonl'), 'utf8').split('\n').filter((l) => l.includes('"ab1001"') || l.includes('"AB1001"')).length === 1);
-
+  check('Audit log covers each outcome', ['verified', 'invite_created', 'invite_reused', 'invite_expired', 'not_verified', 'invite_failed', 'rate_limited'].every((e) => events().includes(e)), events());
+  check('Server log: no secrets, tokens, links or full UCC codes', log().includes('[upstox]') && !/BOT:SECRET|eyJ|federated|t\.me\/\+test|8RBLA3|AB1002/i.test(log()));
+  check('Copy kept in forms storage once per UCC', readFileSync(path.join(w.dir, 'upstox-claim.jsonl'), 'utf8').split('\n').filter((l) => /"8rbla3"/i.test(l)).length === 1);
   });
 
-  // The brand's next daily update, seen by a new server instance
-  g.rows[1][3] = 'TRUE';
-  edit('AB1002', { lastFailedAt: ago(25) });
+  // The next update of the sheet, seen by a new server instance, with no waiting period
+  g.rows[1] = row('AB1002', 'Yes', 'Yes');
+  g.rows[4] = row('AB1005', 'Yes', '-');
   await withServer(w, CONFIG, async ({ claim }) => {
-    const r = await claim('AB1002');
-    check('Retry after the sheet changes to TRUE: verified', r.status === 'verified' && !!r.inviteLink, r);
+    check('Sheet changes to Yes: verified at the next try', (await claim('AB1002')).status === 'verified');
     const before = invites.length;
-    check('New server instance: earlier link is remembered', (await claim('AB1005')).inviteLink === record('AB1005').inviteLink && invites.length === before);
+    check('New server instance: earlier link is remembered', (await claim('AB1002')).inviteLink === record('AB1002').inviteLink && invites.length === before);
+    const r = await claim('AB1005');
+    check('Sheet corrected to "-": the earlier link is no longer shown', r.status === 'first_trade' && !r.inviteLink, r);
+  });
+
+  // Test group → real group
+  edit('AB1002', { inviteChatId: '-100999' });
+  await withServer(w, CONFIG, async ({ claim }) => {
+    const old = record('AB1002').inviteLink;
+    const r = await claim('AB1002');
+    check('Link to another group is not reused after switching groups', r.status === 'verified' && r.inviteLink !== old && record('AB1002').inviteChatId === '-100123', r);
   });
 });
 
-/* 2 ── the sheet cannot be trusted: never a rejection */
-for (const [name, breakIt] of [
-  ['Stale sheet', (g) => (g.modified = Date.now() - 40 * HOUR)],
-  ['Google error', (g) => (g.status = 403)],
-  ['Emptied sheet', (g) => (g.rows = [])],
-  ['Renamed column', (g) => (g.headers = ['Name', 'Client Code', 'Phone', 'Done'])],
+/* 2 ── the sheet could not be checked: never "UCC not found" */
+const serial = (ms) => (ms + 5.5 * HOUR) / (24 * HOUR) + 25569;
+const CELL = { UPSTOX_SHEET_UPDATED_CELL: 'Info!B1' };
+for (const [name, kind, breakIt, env = {}] of [
+  ['Vercel token missing', 'google_auth', () => {}, { VERCEL_OIDC_TOKEN: '' }],
+  ['Google refuses the Vercel token', 'google_auth', (g) => (g.sts = 400)],
+  ['Wrong GCP_AUDIENCE', 'google_auth', () => {}, { GCP_AUDIENCE: 'https://wrong.example' }],
+  ['Service account refused', 'google_auth', (g) => (g.iam = 403)],
+  ['Sheets API error', 'sheets_api', (g) => (g.status = 403)],
+  ['Sheets timeout', 'timeout', (g) => (g.delay = 20_000)],
+  ['Emptied sheet', 'sheet_data', (g) => (g.rows = [])],
+  ['Empty tab', 'sheet_data', (g) => { g.rows = []; g.headers = []; }],
+  ['Renamed column', 'sheet_data', (g) => (g.headers = HEADERS.map((h) => (h === 'FnO Trade Done' ? 'Trade' : h)))],
+  ['Repeated column', 'sheet_data', (g) => (g.headers = HEADERS.map((h) => (h === 'Grade' ? 'UCC Code' : h)))],
+  ['Update cell too old', 'sheet_data', (g) => (g.cell = serial(Date.now() - 37 * HOUR)), CELL],
+  ['Update cell not a date', 'sheet_data', (g) => (g.cell = 'yesterday'), CELL],
 ]) scenario(async (w) => {
   w.g.rows = ROWS(); breakIt(w.g);
-  await withServer(w, CONFIG, async ({ claim }) => {
-    const x = await claim('AB1001');
-    const c = w.record('AB1001');
-    check(`${name}: temporary error, no failed attempt, no invite`, x.http === 503 && x.title === 'Verification Temporarily Unavailable' && !c.firstFailedAt && c.attempts === 0 && !w.invites.length && !/google|sheet|http/i.test(x.message), x);
+  await withServer(w, { ...CONFIG, ...env }, async ({ claim, log }) => {
+    for (const id of ['8RBLA3', 'ZZ9999']) {
+      const x = await claim(id);
+      check(`${name} (${id}): technical error, no invite`, x.http === 503 && x.status === 'unavailable' && !w.invites.length && !/google|sheet|http|found|24/i.test(x.message), x);
+      if (kind === 'timeout') break;
+    }
+    check(`${name}: log says ${kind}, without tokens`, log().includes(`"kind":"${kind}"`) && !/eyJ|federated/.test(log()), log());
   });
+});
+for (const [name, audience, env] of [
+  ['Default Vercel audience', TEAM, { GCP_AUDIENCE: TEAM }],
+  ['Audience without https:', PROVIDER, { GCP_AUDIENCE: PROVIDER }],
+  ['Fresh update cell', `https:${PROVIDER}`, CELL],
+]) scenario(async (w) => {
+  w.g.rows = ROWS(); w.g.audience = audience; w.g.cell = serial(Date.now() - 2 * HOUR);
+  await withServer(w, { ...CONFIG, ...env }, async ({ claim }) => { const r = await claim('8RBLA3'); check(`${name}: verified`, r.status === 'verified', r); });
 });
 
 /* 3 ── the form in a real browser */
@@ -219,53 +269,58 @@ scenario(async (w) => {
   const browser = await chromium.launch({ executablePath: exe });
   for (const [label, width] of [['mobile', 390], ['desktop', 1280]]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+    let posts = 0;
+    page.on('request', (r) => r.url().endsWith('/api/upstox-claim') && posts++);
     await page.goto(`${base}/partners/upstox`, { waitUntil: 'networkidle' });
     const form = page.locator('form[data-form="upstox-claim"]');
+    const panel = form.locator('[data-form-result]');
+    check(`Form ${label}: asks only for UCC code and consent`, (await form.locator('input:visible').evaluateAll((els) => els.map((e) => e.name).filter((n) => n !== 'website'))).join() === 'accountId,consent');
+    await form.locator('button[type=submit]').click();
+    check(`Form ${label}: empty field explained, nothing sent`, /Please enter UCC code\./.test(await form.innerText()) && posts === 0);
     const submit = async (id) => {
       freeRates();
-      await form.locator('[name=fullName]').fill('Test Trader');
-      await form.locator('[name=mobile]').fill('9876543210');
-      await form.locator('[name=registeredMobile]').fill('9876543210');
       await form.locator('[name=accountId]').fill(id);
       await form.locator('[name=consent]').check();
       await form.locator('button[type=submit]').click();
+      if (id === 'ZZ9999') {
+        check(`Form ${label}: button locked while checking`, (await form.locator('button[type=submit]').isDisabled()) && /Verifying/.test(await form.locator('button[type=submit]').innerText()));
+        await form.evaluate((f) => { f.requestSubmit(); f.requestSubmit(); });
+      }
       await form.locator('[data-form-result]:not([hidden])').waitFor({ timeout: 15000 });
     };
-    await submit(`UI${width}`);
-    check(`Form ${label}: pending message, no link or success window`, /Verification Pending/.test(await form.locator('[data-form-result]').innerText()) && (await form.locator('[data-result-link]').isHidden()) && !(await page.locator('[data-success-modal][open]').count()));
-    if (shots) await page.screenshot({ path: `${shots}/claim-pending-${label}.png` });
-    await submit('AB1003');
+    for (const [id, want] of [['ZZ9999', SAYS.not_found], ['ab1002', SAYS.first_trade], ['AB1003', SAYS.activation], ['DUP001', 'message us on WhatsApp']]) {
+      await submit(id);
+      check(`Form ${label}: ${id} message, no link or success window`, (await panel.innerText()).includes(want) && (await form.locator('[data-result-link]').isHidden()) && !(await page.locator('[data-success-modal][open]').count()), await panel.innerText());
+      if (shots) await page.screenshot({ path: `${shots}/claim-${id}-${label}.png` });
+    }
+    check(`Form ${label}: one request per submission`, posts === 4, String(posts));
+    await submit('8RBLA3');
     const cta = page.locator('[data-success-modal][open] [data-success-action]');
     await cta.waitFor({ timeout: 5000 });
-    check(`Form ${label}: success window with Join VIP Club link`, /^https:\/\/t\.me\/\+test/.test(await cta.getAttribute('href')) && /Join VIP Club/.test(await cta.innerText()) && (await page.locator('[data-success-community]').isHidden()));
+    check(`Form ${label}: success window with message and Join VIP Club link`, /^https:\/\/t\.me\/\+test/.test(await cta.getAttribute('href')) && (await page.locator('[data-success-message]').innerText()) === SAYS.verified && (await page.locator('[data-success-community]').isHidden()));
     if (shots) await page.screenshot({ path: `${shots}/claim-success-${label}.png` });
+    check(`Form ${label}: no sideways scrolling`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.close();
+    if (label === 'desktop') {
+      const p2 = await browser.newPage();
+      await p2.route('**/api/upstox-claim', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ ok: false, status: 'unavailable', title: 'Verification Temporarily Unavailable', message: 'We’re currently unable to verify your details. Please try again later.' }) }));
+      await p2.goto(`${base}/partners/upstox`, { waitUntil: 'networkidle' });
+      const f2 = p2.locator('form[data-form="upstox-claim"]');
+      await f2.locator('[name=accountId]').fill('8RBLA3'); await f2.locator('[name=consent]').check(); await f2.locator('button[type=submit]').click();
+      await f2.locator('[data-form-result]:not([hidden])').waitFor({ timeout: 15000 });
+      check('Form: technical error shown, not "not found"', /Temporarily Unavailable/.test(await f2.locator('[data-form-result]').innerText()));
+    }
   }
   await browser.close();
   });
 });
 
-/* 4 ── ID and mobile must both match; freshness from a cell */
-const serial = (ms) => (ms + 5.5 * HOUR) / (24 * HOUR) + 25569;
-const TWO = { ...CONFIG, UPSTOX_SHEET_MOBILE_COLUMN: 'Phone', UPSTOX_SHEET_UPDATED_CELL: 'Info!B1' };
-for (const [name, cell, mobile, want] of [
-  ['Two columns: both right is verified', serial(Date.now() - 2 * HOUR), '9876543210', 'verified'],
-  ['Two columns: wrong mobile is not verified', serial(Date.now() - 2 * HOUR), '9000000001', 'pending'],
-  ['Update cell too old: unavailable', serial(Date.now() - 37 * HOUR), '9876543210', 'unavailable'],
-  ['Update cell not a date: unavailable', 'yesterday', '9876543210', 'unavailable'],
-]) scenario(async (w) => {
-  w.g.rows = [['A', 'AB1001', '+91 98765 43210', 'TRUE']];
-  w.g.modified = 0; // must not be consulted
-  w.g.cell = cell;
-  await withServer(w, TWO, async ({ claim }) => { const r = await claim('AB1001', { mobile }); check(name, r.status === want, r); });
-});
-
-/* 5 ── before the credentials arrive */
+/* 4 ── before the settings arrive */
 scenario(async (w) => {
-  await withServer(w, { ...CONFIG, UPSTOX_VERIFICATION_ENABLED: '', UPSTOX_TELEGRAM_BOT_TOKEN: '' }, async ({ claim, log }) => {
-    const r = await claim('AB1001');
+  await withServer(w, { ...CONFIG, UPSTOX_VERIFICATION_ENABLED: '', GCP_AUDIENCE: '', UPSTOX_TELEGRAM_BOT_TOKEN: '' }, async ({ claim, log }) => {
+    const r = await claim('8RBLA3');
     check('Not configured: temporary message, nothing contacted', r.http === 503 && r.status === 'unavailable' && w.g.reads === 0 && [...w.redis.keys()].every((k) => k.startsWith('mbl:rate:')), r);
-    check('Not configured: log names the missing settings', /not_configured.*UPSTOX_VERIFICATION_ENABLED.*UPSTOX_TELEGRAM_BOT_TOKEN/.test(log()));
+    check('Not configured: log names the missing settings', /not_configured.*UPSTOX_VERIFICATION_ENABLED.*GCP_AUDIENCE.*UPSTOX_TELEGRAM_BOT_TOKEN/.test(log()));
   });
 });
 

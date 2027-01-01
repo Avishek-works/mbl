@@ -8,7 +8,7 @@
  */
 
 export type FormId = 'contact' | 'ind-claim' | 'shark-claim' | 'upstox-claim';
-export type Rule = 'name' | 'indianMobile' | 'email' | 'accountId' | 'txRef' | 'text' | 'message';
+export type Rule = 'name' | 'indianMobile' | 'email' | 'accountId' | 'ucc' | 'txRef' | 'text' | 'message';
 
 export interface FieldDef {
   name: string;
@@ -99,33 +99,18 @@ export const FORMS: Record<FormId, FormDef> = {
     },
   },
 
-  // Checked at once against the brand's sheet (src/lib/upstox). Both identifiers are collected because the sheet's
-  // matching column is not known yet; the UPSTOX_SHEET_*_COLUMN settings decide which one is used.
+  // Checked at once against the brand's sheet (src/lib/upstox). The field stays named accountId to fit the forms sheet.
   'upstox-claim': {
     id: 'upstox-claim',
     partner: 'upstox',
-    submitLabel: 'Submit request',
+    submitLabel: 'Verify UCC code',
     endpoint: '/api/upstox-claim',
     fields: [
-      { name: 'fullName', label: 'Full name', type: 'text', required: true, rule: 'name', autocomplete: 'name', maxLength: 80, hint: 'As per your Upstox account.', span: 'full' },
-      { name: 'mobile', label: 'Mobile number', type: 'tel', required: true, rule: 'indianMobile', autocomplete: 'tel-national', inputmode: 'tel', placeholder: '10-digit mobile', maxLength: 16, span: 'half' },
-      {
-        name: 'registeredMobile',
-        label: 'Registered mobile (Upstox)',
-        type: 'tel',
-        required: true,
-        rule: 'indianMobile',
-        inputmode: 'tel',
-        placeholder: '10-digit mobile',
-        maxLength: 16,
-        span: 'half',
-        copyFrom: { field: 'mobile', label: 'Same as above' },
-      },
-      { name: 'accountId', label: 'Upstox client / account ID', type: 'text', required: true, rule: 'accountId', maxLength: 40, hint: 'In your Upstox app profile. Enter it exactly as shown.', span: 'full' },
+      { name: 'accountId', label: 'UCC code', type: 'text', required: true, rule: 'ucc', maxLength: 20, hint: 'Your Upstox client code, shown in your Upstox app profile.', span: 'full' },
       { name: 'consent', label: CONSENT_CLAIM('Upstox'), type: 'checkbox', required: true, span: 'full' },
     ],
     // Fallback only: the wording shown comes from the server's answer.
-    success: { title: 'Verification Successful!', message: 'Your details have been verified. You can now join the MBL VIP Trading Club.' },
+    success: { title: 'Verification Successful!', message: 'You have unlocked the access to Mastering Technical Analysis' },
   },
 
   'shark-claim': {
@@ -176,6 +161,8 @@ function checkRule(rule: Rule | undefined, value: string): string | null {
     case 'accountId':
       if (looksLikeSeedPhrase(value)) return SECRET_WARNING;
       return /^[A-Za-z0-9._\-/]{3,40}$/.test(value) ? null : 'Use 3–40 letters, numbers, dots, dashes or slashes.';
+    case 'ucc':
+      return /^[A-Za-z0-9]{3,20}$/.test(value) ? null : 'Enter your UCC code: letters and numbers only.';
     case 'txRef':
       if (looksLikeSeedPhrase(value)) return SECRET_WARNING;
       return /^[A-Za-z0-9._:\-/#]{4,100}$/.test(value) ? null : 'Use 4–100 letters, numbers and - _ . : / #.';
@@ -208,7 +195,7 @@ export function validateForm(id: FormId, raw: Record<string, unknown>): Validati
     }
     const v = typeof input === 'string' ? input.trim() : '';
     if (!v) {
-      if (f.required) errors[f.name] = `${f.type === 'select' ? 'Please choose' : 'Please enter'} ${f.label[0].toLowerCase()}${f.label.slice(1)}.`;
+      if (f.required) errors[f.name] = `${f.type === 'select' ? 'Please choose' : 'Please enter'} ${/^[A-Z]{2}/.test(f.label) ? f.label : f.label[0].toLowerCase() + f.label.slice(1)}.`;
       values[f.name] = '';
       continue;
     }

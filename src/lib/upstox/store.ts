@@ -1,25 +1,25 @@
 /**
  * Upstox claim records, locks and audit log in Redis (Upstash REST API). Server-only.
- * Serverless functions keep nothing between requests, so the 24-hour retry rule and
- * one-link-per-account rule need shared storage. All keys start with "mbl:upstox:".
+ * Serverless functions keep nothing between requests, so the
+ * one-link-per-UCC rule needs shared storage. All keys start with "mbl:upstox:".
  */
 import { randomUUID } from 'node:crypto';
 import { redisClient, type RedisConfig } from '../redis';
 
 export interface Claim {
   reference: string;
+  /** The UCC code. */
   accountId: string;
-  mobile: string;
-  /** Verification status. */
-  status: 'pending' | 'not_completed' | 'verified';
+  /** Result of the latest check. */
+  status: 'pending' | 'verified';
   claimStatus: 'waiting' | 'invite_issued';
   /** Completed checks against the sheet. */
   attempts: number;
   createdAt: string;
-  firstFailedAt?: string;
-  lastFailedAt?: string;
   verifiedAt?: string;
   inviteLink?: string;
+  /** The group the link opens: a link to the test group is not reused after switching to the real one. */
+  inviteChatId?: string;
   inviteCreatedAt?: string;
   inviteExpiresAt?: string;
 }

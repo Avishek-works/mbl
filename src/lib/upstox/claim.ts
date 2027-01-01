@@ -1,21 +1,23 @@
 /**
- * The Upstox claim decision: sheet check → 24-hour retry rule → one Telegram invite per account.
+ * The Upstox claim decision: sheet check on every submission → one Telegram invite per UCC code.
  * Server-only. The browser only ever receives the ClaimReply built here.
  */
 import { createHash } from 'node:crypto';
 import { makeReference } from '../forms/server';
 import { rateLimit, waitText } from '../rate-limit';
 import type { UpstoxConfig } from './config';
-import { lookup, normaliseAccountId, type Applicant } from './sheet';
+import { lookup, normaliseUcc, SheetUnavailable, type Lookup } from './sheet';
 import { claimStore, type Claim } from './store';
 import { createInvite, revokeInvite } from './telegram';
 
-export type ClaimStatus = 'verified' | 'pending' | 'not_completed' | 'unavailable' | 'busy' | 'expired' | 'rate_limited' | 'mismatch';
+export type ClaimStatus = 'verified' | 'not_found' | 'first_trade' | 'activation' | 'review' | 'unavailable' | 'busy' | 'expired' | 'rate_limited';
 
 export interface ClaimReply {
   status: ClaimStatus;
   title: string;
   message: string;
+  /** Extra line under the message. */
+  note?: string;
   inviteLink?: string;
   reference?: string;
   /** Seconds, sent as the Retry-After header. */
@@ -24,6 +26,25 @@ export interface ClaimReply {
 
 const formatIst = (ms: number) =>
   `${new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(ms)} IST`;
+
+const REFUSALS = {
+  not_found: {
+    title: 'UCC Code Not Found',
+    message: 'Your UCC code has not been found in our records yet. Please come back and check again after 24 hours.',
+  },
+  first_trade: {
+    title: 'First F&O Trade Pending',
+    message: 'Please complete your First F&O trade to unlock access. (Your data may take 24 hrs to update)',
+  },
+  activation: {
+    title: 'F&O Activation Pending',
+    message: 'Please complete your KYC and F&O activation and complete first trade to unlock access. (Your data may take 24 hrs to update)',
+  },
+  review: {
+    title: 'We Couldn’t Confirm Your Status',
+    message: 'Please check your UCC code. If it is correct, message us on WhatsApp with your reference and we’ll look into it.',
+  },
+} as const;
 
 export const REPLIES = {
   unavailable: (): ClaimReply => ({
@@ -42,16 +63,11 @@ export const REPLIES = {
     title: 'Verification In Progress',
     message: 'We’re already checking these details. Please wait a minute and submit again.',
   }),
-  /** The account already has an invite under another mobile number: reveal neither the link nor the reference. */
-  mismatch: (): ClaimReply => ({
-    status: 'mismatch',
-    title: 'Details Do Not Match',
-    message: 'We couldn’t match these details. Please check your account ID and registered mobile number, or message us on WhatsApp.',
-  }),
   verified: (c: Claim): ClaimReply => ({
     status: 'verified',
     title: 'Verification Successful!',
-    message: `Your details have been verified. You can now join the MBL VIP Trading Club. Your personal link works until ${formatIst(Date.parse(c.inviteExpiresAt!))}.`,
+    message: 'You have unlocked the access to Mastering Technical Analysis',
+    note: `Your personal invite link works until ${formatIst(Date.parse(c.inviteExpiresAt!))}.`,
     inviteLink: c.inviteLink,
     reference: c.reference,
   }),
@@ -61,35 +77,22 @@ export const REPLIES = {
     message: 'Your details were verified, but your invite link has expired. Please message us on WhatsApp with your reference if you still need access.',
     reference: c.reference,
   }),
-  /** FALSE and "no record" read the same on purpose: replies never reveal what the sheet holds. */
-  failed: (c: Claim, retryAt: number): ClaimReply =>
-    c.status === 'pending'
-      ? {
-          status: 'pending',
-          title: 'Verification Pending',
-          message: `We couldn’t confirm your completed trade yet. Please allow up to 24 hours for the latest verification data to be updated. You can try again after ${formatIst(retryAt)}.`,
-          reference: c.reference,
-        }
-      : {
-          status: 'not_completed',
-          title: 'Verification Not Completed',
-          message: `We still couldn’t verify the required steps. Please check that you’ve completed the required steps on Upstox and try again after ${formatIst(retryAt)}.`,
-          reference: c.reference,
-        },
+  /** Wording supplied by the client: do not edit. "Not found" is only for a UCC code missing from a sheet that was read. */
+  refused: (result: Exclude<Lookup['result'], 'eligible'>, c: Claim): ClaimReply => ({ status: result, ...REFUSALS[result], reference: c.reference }),
 };
 
 /** Console line for the hosting logs. Account identifiers are masked there; the audit list keeps them in full. */
 export function logUpstox(event: string, detail: Record<string, unknown> = {}, level: 'info' | 'error' = 'info') {
   const masked = { ...detail };
-  for (const k of ['accountId', 'mobile']) if (typeof masked[k] === 'string') masked[k] = (masked[k] as string).slice(-3).padStart(6, '*');
+  for (const k of ['accountId']) if (typeof masked[k] === 'string') masked[k] = (masked[k] as string).slice(-3).padStart(6, '*');
   delete masked.inviteLink;
   console[level](`[upstox] ${JSON.stringify({ event, ...masked })}`);
 }
 
-/** `onNew` runs once per account, when its record is created. */
-export async function processClaim(config: UpstoxConfig, input: { accountId: string; mobile: string; ipHash: string; visitor: string; onNew: (reference: string) => void }): Promise<ClaimReply> {
+/** `onNew` runs once per UCC code, when its record is created. */
+export async function processClaim(config: UpstoxConfig, input: { ucc: string; ipHash: string; visitor: string; onNew: (reference: string) => void }): Promise<ClaimReply> {
   const store = claimStore(config.redis);
-  const who: Applicant = { accountId: normaliseAccountId(input.accountId), mobile: input.mobile };
+  const who = { accountId: normaliseUcc(input.ucc) };
 
   const audit = async (event: string, detail: Record<string, unknown> = {}, level: 'info' | 'error' = 'info') => {
     const entry = { ...who, ipHash: input.ipHash, ...detail };
@@ -109,8 +112,7 @@ export async function processClaim(config: UpstoxConfig, input: { accountId: str
     return REPLIES.rateLimited(retryAfter);
   }
 
-  // The account is whatever the sheet is matched on, so the lock and the record follow the same identity.
-  const key = [config.sheet.idColumn && `id=${who.accountId}`, config.sheet.mobileColumn && `mobile=${who.mobile}`].filter(Boolean).join('|');
+  const key = `id=${who.accountId}`;
   const release = await store.lock(key);
   if (!release) return REPLIES.busy();
 
@@ -122,63 +124,47 @@ export async function processClaim(config: UpstoxConfig, input: { accountId: str
       input.onNew(claim.reference);
     }
 
-    // Already has a link: never make another one.
-    if (claim.inviteLink) {
-      if (claim.mobile !== who.mobile) {
-        await audit('mobile_mismatch', { reference: claim.reference });
-        return REPLIES.mismatch();
-      }
-      const expired = Date.now() > Date.parse(claim.inviteExpiresAt!);
-      await audit(expired ? 'invite_expired' : 'invite_reused', { reference: claim.reference });
-      return expired ? REPLIES.expired(claim) : REPLIES.verified(claim);
+    // Every submission is judged on the sheet as it is now, so an earlier answer never outlives the data.
+    let found: Lookup;
+    try {
+      found = await lookup(config, who.accountId);
+    } catch (err) {
+      await audit('sheet_unavailable', { reference: claim.reference, kind: err instanceof SheetUnavailable ? err.kind : 'unknown', error: (err as Error).message }, 'error');
+      return REPLIES.unavailable();
     }
 
+    claim.attempts += 1;
+    if (found.result !== 'eligible') {
+      claim.status = 'pending';
+      await store.save(key, claim);
+      await audit('not_verified', { reference: claim.reference, ...found, attempt: claim.attempts }, found.result === 'review' ? 'error' : 'info');
+      return REPLIES.refused(found.result, claim);
+    }
     if (claim.status !== 'verified') {
-      const wait = config.retryHours * 3_600_000;
-      if (claim.lastFailedAt) {
-        const retryAt = Date.parse(claim.lastFailedAt) + wait;
-        if (Date.now() < retryAt) {
-          await audit('retry_too_early', { reference: claim.reference });
-          return REPLIES.failed(claim, retryAt);
-        }
-      }
-
-      let result;
-      try {
-        result = await lookup(config, who);
-      } catch (err) {
-        // A technical problem is not an answer: it does not count as an attempt or start the retry clock.
-        await audit('sheet_unavailable', { reference: claim.reference, error: (err as Error).message }, 'error');
-        return REPLIES.unavailable();
-      }
-
-      claim.attempts += 1;
-      if (result !== 'eligible') {
-        const now = new Date();
-        claim.status = claim.firstFailedAt ? 'not_completed' : 'pending';
-        claim.firstFailedAt ??= now.toISOString();
-        claim.lastFailedAt = now.toISOString();
-        await store.save(key, claim);
-        await audit('not_verified', { reference: claim.reference, result, attempt: claim.attempts });
-        return REPLIES.failed(claim, now.getTime() + wait);
-      }
-
       claim.status = 'verified';
       claim.verifiedAt = new Date().toISOString();
       await store.save(key, claim);
       await audit('verified', { reference: claim.reference, attempt: claim.attempts });
     }
 
+    // Already has a link to this group: never make another one.
+    if (claim.inviteLink && (claim.inviteChatId ?? config.telegram.chatId) === config.telegram.chatId) {
+      const expired = Date.now() > Date.parse(claim.inviteExpiresAt!);
+      await audit(expired ? 'invite_expired' : 'invite_reused', { reference: claim.reference });
+      return expired ? REPLIES.expired(claim) : REPLIES.verified(claim);
+    }
+
     let invite;
     try {
       invite = await createInvite(config.telegram, claim.reference);
     } catch (err) {
-      // Stays "verified", so the next submission goes straight to the invite.
+      // No link is recorded, so the next submission tries again.
       await audit('invite_failed', { reference: claim.reference, error: (err as Error).message }, 'error');
       return REPLIES.unavailable();
     }
     claim.claimStatus = 'invite_issued';
     claim.inviteLink = invite.link;
+    claim.inviteChatId = config.telegram.chatId;
     claim.inviteCreatedAt = new Date(invite.createdAt).toISOString();
     claim.inviteExpiresAt = new Date(invite.expiresAt).toISOString();
     try {

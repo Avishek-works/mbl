@@ -12,7 +12,7 @@ Extensions are dropped after `→`. For reverse dependencies and affected pages:
 - **Cta.astro** (92) The one link/button primitive used for every CTA → components/Icon
 - **FaqAccordion.astro** (72) Accessible FAQ accordion built on native <details> → config/partners, lib/text
 - **Footer.astro** (135) Site footer: nav, contact, socials, risk disclosure → components/Icon, components/Logo, components/RiskDisclosure, config/links, config/partners, config/site
-- **Form.astro** (183) Renders any form from src/lib/forms/definitions.ts → components/Icon, lib/forms/definitions, lib/text, scripts/forms
+- **Form.astro** (184) Renders any form from src/lib/forms/definitions.ts → components/Icon, lib/forms/definitions, lib/text, scripts/forms
 - **Header.astro** (383) Site header: nav, brand dropdowns, live pill, IST clock, mobile drawer → components/BrandLogo, components/Cta, components/Icon, components/Logo, config/links, config/partners, config/site
 - **HelpSection.astro** (28) Brand-page FAQ: compact, collapsed by default → components/FaqAccordion, config/partners, config/site
 - **Icon.astro** (77) Inline SVG icon set
@@ -73,7 +73,7 @@ Extensions are dropped after `→`. For reverse dependencies and affected pages:
 - **text.ts** (32) rich() / plain() / escapeHtml(): *gold* and [[TBC]] content markup → config/site
 
 ## lib/forms/
-- **definitions.ts** (233) Form definitions + validation — shared by the browser (instant feedback) and the server (authoritative)
+- **definitions.ts** (220) Form definitions + validation — shared by the browser (instant feedback) and the server (authoritative)
 - **server.ts** (175) Server-only helpers for form handling: anti-spam tokens, duplicate protection and storage drivers → lib/env, lib/forms/definitions, lib/log, lib/redis
 
 ## lib/market/
@@ -84,9 +84,10 @@ Extensions are dropped after `→`. For reverse dependencies and affected pages:
 - **types.ts** (36) Market data types → config/market
 
 ## lib/upstox/
-- **claim.ts** (197) The Upstox claim decision: sheet check → 24-hour retry rule → one Telegram invite per account → lib/forms/server, lib/rate-limit, lib/upstox/config, lib/upstox/sheet, lib/upstox/store, lib/upstox/telegram
-- **config.ts** (83) Upstox verification settings → lib/env, lib/redis
-- **sheet.ts** (131) Reads the private Upstox verification sheet through a Google service account → lib/forms/definitions, lib/upstox/config
+- **claim.ts** (183) The Upstox claim decision: sheet check on every submission → one Telegram invite per UCC code → lib/forms/server, lib/rate-limit, lib/upstox/config, lib/upstox/sheet, lib/upstox/store, lib/upstox/telegram
+- **config.ts** (82) Upstox verification settings → lib/env, lib/redis
+- **google.ts** (63) Google access token without any stored key: Vercel's OIDC token → Google's Security Token Service → a short-lived tok… → lib/upstox/config
+- **sheet.ts** (112) Reads the private Upstox verification sheet → lib/upstox/config, lib/upstox/google
 - **store.ts** (57) Upstox claim records, locks and audit log in Redis (Upstash REST API) → lib/redis
 - **telegram.ts** (45) Creates invite links to the VIP group through the Telegram Bot API → lib/upstox/config
 
@@ -106,7 +107,7 @@ Extensions are dropped after `→`. For reverse dependencies and affected pages:
 - **live-status.ts** (81) YouTube status for the "Watch Live" section and the header pill → lib/api, lib/env
 - **market.ts** (20) GET market snapshot + session state → config/market, lib/api, lib/market/index, lib/market/session
 - **submit.ts** (81) POST form submission: origin, rate limit, honeypot, token, validate, store → lib/api, lib/forms/definitions, lib/forms/server, lib/log
-- **upstox-claim.ts** (92) POST the Upstox claim form: checks the private sheet and, if eligible, returns a VIP invite link → lib/api, lib/forms/definitions, lib/forms/server, lib/log, lib/upstox/claim, lib/upstox/config, lib/upstox/sheet
+- **upstox-claim.ts** (91) POST the Upstox claim form: checks the private sheet and, if eligible, returns a VIP invite link → lib/api, lib/forms/definitions, lib/forms/server, lib/log, lib/upstox/claim, lib/upstox/config, lib/upstox/sheet
 
 ## pages/partners/
 - **[slug].astro** (58) Shared partner page template → components/HelpSection, components/partner/ClaimSection, components/partner/Disclosures, components/partner/OfferSection, components/partner/PartnerHero, components/partner/StepJourney, components/partner/actions, config/partners, layouts/BaseLayout, lib/seo, lib/text
@@ -114,7 +115,7 @@ Extensions are dropped after `→`. For reverse dependencies and affected pages:
 ## scripts/
 - **analytics.ts** (62) Provider-agnostic analytics
 - **campaigns.ts** (93) Re-evaluates campaign status in the browser so LIVE / UPCOMING / ENDED stay correct between builds → lib/campaigns, scripts/analytics
-- **forms.ts** (221) Progressive form handling for every <form data-form="…"> → lib/forms/definitions, scripts/analytics, scripts/ui ⇢ pages/api/form-token
+- **forms.ts** (224) Progressive form handling for every <form data-form="…"> → lib/forms/definitions, scripts/analytics, scripts/ui ⇢ pages/api/form-token
 - **gallery.ts** (48) Highlights gallery: horizontal track controls, "view all" grid toggle, media lightbox → scripts/ui
 - **main.ts** (218) Site-wide behaviour: header, menus, drawer, dialogs, reveals, pending links, analytics, live status → scripts/analytics, scripts/ui ⇢ pages/api/live-status
 - **onair.ts** (56) Watch Live: asks /api/live-status what is really on the channel and presents it truthfully → scripts/analytics ⇢ pages/api/live-status
@@ -139,6 +140,11 @@ Not visible in imports: renaming a `data-*` attribute on one side can break the 
 
 ## Environment variables
 - `FORM_SECRET`: lib/forms/server
+- `GCP_AUDIENCE`: lib/upstox/config
+- `GCP_PROJECT_NUMBER`: lib/upstox/config
+- `GCP_SERVICE_ACCOUNT_EMAIL`: lib/upstox/config
+- `GCP_WORKLOAD_IDENTITY_POOL_ID`: lib/upstox/config
+- `GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID`: lib/upstox/config
 - `INDIA_PROVIDER`: lib/market/index
 - `KV_REST_API_TOKEN`: lib/redis
 - `KV_REST_API_URL`: lib/redis
@@ -154,14 +160,9 @@ Not visible in imports: renaming a `data-*` attribute on one side can break the 
 - `TWELVEDATA_API_KEY`: lib/market/index
 - `UPSTASH_REDIS_REST_TOKEN`: lib/redis
 - `UPSTASH_REDIS_REST_URL`: lib/redis
-- `UPSTOX_GOOGLE_CLIENT_EMAIL`: lib/upstox/config
-- `UPSTOX_GOOGLE_PRIVATE_KEY`: lib/upstox/config
 - `UPSTOX_SHEET_ID`: lib/upstox/config
-- `UPSTOX_SHEET_ID_COLUMN`: lib/upstox/config
-- `UPSTOX_SHEET_MOBILE_COLUMN`: lib/upstox/config
 - `UPSTOX_SHEET_TAB`: lib/upstox/config
 - `UPSTOX_SHEET_UPDATED_CELL`: lib/upstox/config
-- `UPSTOX_SHEET_VERIFIED_COLUMN`: lib/upstox/config
 - `UPSTOX_TELEGRAM_BOT_TOKEN`: lib/upstox/config
 - `UPSTOX_TELEGRAM_CHAT_ID`: lib/upstox/config
 - `UPSTOX_VERIFICATION_ENABLED`: lib/upstox/config
