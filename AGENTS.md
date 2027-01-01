@@ -26,7 +26,7 @@ Skip: `node_modules/`, `dist/`, `.astro/`, `qa-output/`, `package-lock.json`, im
 | Form submit, spam checks, storage | `pages/api/submit.ts`, `lib/forms/server.ts` |
 | API checks (origin, size, methods), rate limits, security log | `lib/api.ts`, `lib/rate-limit.ts`, `lib/log.ts` |
 | Response headers and content security policy (CSP) | `integrations/security-headers.mjs` (repo root) |
-| Upstox claim verification (sheet lookup, retry rule, Telegram invites, Redis records) | `lib/upstox/*`, `pages/api/upstox-claim.ts` (setup: README "Upstox verification") |
+| Upstox claim verification (Google sign-in, sheet lookup, Telegram invites, Redis records) | `lib/upstox/*`, `pages/api/upstox-claim.ts` (setup: README "Upstox verification") |
 | Google Sheets tabs and columns (deployed by hand, README "Google Sheets setup") | `integrations/google-sheets/Code.gs` (repo root) |
 | Ticker symbols, hours, holidays / data providers | `config/market.ts` / `lib/market/providers.ts` (background: `MARKET-DATA.md`) |
 | Colours, type, buttons, spacing | `styles/global.css` (tokens at top) |
@@ -36,7 +36,7 @@ Skip: `node_modules/`, `dist/`, `.astro/`, `qa-output/`, `package-lock.json`, im
 ## Flows
 - **Partner page:** `PARTNERS` → `getStaticPaths` → Hero, StepJourney, OfferSection, ClaimSection, HelpSection, Disclosures. `components/partner/actions.ts` turns each step action into a link plus tracking.
 - **Form:** `definitions.ts` → `Form.astro` → `scripts/forms.ts` → `GET /api/form-token` → `POST /api/submit` → `storeSubmission()` (`file` or `webhook`) → success modal.
-- **Upstox form:** same up to the token, then `POST /api/upstox-claim` (`endpoint` in `definitions.ts`) → `lib/upstox/claim.ts` → `sheet.ts`, `store.ts`, `telegram.ts` → result panel in the form.
+- **Upstox form:** same up to the token, then `POST /api/upstox-claim` (`endpoint` in `definitions.ts`) → `lib/upstox/claim.ts` → `sheet.ts` (→ `google.ts`), `store.ts`, `telegram.ts` → result panel in the form.
 - **Ticker:** `scripts/ticker.ts` → `GET /api/market` → `lib/market/index.ts` → providers. BTC/ETH also stream from Binance in the browser.
 - **Watch Live:** `scripts/onair.ts` and the header pill (`main.ts`) → `GET /api/live-status` → YouTube.
 

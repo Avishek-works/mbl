@@ -91,12 +91,15 @@ document.querySelectorAll<HTMLFormElement>('form[data-form]').forEach((form) => 
 
   /* ── instant verification answer (forms with their own endpoint) ── */
   const result = form.querySelector<HTMLElement>('[data-form-result]');
-  const showResult = (d: { title: string; message: string; reference?: string; inviteLink?: string } | null) => {
+  const showResult = (d: { title: string; message: string; note?: string; reference?: string; inviteLink?: string } | null) => {
     if (!result) return;
     result.hidden = !d;
     if (!d) return;
     result.querySelector<HTMLElement>('[data-result-title]')!.textContent = d.title;
     result.querySelector<HTMLElement>('[data-result-message]')!.textContent = d.message;
+    const note = result.querySelector<HTMLElement>('[data-result-note]')!;
+    note.hidden = !d.note;
+    note.textContent = d.note ?? '';
     const ref = result.querySelector<HTMLElement>('[data-result-ref]')!;
     ref.hidden = !d.reference;
     ref.querySelector('strong')!.textContent = d.reference ?? '';

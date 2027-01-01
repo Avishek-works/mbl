@@ -137,7 +137,7 @@ export const PARTNERS: Partner[] = [
       },
       {
         title: 'Claim Benefits',
-        body: 'Fill this short form. We reply within 48 hours.',
+        body: 'Enter your UCC code. We check it straight away.',
         action: { kind: 'scroll', label: 'Fill Form', target: 'claim' },
       },
     ],
@@ -152,11 +152,11 @@ export const PARTNERS: Partner[] = [
       kind: 'form',
       formId: 'upstox-claim',
       heading: 'Claim your *Upstox benefits.*',
-      intro: 'Takes under a minute. We only need details to match your Upstox account.',
+      intro: 'Takes under a minute. We only need your Upstox UCC code.',
       nextSteps: [
-        'Your details get verified with Upstox.',
-        'Our team reviews your request within 48 hours.',
-        'Eligible benefits are issued as per the campaign terms.',
+        'Your UCC code is checked against our Upstox records.',
+        'You see the result straight away.',
+        'If you are eligible, you get a personal VIP invite link.',
       ],
     },
     help: {
@@ -170,11 +170,11 @@ export const PARTNERS: Partner[] = [
       },
       {
         q: 'How do I claim my benefits?',
-        a: 'After your account is active, submit the claim form on this page with your registered mobile number and account reference. We verify every request before benefits are issued.',
+        a: 'After your account is active, enter your UCC code in the form on this page. We verify every request before benefits are issued.',
       },
       {
         q: 'How long does verification take?',
-        a: 'Our team reviews requests and gets back to you within 48 hours. Upstox’s own KYC timelines are separate and handled by Upstox.',
+        a: 'The form shows your result straight away. Our records may take 24 hours to show recent activity on your account. Upstox’s own KYC timelines are separate and handled by Upstox.',
       },
       {
         q: 'Where can I access the VIP community?',
