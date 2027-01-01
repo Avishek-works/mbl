@@ -28,7 +28,7 @@ On Git Bash, prefix them with `MSYS_NO_PATHCONV=1`.
 **Stack:** Astro 7 builds the pages ahead of time as static HTML, which is fast and good for SEO.
 The Vercel adapter (`@astrojs/vercel`) serves 5 small API routes as serverless functions.
 Run QA scripts against `npm run dev` (the Vercel adapter has no `preview` command).
-There is no CMS and no UI framework. Redis (Upstash) is the only database.
+There is no CMS and no UI framework. There is no database; Redis (Upstash) is supported but not used.
 The only runtime dependencies are Astro and the self-hosted fonts.
 
 ---
@@ -138,33 +138,38 @@ The visitor enters a UCC code. It is looked up in the client's sheet on every su
 | Sheet says | Visitor sees (exact wording in `claim.ts`) | Invite link |
 |---|---|---|
 | UCC code not in the sheet | Not found in our records yet, check again after 24 hours | None |
-| `FnO Trade Done` = Yes | You have unlocked the access… + **Join VIP Club** | One per UCC code, single use, 48 h |
+| `FnO Trade Done` = Yes | You have unlocked the access… + **Join VIP Club** | One per UCC code (see "Running without Redis"), single use, 48 h |
 | `FnO Trade Done` = -, `FnO Active` = Yes | Complete your First F&O trade | None |
 | `FnO Trade Done` = -, `FnO Active` = - | Complete KYC, F&O activation and first trade | None |
 | Any other value, or the UCC code in two rows | Check your UCC code or message us on WhatsApp | None |
 | Sign-in failed, sheet unreachable or slow, column renamed, no rows | Verification Temporarily Unavailable | None |
 
-A UCC code that already has a link gets the same link again, as long as the sheet still says Yes. After it expires no second one is made: create one by hand in Telegram if the request is genuine. Anyone who knows an eligible UCC code can claim its link, because the code is the only thing checked.
+A UCC code that already has a link gets the same link again, as long as the sheet still says Yes. After it expires no second one is made: create one by hand in Telegram if the request is genuine. Without Redis both rules hold only within one server instance. Anyone who knows an eligible UCC code can claim its link, because the code is the only thing checked.
 
 **Setup** (variables are described in `.env.example`)
 1. **Google:** the site signs in with Workload Identity Federation: Vercel's own token is exchanged for a one-hour Google token (`google.ts`). There is no private key. Needed in the Google Cloud project: the *Google Sheets API* and *IAM Service Account Credentials API*, and the *Workload Identity User* role for the Vercel project on the service account. Share the sheet with the service account's email as **Viewer**; keep general access "Restricted".
 2. **Sheet:** keep one fixed file, tab and header names. Format the `UCC code` column as **Plain text**, or Sheets turns codes such as `12E456` into numbers. To refuse old data, put the update date and time in a cell and set `UPSTOX_SHEET_UPDATED_CELL` (spreadsheet time zone must be India).
 3. **Telegram:** add the bot to the group as an admin with the right to invite users. Start with the test bot and test group. To switch, change `UPSTOX_TELEGRAM_BOT_TOKEN` and `UPSTOX_TELEGRAM_CHAT_ID` and redeploy: links to the old group are not reused.
-4. **Redis:** add Upstash Redis from the Vercel Marketplace. It holds claim records, rate limits and the audit log. Turn eviction off.
+4. **Website:** set `FORM_SECRET` (command in `.env.example`). Redis is optional, see below. `SUBMISSIONS_WEBHOOK_URL` is optional for this form: it adds each new request to the `Upstox` tab of the team's forms sheet.
 5. **Live check:** the Google permission covers only Vercel's *production* environment, so a preview deployment cannot read the sheet. Use `vercel deploy --prod --skip-domain`: a production deployment that the public domain does not point to. With `UPSTOX_VERIFICATION_ENABLED=true`, try one UCC code for each row of the table, and a good one twice (same link). Promote it only after that.
 
-**If it says "Temporarily Unavailable"**, search the Vercel logs for `[upstox]`. `not_configured` lists missing and invalid variables by name. `copy_failed` means the team's copy did not reach the forms sheet; `keptInRedis` says whether it is in the list `mbl:upstox:copies` instead. `sheet_unavailable` has a `kind`: `google_auth` (sign-in; "audience" in the text means `GCP_AUDIENCE` does not match the provider), `sheets_api` (403 = sheet not shared, 404 = wrong ID, 400 = wrong tab), `timeout` or `sheet_data`. `invite_failed` is Telegram.
+**If it says "Temporarily Unavailable"**, search the Vercel logs for `[upstox]`. `not_configured` lists missing and invalid variables by name. `copy_not_configured` (no `SUBMISSIONS_WEBHOOK_URL`) and `copy_failed` mean the team's copy did not reach the forms sheet; `"stored":false` means it is kept nowhere. Neither affects the visitor. `sheet_unavailable` has a `kind`: `google_auth` (sign-in; "audience" in the text means `GCP_AUDIENCE` does not match the provider), `sheets_api` (403 = sheet not shared, 404 = wrong ID, 400 = wrong tab), `timeout` or `sheet_data`. `invite_failed` is Telegram.
 
 **Local development:** `npm run dev` cannot sign in to Google, so the form shows "Temporarily Unavailable"; use the tests below. To read a test sheet locally, grant the same role to the project's *development* environment, then `vercel env pull .env` and export `VERCEL_OIDC_TOKEN` from it in the shell. Never create a key for this.
 
-**Records** in Redis: `mbl:upstox:claim:*` (one per UCC code) and `mbl:upstox:audit` (last 20,000 events). Vercel logs show the same events as `[upstox]` lines with account details masked.
+**Running without Redis** (the current setup). Claim records, locks and rate limits are kept in the memory of each Vercel server instance, and lost when it stops or a new version is deployed. So:
+- An eligible UCC code can get a second invite link when another instance answers. Each link is still single-use and expires.
+- Rate limits apply per instance. They slow down one visitor, but are not reliable protection against a distributed attack: use the Vercel Firewall rule under "Security setup" as well.
+- Nothing about a claim is stored permanently except the copy in the forms sheet, if the webhook is set. The Vercel logs show each event with its reference and a hash of the UCC code, for as long as the Vercel plan keeps logs.
+
+To remove these limits, set the two `UPSTASH_REDIS_REST_*` variables (Upstash Redis from the Vercel Marketplace, eviction off) and redeploy. No code change is needed. Records are then in `mbl:upstox:claim:*` (one per UCC code), `mbl:upstox:audit` (last 20,000 events) and `mbl:upstox:copies` (copies the forms sheet did not accept).
 
 **Tests:** `npm run build && npm run test:upstox` runs every case above against stand-ins for Google, Telegram and Redis.
 
 ### Security setup
 Built in: rate limits, duplicate protection, size and origin checks, security headers and a content security policy. These need switching on in the dashboards:
 
-1. **Redis:** Vercel → Storage → Upstash Redis. Free plan: 500,000 commands a month. Without it, rate limits are counted per server instance only.
+1. **Redis** (optional, not used at present): Vercel → Storage → Upstash Redis. Free plan: 500,000 commands a month. Without it, rate limits are counted per server instance only, so step 3 matters more.
 2. **Vercel → Firewall → Bot Protection:** start with *Log*, watch for a day, then *Challenge*.
 3. **Vercel → Firewall → custom rule:** path starts with `/api/`, action *Rate Limit*, fixed window 60 s, 100 requests, key *IP*, then 429. This stops floods before they reach our code. Mobile networks share addresses between customers, so do not set it lower without checking the logs.
 4. **Turnstile:** create a widget at Cloudflare (free), set both `TURNSTILE` variables, redeploy.
@@ -180,9 +185,9 @@ Built in: rate limits, duplicate protection, size and origin checks, security he
 | Variable | Purpose |
 |---|---|
 | `PUBLIC_SITE_URL` | **Required before launch.** Canonical URLs, sitemap and social image URLs currently use a placeholder domain. |
-| `FORM_SECRET` | A long random string. Signs the anti-spam tokens. |
-| `SUBMISSIONS_DRIVER`, `SUBMISSIONS_WEBHOOK_URL`, `SUBMISSIONS_WEBHOOK_SECRET` | Where form submissions go in production. |
-| `UPSTASH_REDIS_REST_*` | Shared rate limits, duplicate protection and Upstox claim records. |
+| `FORM_SECRET` | **Required on Vercel.** A long random string. Signs the anti-spam tokens and keys the hashes of IP addresses and UCC codes. |
+| `SUBMISSIONS_DRIVER`, `SUBMISSIONS_WEBHOOK_URL`, `SUBMISSIONS_WEBHOOK_SECRET` | Where form submissions go in production. Required for INDmoney, Shark Exchange and Contact; optional for Upstox. |
+| `UPSTASH_REDIS_REST_*` | Optional, not used at present. Shares rate limits, duplicate protection and Upstox claim records between server instances. |
 | `UPSTOX_*`, `GCP_*` | Upstox claim verification; see above. |
 | `INDIA_PROVIDER`, `MARKET_FEED_URL`, `MARKET_FEED_TOKEN`, `TWELVEDATA_API_KEY` | Live ticker: crypto is connected (Binance, no key); gold needs a Twelve Data key; Indian indices need a licensed vendor. No demo data — unconfigured tiles say so. See `MARKET-DATA.md`. |
 | `PUBLIC_GA4_ID` | Google Analytics 4. |

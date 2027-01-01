@@ -1,6 +1,6 @@
 # MBL website: agent guide
 
-Marketing site for Market Breakout Live (Indian trading community, partner offers). Astro 7 static pages + 5 Vercel serverless API routes. TypeScript, plain CSS, no UI framework or CMS. The only database is Redis: Upstox claims, rate limits, duplicate protection.
+Marketing site for Market Breakout Live (Indian trading community, partner offers). Astro 7 static pages + 5 Vercel serverless API routes. TypeScript, plain CSS, no UI framework or CMS. No database: Redis support exists but is switched off (no variables set).
 
 ## Finding things cheaply
 1. Use the task table below. It usually names the one or two files you need.
@@ -26,7 +26,7 @@ Skip: `node_modules/`, `dist/`, `.astro/`, `qa-output/`, `package-lock.json`, im
 | Form submit, spam checks, storage | `pages/api/submit.ts`, `lib/forms/server.ts` |
 | API checks (origin, size, methods), rate limits, security log | `lib/api.ts`, `lib/rate-limit.ts`, `lib/log.ts` |
 | Response headers and content security policy (CSP) | `integrations/security-headers.mjs` (repo root) |
-| Upstox claim verification (Google sign-in, sheet lookup, Telegram invites, Redis records) | `lib/upstox/*`, `pages/api/upstox-claim.ts` (setup: README "Upstox verification") |
+| Upstox claim verification (Google sign-in, sheet lookup, Telegram invites, claim records) | `lib/upstox/*`, `pages/api/upstox-claim.ts` (setup: README "Upstox verification") |
 | Google Sheets tabs and columns (deployed by hand, README "Google Sheets setup") | `integrations/google-sheets/Code.gs` (repo root) |
 | Ticker symbols, hours, holidays / data providers | `config/market.ts` / `lib/market/providers.ts` (background: `MARKET-DATA.md`) |
 | Colours, type, buttons, spacing | `styles/global.css` (tokens at top) |
@@ -60,7 +60,8 @@ Checks need the dev server and local Chrome or Edge: `node scripts/e2e.mjs`, `no
 
 ## Gotchas
 - Never write to disk in a request: Vercel's is read-only. The `file` storage driver is for local use; on Vercel `webhook` is always used and needs `SUBMISSIONS_WEBHOOK_URL`.
-- Rate limits and duplicate protection use Redis when `UPSTASH_REDIS_REST_*` or `KV_REST_API_*` is set; otherwise they fall back to memory per function instance and log an error. The Upstox limits (`strict`) refuse the request instead if Redis fails.
+- Redis is optional and currently unused, by the client's decision. Rate limits, duplicate protection and Upstox claim records are then kept in memory per function instance: weaker, and never storage (README "Running without Redis"). With `UPSTASH_REDIS_REST_*` or `KV_REST_API_*` set they are shared; the Upstox limits (`strict`) then refuse the request if Redis fails.
+- `FORM_SECRET` is required on Vercel. `SUBMISSIONS_WEBHOOK_URL` is optional for Upstox only.
 - `upstox` has no poster yet: `POSTERS.upstox` is `null` and its page leaves the poster section out.
 - `README.md` is partly outdated: `config/founders.ts` and `data/story.ts` no longer exist, and several links it lists as missing are now set.
 - `pages/sitemap.xml.ts` has a hand-written route list.

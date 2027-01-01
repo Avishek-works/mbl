@@ -77,6 +77,7 @@ export async function previousSubmission(id: string): Promise<string | null> {
 
 /* ───────────── helpers ───────────── */
 
+/** Keyed with FORM_SECRET, so the original cannot be found by trying values. Also used for UCC codes in logs. */
 export function hashIp(ip: string): string {
   return createHash('sha256').update(`${secret()}:${ip}`).digest('hex').slice(0, 16);
 }
@@ -169,6 +170,9 @@ function storageDriver(): string {
   if (chosen && chosen !== 'webhook') logSecurity('file_storage_ignored', { variable: 'SUBMISSIONS_DRIVER', using: 'webhook' }, 'error');
   return 'webhook';
 }
+
+/** False = nowhere to save a submission: storeSubmission() would throw. */
+export const storageConfigured = (): boolean => !!env('SUBMISSIONS_WEBHOOK_URL') || (!process.env.VERCEL && !env('SUBMISSIONS_DRIVER').includes('webhook'));
 
 /**
  * Persists a submission and returns its reference (the original one if a retry was already saved).

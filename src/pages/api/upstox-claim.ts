@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import type { APIRoute } from 'astro';
 import { clientIp, json, methodNotAllowed, pagePath, readForm, visitorKey } from '../../lib/api';
 import { validateForm } from '../../lib/forms/definitions';
-import { hashIp, makeReference, storeSubmission, verifyFormToken, verifyTurnstile, type SubmissionRecord } from '../../lib/forms/server';
+import { formSecretMissing, hashIp, makeReference, storageConfigured, storeSubmission, verifyFormToken, verifyTurnstile, type SubmissionRecord } from '../../lib/forms/server';
 import { logSecurity } from '../../lib/log';
 import { redisConfig } from '../../lib/redis';
 import { logUpstox, processClaim, REPLIES, type ClaimReply } from '../../lib/upstox/claim';
@@ -32,6 +32,12 @@ export const POST: APIRoute = async (context) => {
     return answer(REPLIES.unavailable());
   }
 
+  // Without the secret, form tokens cannot be checked reliably: say so here instead of "session expired" at random.
+  if (formSecretMissing()) {
+    logUpstox('not_configured', { missing: ['FORM_SECRET'], invalid: [] }, 'error');
+    return json(503, { ok: false, error: 'configuration', ...REPLIES.unavailable() });
+  }
+
   const tokenCheck = verifyFormToken(body.token);
   if (!tokenCheck.ok) {
     logSecurity('token_refused', { formId: FORM, reason: tokenCheck.reason, who: visitor });
@@ -49,8 +55,8 @@ export const POST: APIRoute = async (context) => {
   const ipHash = hashIp(ip);
 
   /**
-   * Keeps the full request in the team's usual forms storage, like the other brands, or in Redis if that fails.
-   * Never affects the outcome.
+   * Keeps the full request in the team's usual forms storage, like the other brands, or in Redis (if used) when that
+   * fails. Optional for Upstox: it never affects the outcome, and a copy that is stored nowhere is always logged.
    * The ID is the same for every submission of one UCC code, so the forms sheet keeps a single row.
    */
   const keepCopy = async (reference: string) => {
@@ -64,12 +70,16 @@ export const POST: APIRoute = async (context) => {
       values: form.values,
       meta: { ipHash, userAgent: (request.headers.get('user-agent') ?? '').slice(0, 200), page: pagePath(body.page) },
     };
+    const fallback = () => claimStore(redisConfig()).keepCopy(record).catch(() => false);
+    if (!storageConfigured()) {
+      const kept = await fallback();
+      logUpstox('copy_not_configured', { reference, unset: 'SUBMISSIONS_WEBHOOK_URL', stored: kept ? 'redis' : false }, 'warn');
+      return;
+    }
     try {
       await storeSubmission(record);
     } catch (err) {
-      const redis = redisConfig();
-      const kept = !!redis && (await claimStore(redis).keepCopy(record).then(() => true, () => false));
-      logUpstox('copy_failed', { reference, error: (err as Error).message, keptInRedis: kept }, 'error');
+      logUpstox('copy_failed', { reference, error: (err as Error).message, stored: (await fallback()) ? 'redis' : false }, 'error');
     }
   };
 

@@ -1,7 +1,10 @@
 /**
- * Rate limits, counted in Redis so every serverless instance shares them. Server-only.
- * If Redis is missing or down, each instance counts for itself and logs an error: weaker, but real visitors are
- * not locked out. The `strict` Upstox limits protect invite links: if Redis fails, those requests are refused.
+ * Rate limits. Server-only.
+ * Without Redis (the current setup) they are counted in memory, by each serverless instance for itself. That slows
+ * down one visitor repeating requests, but it is not reliable protection: visitors spread over several instances get
+ * the full limit on each, and a new instance starts from zero.
+ * With Redis configured, all instances share the counts. If it then fails, the `strict` Upstox limits refuse the
+ * request; the others count in memory and log an error.
  * Change a limit with its environment variable: comma-separated "requests/seconds" pairs, e.g. "10/60,40/3600".
  */
 import { env } from './env';
@@ -46,10 +49,15 @@ function rulesFor(name: LimitName): Rule[] {
 
 const COUNT = `local r={} for i=1,#KEYS do local n=redis.call('INCR',KEYS[i]) if n==1 then redis.call('EXPIRE',KEYS[i],ARGV[i]) end r[i]=n end return r`;
 
+const MEMORY_MAX = 10_000;
 const memory = new Map<string, { count: number; ends: number }>();
 function countInMemory(keys: string[], rules: Rule[]): number[] {
   const now = Date.now();
-  if (memory.size > 5000) for (const [k, v] of memory) if (v.ends < now) memory.delete(k);
+  if (memory.size > MEMORY_MAX) {
+    for (const [k, v] of memory) if (v.ends < now) memory.delete(k);
+    // Still full: drop the oldest, so a flood of addresses cannot use up the memory.
+    for (const k of memory.keys()) if (memory.size > MEMORY_MAX) memory.delete(k); else break;
+  }
   return keys.map((key, i) => {
     const entry = memory.get(key) ?? { count: 0, ends: now + rules[i].seconds * 1000 };
     entry.count++;
@@ -81,10 +89,10 @@ export async function rateLimit(name: LimitName, who: string): Promise<{ limited
       logSecurity('rate_limit_store_failed', { limit: name, effect: strict ? 'request refused' : 'counted per instance', error: (err as Error).message }, 'error');
       if (strict) return { limited: true, retryAfter: 60, failed: true };
     }
-  } else if (process.env.VERCEL && !warned) {
-    // The Upstox endpoint needs Redis and answers "unavailable" without it, so nothing is weaker there.
+  } else if ((missing.length || invalid.length) && !warned) {
+    // Redis was meant to be used. No Redis variables at all is a valid setup, not an error.
     warned = true;
-    logSecurity('rate_limit_store_missing', { missing, invalid, effect: 'limits are counted per instance only' }, 'error');
+    logSecurity('rate_limit_store_misconfigured', { missing, invalid, effect: 'limits are counted per instance only' }, 'error');
   }
   counts ??= countInMemory(keys, rules);
 

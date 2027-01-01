@@ -25,7 +25,8 @@ export interface UpstoxConfig {
     oidcAudience: string | undefined;
   };
   telegram: { botToken: string; chatId: string; expiryHours: number; memberLimit: number };
-  redis: RedisConfig;
+  /** Null = claim records are kept in memory only (store.ts). */
+  redis: RedisConfig | null;
 }
 
 const REQUIRED = [
@@ -60,6 +61,7 @@ export function upstoxConfig(): { config: UpstoxConfig } | { missing: string[]; 
   // The ID alone, not the sheet's whole address.
   if (!/^[\w-]*$/.test(env('UPSTOX_SHEET_ID'))) invalid.push('UPSTOX_SHEET_ID');
 
+  // Optional. Reported only when set up halfway or wrongly.
   const redis = readRedisConfig();
   missing.push(...redis.missing);
   invalid.push(...redis.invalid);
@@ -83,7 +85,7 @@ export function upstoxConfig(): { config: UpstoxConfig } | { missing: string[]; 
       expiryHours: number('UPSTOX_INVITE_EXPIRY_HOURS', 48, 1, 8760),
       memberLimit: number('UPSTOX_INVITE_MEMBER_LIMIT', 1, 1, 99999, true),
     },
-    redis: redis.config!,
+    redis: redis.config,
   };
   return missing.length || invalid.length ? { missing, invalid } : { config };
 }
