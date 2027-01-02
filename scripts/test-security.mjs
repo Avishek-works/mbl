@@ -154,7 +154,7 @@ const groups = [
     } finally { a.stop(); b.stop(); w.close(); }
   },
   async function outages() {
-    const w = await world(); const s = await start(w); const bare = await start(w, { VERCEL: '1', UPSTASH_REDIS_REST_URL: '', UPSTASH_REDIS_REST_TOKEN: '', RATE_LIMIT_SUBMIT: '3/60' });
+    const w = await world(); const s = await start(w); const bare = await start(w, { VERCEL: '1', UPSTASH_REDIS_REST_URL: '', UPSTASH_REDIS_REST_TOKEN: '', KV_REST_API_URL: '', KV_REST_API_TOKEN: '', RATE_LIMIT_SUBMIT: '3/60' });
     try {
       await sleep(2700);
       w.redisUp = false;
@@ -171,7 +171,7 @@ const groups = [
       check('After the outage the same claim goes through', (await s.send(ind(s, { mobile: '9000000011' }), ip())).status === 200);
       const c2 = []; for (let i = 0; i < 5; i++) c2.push((await bare.send('{', { 'x-test-ip': '203.0.113.10' })).status);
       check('Limit can be changed by setting (3/60)', c2.join() === '400,400,400,429,429', c2);
-      check('No Redis on Vercel: logged as an error', /rate_limit_store_missing/.test(bare.log));
+      check('No Redis on Vercel: a valid setup, no error logged', !/rate_limit_store|REDIS/.test(bare.log), bare.log);
       check('Logs hold no secrets', !/SHEET-SECRET|REDIS-SECRET|test-secret/.test(s.log + bare.log));
     } finally { s.stop(); bare.stop(); w.close(); }
   },

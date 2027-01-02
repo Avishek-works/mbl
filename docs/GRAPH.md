@@ -67,14 +67,14 @@ Extensions are dropped after `→`. For reverse dependencies and affected pages:
 - **campaigns.ts** (50) Pure campaign-status logic
 - **env.ts** (12) Server-only environment access
 - **log.ts** (5) Security events for the hosting logs, one JSON line each: search "[security]"
-- **rate-limit.ts** (108) Rate limits, counted in Redis so every serverless instance shares them → lib/env, lib/log, lib/redis
-- **redis.ts** (41) Upstash Redis over its REST API, shared by rate limits, duplicate protection and Upstox claims → lib/env
+- **rate-limit.ts** (116) Rate limits → lib/env, lib/log, lib/redis
+- **redis.ts** (47) Optional: Upstash Redis over its REST API, shared by rate limits, duplicate protection and Upstox claims → lib/env
 - **seo.ts** (59) JSON-LD builders and absolute URLs → config/links, config/site
 - **text.ts** (32) rich() / plain() / escapeHtml(): *gold* and [[TBC]] content markup → config/site
 
 ## lib/forms/
 - **definitions.ts** (220) Form definitions + validation — shared by the browser (instant feedback) and the server (authoritative)
-- **server.ts** (187) Server-only helpers for form handling: anti-spam tokens, duplicate protection and storage drivers → lib/env, lib/forms/definitions, lib/log, lib/redis
+- **server.ts** (191) Server-only helpers for form handling: anti-spam tokens, duplicate protection and storage drivers → lib/env, lib/forms/definitions, lib/log, lib/redis
 
 ## lib/market/
 - **format.ts** (26) Shared number formatting for the market strip (server render + browser updates)
@@ -84,11 +84,11 @@ Extensions are dropped after `→`. For reverse dependencies and affected pages:
 - **types.ts** (36) Market data types → config/market
 
 ## lib/upstox/
-- **claim.ts** (184) The Upstox claim decision: sheet check on every submission → one Telegram invite per UCC code → lib/forms/server, lib/rate-limit, lib/upstox/config, lib/upstox/sheet, lib/upstox/store, lib/upstox/telegram
-- **config.ts** (90) Upstox verification settings → lib/env, lib/forms/server, lib/redis
+- **claim.ts** (183) The Upstox claim decision: sheet check on every submission → one Telegram invite per UCC code → lib/forms/server, lib/rate-limit, lib/upstox/config, lib/upstox/sheet, lib/upstox/store, lib/upstox/telegram
+- **config.ts** (92) Upstox verification settings → lib/env, lib/forms/server, lib/redis
 - **google.ts** (63) Google access token without any stored key: Vercel's OIDC token → Google's Security Token Service → a short-lived tok… → lib/upstox/config
 - **sheet.ts** (112) Reads the private Upstox verification sheet → lib/upstox/config, lib/upstox/google
-- **store.ts** (63) Upstox claim records, locks and audit log in Redis (Upstash REST API) → lib/redis
+- **store.ts** (107) Upstox claim records and locks → lib/redis
 - **telegram.ts** (45) Creates invite links to the VIP group through the Telegram Bot API → lib/upstox/config
 
 ## pages/
@@ -107,7 +107,7 @@ Extensions are dropped after `→`. For reverse dependencies and affected pages:
 - **live-status.ts** (81) YouTube status for the "Watch Live" section and the header pill → lib/api, lib/env
 - **market.ts** (20) GET market snapshot + session state → config/market, lib/api, lib/market/index, lib/market/session
 - **submit.ts** (81) POST form submission: origin, rate limit, honeypot, token, validate, store → lib/api, lib/forms/definitions, lib/forms/server, lib/log
-- **upstox-claim.ts** (97) POST the Upstox claim form: checks the private sheet and, if eligible, returns a VIP invite link → lib/api, lib/forms/definitions, lib/forms/server, lib/log, lib/redis, lib/upstox/claim, lib/upstox/config, lib/upstox/sheet, lib/upstox/store
+- **upstox-claim.ts** (107) POST the Upstox claim form: checks the private sheet and, if eligible, returns a VIP invite link → lib/api, lib/forms/definitions, lib/forms/server, lib/log, lib/redis, lib/upstox/claim, lib/upstox/config, lib/upstox/sheet, lib/upstox/store
 
 ## pages/partners/
 - **[slug].astro** (58) Shared partner page template → components/HelpSection, components/partner/ClaimSection, components/partner/Disclosures, components/partner/OfferSection, components/partner/PartnerHero, components/partner/StepJourney, components/partner/actions, config/partners, layouts/BaseLayout, lib/seo, lib/text

@@ -3,7 +3,7 @@
  * Server-only. The browser only ever receives the ClaimReply built here.
  */
 import { createHash } from 'node:crypto';
-import { makeReference } from '../forms/server';
+import { hashIp, makeReference } from '../forms/server';
 import { rateLimit, waitText } from '../rate-limit';
 import type { UpstoxConfig } from './config';
 import { lookup, normaliseUcc, SheetUnavailable, type Lookup } from './sheet';
@@ -81,15 +81,14 @@ export const REPLIES = {
   refused: (result: Exclude<Lookup['result'], 'eligible'>, c: Claim): ClaimReply => ({ status: result, ...REFUSALS[result], reference: c.reference }),
 };
 
-/** Console line for the hosting logs. Account identifiers are masked there; the audit list keeps them in full. */
-export function logUpstox(event: string, detail: Record<string, unknown> = {}, level: 'info' | 'error' = 'info') {
-  const masked = { ...detail };
-  for (const k of ['accountId']) if (typeof masked[k] === 'string') masked[k] = (masked[k] as string).slice(-3).padStart(6, '*');
-  delete masked.inviteLink;
-  console[level](`[upstox] ${JSON.stringify({ event, ...masked })}`);
+/** Console line for the hosting logs: a UCC code appears as a keyed hash (same code, same hash), an invite link never. */
+export function logUpstox(event: string, detail: Record<string, unknown> = {}, level: 'info' | 'warn' | 'error' = 'info') {
+  const { accountId, inviteLink: _, ...rest } = detail;
+  const ucc = typeof accountId === 'string' ? { uccHash: hashIp(accountId) } : {};
+  console[level](`[upstox] ${JSON.stringify({ event, ...ucc, ...rest })}`);
 }
 
-/** `onNew` runs once per UCC code, when its record is created. */
+/** `onNew` runs when a UCC code's record is created: once per code with Redis, once per code and instance without. */
 export async function processClaim(config: UpstoxConfig, input: { ucc: string; ipHash: string; visitor: string; onNew: (reference: string) => void }): Promise<ClaimReply> {
   const store = claimStore(config.redis);
   const who = { accountId: normaliseUcc(input.ucc) };

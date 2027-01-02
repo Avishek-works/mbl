@@ -29,6 +29,7 @@ async function world() {
   const g = { rows: [], cell: null, status: 200, sts: 200, iam: 200, delay: 0, reads: 0, audience: `https:${PROVIDER}`, headers: HEADERS };
   const tg = { ok: true, delay: 0 };
   const forms = { ok: true, rows: [] };
+  let redisCalls = 0;
   const redis = new Map(); const lists = new Map(); const invites = []; const revoked = [];
 const redisDo = ([cmd, key, ...a]) => {
   if (cmd === 'GET') return redis.get(key) ?? null;
@@ -77,6 +78,7 @@ const mock = createServer(async (req, res) => {
     return send({ ok: true, result: { ...b, invite_link } });
   }
   if (host === 'script.google.com') { if (!forms.ok) return send({ ok: false, error: 'unauthorized' }); const b = JSON.parse(body); forms.rows.push(b); return send({ ok: true, reference: b.reference }); }
+  if (host === 'redis.test') redisCalls++;
   if (host === 'redis.test' && (redis.down || req.headers.authorization !== 'Bearer r')) return send({ error: 'WRONGPASS' }, 401);
   if (host === 'redis.test') { try { return send({ result: redisDo(JSON.parse(body)) }); } catch (e) { return send({ error: e.message }, 400); } }
   send({}, 404);
@@ -88,6 +90,7 @@ return {
   url: `http://127.0.0.1:${mock.address().port}`,
   dir: mkdtempSync(path.join(tmpdir(), 'mbl-upstox-')),
   edit: (id, o) => redis.set(`mbl:upstox:claim:id=${id}`, JSON.stringify({ ...record(id), ...o })),
+  redisCalls: () => redisCalls,
   events: () => (lists.get('mbl:upstox:audit') ?? []).map((x) => JSON.parse(x).event),
   close() { mock.close(); rmSync(this.dir, { recursive: true, force: true }); },
 };
@@ -100,6 +103,8 @@ const CONFIG = {
   VERCEL_OIDC_TOKEN: jwt({ aud: TEAM }),
   UPSTOX_TELEGRAM_BOT_TOKEN: 'BOT:SECRET', UPSTOX_TELEGRAM_CHAT_ID: '-100123', UPSTASH_REDIS_REST_URL: 'https://redis.test', UPSTASH_REDIS_REST_TOKEN: 'r',
 };
+/** The current setup: no Redis variables at all. */
+const NO_REDIS = { UPSTASH_REDIS_REST_URL: '', UPSTASH_REDIS_REST_TOKEN: '', KV_REST_API_URL: '', KV_REST_API_TOKEN: '' };
 /** Starts a server on world `w` (a new one has no memory of earlier requests, like a new serverless instance). */
 async function withServer(w, env, run) {
   const child = spawn(process.execPath, ['--import', new URL('./upstox-mock-fetch.mjs', import.meta.url).href, 'scripts/serve-build.mjs'], {
@@ -345,7 +350,7 @@ scenario(async (w) => {
     const r = await claim('8RBLA3');
     const kept = (w.lists.get('mbl:upstox:copies') ?? []).map((x) => JSON.parse(x));
     check('Vercel without a webhook: verified, copy kept in Redis', r.status === 'verified' && kept.length === 1 && kept[0].values.accountId === '8RBLA3' && kept[0].reference === r.reference, kept);
-    check('Vercel without a webhook: log names the variable', /copy_failed.*SUBMISSIONS_WEBHOOK_URL is not set.*"keptInRedis":true/.test(log()) && !/EROFS/.test(log()), log());
+    check('Vercel without a webhook: log names the variable', /copy_not_configured.*SUBMISSIONS_WEBHOOK_URL/.test(log()) && /"stored":"redis"/.test(log()) && !/EROFS/.test(log()), log());
   });
 });
 scenario(async (w) => {
@@ -358,10 +363,11 @@ scenario(async (w) => {
 
 /* 6 ── settings */
 for (const [name, env, list, names] of [
-  ['the settings from the production log', { UPSTOX_VERIFICATION_ENABLED: '', UPSTOX_SHEET_ID: '', UPSTOX_SHEET_TAB: '', UPSTASH_REDIS_REST_URL: '', UPSTASH_REDIS_REST_TOKEN: '' }, 'missing', ['UPSTOX_VERIFICATION_ENABLED', 'UPSTOX_SHEET_ID', 'UPSTOX_SHEET_TAB', 'UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN']],
+  ['the settings from the production log', { UPSTOX_VERIFICATION_ENABLED: '', UPSTOX_SHEET_ID: '', UPSTOX_SHEET_TAB: '', ...NO_REDIS }, 'missing', ['UPSTOX_VERIFICATION_ENABLED', 'UPSTOX_SHEET_ID', 'UPSTOX_SHEET_TAB']],
   ['only the Redis token', { UPSTASH_REDIS_REST_TOKEN: ' ' }, 'missing', ['UPSTASH_REDIS_REST_TOKEN']],
   ['a token from the other pair', { UPSTASH_REDIS_REST_TOKEN: '', KV_REST_API_TOKEN: 'r' }, 'missing', ['UPSTASH_REDIS_REST_TOKEN']],
-  ['FORM_SECRET', { FORM_SECRET: 'change-me-to-a-long-random-string' }, 'missing', ['FORM_SECRET']],
+  ['FORM_SECRET placeholder', { FORM_SECRET: 'change-me-to-a-long-random-string' }, 'missing', ['FORM_SECRET']],
+  ['FORM_SECRET unset', { FORM_SECRET: '', ...NO_REDIS }, 'missing', ['FORM_SECRET']],
   ['redis:// address', { UPSTASH_REDIS_REST_URL: 'rediss://default:HIDDEN@redis.test:6379' }, 'invalid', ['UPSTASH_REDIS_REST_URL']],
   ['switched off', { UPSTOX_VERIFICATION_ENABLED: 'false' }, 'invalid', ['UPSTOX_VERIFICATION_ENABLED (not "true")']],
   ['whole sheet address as ID', { UPSTOX_SHEET_ID: 'https://docs.google.com/spreadsheets/d/HIDDEN/edit' }, 'invalid', ['UPSTOX_SHEET_ID']],
@@ -399,6 +405,84 @@ scenario(async (w) => {
     w.redis.down = false;
     check('Redis back: works again', (await a.claim('8RBLA3')).status === 'verified');
   }));
+});
+
+/* 8 ── the current setup: Vercel without Redis */
+scenario(async (w) => {
+  const { g, tg, invites, forms } = w;
+  g.rows = ROWS();
+  const env = { ...CONFIG, ...VERCEL, ...SHEET_COPY, ...NO_REDIS, RATE_LIMIT_CLAIM: '500/600', RATE_LIMIT_UPSTOX: '500/600' };
+  await withServer(w, env, async ({ claim, log }) => {
+    const refused = (r, status) => r.http === 200 && r.status === status && r.message === SAYS[status] && !('inviteLink' in r);
+    let r = await claim('8rbla3');
+    const first = r.inviteLink;
+    check('No Redis, B: exact message, single-use link', r.http === 200 && r.status === 'verified' && r.message === SAYS.verified && /^https:\/\/t\.me\/\+test/.test(first) && invites[0].member_limit === 1 && invites[0].chat_id === '-100123', r);
+    check('No Redis: repeat gets the same link', (await claim(' 8RBLA3 ')).inviteLink === first && invites.length === 1);
+    r = await claim('ZZ9999'); check('No Redis, A: exact message', refused(r, 'not_found'), r);
+    r = await claim('AB1002'); check('No Redis, C: exact message', refused(r, 'first_trade'), r);
+    r = await claim('AB1003'); check('No Redis, D: exact message', refused(r, 'activation'), r);
+    for (const id of ['DUP001', 'ODD001', 'ODD003']) { r = await claim(id); check(`No Redis: ${id === 'DUP001' ? 'duplicate UCC' : 'unclear status ' + id} gets no link`, r.status === 'review' && !r.inviteLink, r); }
+    tg.delay = 1500;
+    const both = await Promise.all([claim('AB1005'), claim('ab1005'), claim('AB1005')]);
+    tg.delay = 0;
+    check('No Redis: three at once on one instance, one invite', invites.length === 2 && both.filter((x) => x.http === 409).length === 2, both);
+    tg.ok = false;
+    r = await claim('AB1006');
+    tg.ok = true;
+    check('No Redis: Telegram down gives no link, then works', r.http === 503 && !r.inviteLink && (await claim('AB1006')).status === 'verified', r);
+    check('No Redis: one copy per UCC in the forms sheet', forms.rows.filter((x) => x.values.accountId.toUpperCase() === '8RBLA3').length === 1);
+    check('No Redis: no Redis call, no Redis error, no disk write', w.redisCalls() === 0 && !/REDIS|rate_limit_store|not_configured|copy_|EROFS/i.test(log()), log());
+    check('No Redis: log has no secret, link or UCC code, not even part of one', log().includes('uccHash') && !/BOT:SECRET|FORMS-SECRET|test-secret|eyJ|t\.me|8RBLA3|BLA3|AB1002|\*\*\*/i.test(log()), log());
+  });
+  // The known limit of this setup, kept here so that nobody assumes otherwise
+  const before = invites.length;
+  await withServer(w, env, async ({ claim }) => check('No Redis, KNOWN LIMIT: a new instance makes a second link for the same UCC', (await claim('8RBLA3')).status === 'verified' && invites.length === before + 1));
+});
+scenario(async (w) => {
+  w.g.rows = ROWS();
+  await withServer(w, { ...CONFIG, ...VERCEL, ...NO_REDIS }, async ({ claim }) => {
+    const codes = []; let last;
+    for (let i = 0; i < 9; i++) codes.push((last = await claim(`ZR00${i}`)).http);
+    check('No Redis: 8 tries in 10 minutes, then 429', codes.join() === '200,200,200,200,200,200,200,200,429' && last.status === 'rate_limited', codes);
+  });
+});
+scenario(async (w) => {
+  w.g.rows = ROWS();
+  await withServer(w, { ...CONFIG, ...VERCEL, ...NO_REDIS, RATE_LIMIT_UPSTOX: '500/600' }, async ({ claim }) => {
+    const codes = [];
+    for (let i = 0; i < 11; i++) codes.push((await claim('ZZ9999')).http);
+    check('No Redis: 10 tries an hour for one UCC, then 429', codes.slice(0, 10).every((c) => c === 200) && codes[10] === 429, codes);
+  });
+});
+scenario(async (w) => {
+  w.g.rows = ROWS();
+  await withServer(w, { ...CONFIG, ...VERCEL, ...NO_REDIS }, async ({ claim, base, log }) => {
+    const r = await claim('8RBLA3');
+    check('No Redis, no webhook: still verified', r.status === 'verified' && !!r.inviteLink, r);
+    check('No Redis, no webhook: log says nothing was stored, as a warning', new RegExp(`copy_not_configured.*${r.reference}.*SUBMISSIONS_WEBHOOK_URL.*"stored":false`).test(log()) && !/copy_failed|EROFS/.test(log()), log());
+    const { token } = await (await fetch(`${base}/api/form-token`)).json();
+    await sleep(2700);
+    const ind = await fetch(`${base}/api/submit`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ formId: 'ind-claim', token, website: '', values: { fullName: 'Test Trader', mobile: '9876543210', registeredMobile: '9876543210', accountId: '', consent: true } }) });
+    const body = await ind.json();
+    check('No webhook: other forms still refuse to claim success', ind.status === 500 && body.error === 'storage' && !body.reference, body);
+  });
+});
+scenario(async (w) => {
+  w.g.rows = ROWS(); w.forms.ok = false;
+  await withServer(w, { ...CONFIG, ...VERCEL, ...SHEET_COPY, ...NO_REDIS }, async ({ claim, log }) => {
+    const r = await claim('8RBLA3');
+    check('No Redis, webhook failing: verified, loss logged as an error', r.status === 'verified' && /copy_failed.*"stored":false/.test(log()) && !/FORMS-SECRET|8RBLA3/.test(log()), log());
+  });
+});
+scenario(async (w) => {
+  w.g.rows = ROWS();
+  await withServer(w, { ...CONFIG, ...VERCEL, ...SHEET_COPY, ...NO_REDIS, FORM_SECRET: '' }, async ({ claim, log }) => {
+    for (const top of [{}, { token: 'from.another.instance' }]) {
+      const r = await claim('8RBLA3', {}, top);
+      check('No FORM_SECRET: configuration error, whatever the token', r.http === 503 && r.error === 'configuration' && r.status === 'unavailable' && !r.inviteLink && !/SECRET/.test(JSON.stringify(r)), r);
+    }
+    check('No FORM_SECRET: named in the log, nothing contacted', /\[upstox\].*not_configured.*FORM_SECRET/.test(log()) && !w.g.reads && !w.invites.length && !w.forms.rows.length, log());
+  });
 });
 
 // Four at a time keeps the machine responsive
